@@ -1,0 +1,7 @@
+# Echte (niet-geanonimiseerde) mails blijven lokaal
+**/testmails/_lokaal/
+
+# Systeembestanden
+.DS_Store
+Thumbs.db
+~$*
