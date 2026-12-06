@@ -4,13 +4,27 @@ Dit bestand bevat de regels die Fie en Frederik bepalen. Wijzig hier, niet in de
 
 Alles tussen [te bevestigen] is nog niet beslist.
 
-## Soort
+## Bronnen
 
-| Soort | Wanneer |
+Offerteaanvragen komen op drie manieren binnen:
+
+| Bron | Herkenning | Wat erin staat |
+|---|---|---|
+| Offerteformulier website | onderwerp "Nieuwe offerteaanvraag van …" | naam, e-mail, telefoon, straat, huisnummer, stad/plaats, type, gewenste uitvoeringsdatum, aantal ramen / schuiframen / deuren, vrije tekst, bijlagen als downloadlink. **Geen postcode** (het onderwerp toont `{Postcode:9}`), geen apart werfadres |
+| Contactformulier website | onderwerp "Nieuwe contactaanvraag van …" | naam, e-mail, telefoon, vrije tekst. Geen adresveld: een adres staat soms in de tekst |
+| Vrije mail | al de rest, vaak doorgestuurd via info@ | alles mogelijk, ook in een andere taal |
+
+## Bakjes (soort)
+
+Elke mail komt in één bakje. Twijfel je, zet hem in "onzeker" en leg uit waarom.
+
+| Bakje | Wanneer |
 |---|---|
-| offerteaanvraag | De klant vraagt een prijs of offerte voor ramen/deuren. |
-| service | Nazorg, klachten, herstellingen. [Criteria te bevestigen met Fie.] |
-| onzeker | Geen van beide duidelijk. Altijd met uitleg waarom. |
+| offerte particulier | Een particulier vraagt een prijs of offerte voor ramen, deuren, rolluiken … |
+| aannemer / aanbesteding | Een bouwbedrijf of aannemer vraagt een prijs, vaak met bestek, meetstaat of plannen. Wie dit opvolgt: [te bevestigen] |
+| service | Nazorg, klachten, herstellingen, opvolging van een lopend dossier. [Criteria te bevestigen met Fie] |
+| niet voor ons | Zie › Niet voor ons. **Enkel een voorstel: Fie beslist altijd.** |
+| onzeker | Geen van de bakjes is duidelijk. Altijd met uitleg waarom |
 
 ## Velden
 
@@ -18,15 +32,20 @@ Te extraheren uit elke offerteaanvraag:
 
 | Veld | Opmerking |
 |---|---|
-| naam | |
+| naam | voornaam en familienaam als ze er staan |
 | gsm | |
 | e-mail | |
 | adres | adres van de klant |
-| werfadres | adres van de werken; vaak anders dan het adres van de klant |
-| type project | [lijst van types te bevestigen] |
+| werfadres | adres van de werken; vaak anders dan het adres van de klant. Bij het offerteformulier: is het ingevulde adres het klantadres of het werfadres? [te bevestigen] |
+| postcode | ontbreekt altijd in het offerteformulier: als voorstel aanvullen via de adrescontrole |
+| type project | uit het formulier (bv. Renovatie/verbouwing). [lijst van types te bevestigen] |
+| aantal | ramen, schuiframen, deuren, rolluiken: uit de tellers of uit de tekst |
 | producten | |
 | afmetingen | met vermelding dagmaat of buitenmaat |
 | kleur | bv. RAL-code |
+| gewenste uitvoeringsdatum | |
+| bijlagen | namen van bijlagen en downloadlinks |
+| hoe leerde de klant ons kennen | enkel als het in de tekst staat ("op aanraden van …") |
 | opmerkingen | |
 
 [Fie schrijft haar volledige lijst op; die vervangt of vult deze lijst aan.]
@@ -35,7 +54,7 @@ Te extraheren uit elke offerteaanvraag:
 
 Een aanvraag is volledig als ze minstens bevat:
 
-- naam
+- naam (is een voornaam nodig? [te bevestigen])
 - gsm
 - e-mail
 - adres
@@ -43,30 +62,111 @@ Een aanvraag is volledig als ze minstens bevat:
 
 [Voorlopige lijst. Fie levert haar volledige lijst (week van 7 december).]
 
+Geldt voor het bakje "offerte particulier". Voor aannemers gelden andere criteria [te bevestigen].
+
+Volledigheid bepaalt **niet** de volgorde in de lijst, wel de voorgestelde actie: volledig → klaar voor ERP; onvolledig → conceptmail met de ontbrekende vragen.
+
+## Adrescontrole
+
+Fie zoekt elk adres op in Google Maps om typfouten te vinden. De assistent doet hetzelfde:
+
+1. Zoek het adres (en werfadres) op.
+2. Uitkomst:
+   - **gevonden**: het adres bestaat zoals de klant het schreef; vul de postcode aan;
+   - **voorstel**: er is een adres gevonden dat licht afwijkt (typfout, andere schrijfwijze, ontbrekende postcode). Toon beide en vraag Fie of het voorstel klopt;
+   - **niet gevonden**: geen bruikbare treffer. Vraag het adres na bij de klant;
+   - **geen adres**: de mail bevat geen adres.
+3. Verander het adres nooit zelf. Een voorstel is altijd een voorstel.
+
+## Regio
+
+Werfadres (of, als dat ontbreekt, het adres) in het **Waasland** = belangrijk voor de prioriteit.
+
+Lijst van gemeenten die tot het Waasland gerekend worden: [te bevestigen met Frederik]. Voorstel ter bespreking, nog **niet** in gebruik:
+
+> Beveren (met Kallo, Melsele, Haasdonk, Vrasene, Verrebroek, Kieldrecht, Doel), Kruibeke, Zwijndrecht, Sint-Gillis-Waas (met Meerdonk, De Klinge, Sint-Pauwels), Stekene, Sint-Niklaas (met Belsele, Nieuwkerken, Sinaai), Temse (met Steendorp, Tielrode), Waasmunster, Lokeren (met Moerbeke). Hamme?
+
+Uitkomst: Waasland | buiten regio | onbekend (geen adres).
+
+## Klant
+
+| Uitkomst | Wanneer |
+|---|---|
+| bestaande klant | bevestigd in het ERP op adres, naam of e-mail |
+| via klant | de klant schrijft dat hij De Clerck kent via een bestaande klant, familie, vrienden, buren … Noteer van wie, als dat er staat. [wat hier precies telt: te bevestigen] |
+| nieuw | niet gevonden in het ERP, geen verwijzing |
+| onzeker | meerdere of twijfelachtige treffers in het ERP: toon de kandidaten |
+
+Zolang het ERP niet gekoppeld is: "onzeker: nagaan in ERP". Een hint uit de tekst ("jullie plaatsten 10 jaar geleden onze ramen") wordt vermeld, maar is geen bevestiging.
+
+## Grootte
+
+Een **degelijk project** heeft minstens 8 ramen en deuren samen [drempel te bevestigen; tellen rolluiken mee? te bevestigen]. Minder = klein. Onbekend als er geen aantal staat.
+
+## Niet voor ons
+
+Vragen die De Clerck normaal niet doet:
+
+- enkel glas vervangen;
+- herstellingen aan ramen of deuren die niet van De Clerck komen.
+
+[Lijst aan te vullen met Fie.] Markeer zo'n mail met "mogelijk niet voor ons" en leg uit waarom. Nooit zelf afwijzen: Fie beslist.
+
+## Niet weerhouden
+
+Wanneer Fie beslist dat een aanvraag geen project is voor De Clerck. Elke stap gebeurt pas na een klik van Fie.
+
+1. **Reden kiezen.** De assistent stelt een reden voor, Fie bevestigt of past aan:
+   - buiten regio
+   - te klein
+   - enkel glas vervangen
+   - herstelling van ramen of deuren die niet van De Clerck komen
+   - andere (met vrije tekst)
+
+   [Lijst te bevestigen met Fie.] De reden wordt bewaard, zodat Frederik later kan zien hoeveel aanvragen afvallen en waarom.
+2. **Antwoord aan de klant.** De assistent stelt altijd een conceptmail voor (zie `sjablonen.md` › Niet weerhouden). Fie verstuurt, past aan of slaat over. Krijgt elke klant een antwoord, of enkel particulieren? [te bevestigen]
+3. **De mail.**
+   - Outlook-categorie "Niet weerhouden" [naam te bevestigen met Fie].
+   - Verplaatsen naar de map "Niet weerhouden" in de mailbox offerteaanvragen [naam en bestaande mappen te bevestigen met Fie].
+   - **Nooit verwijderen.**
+   - In de app verdwijnt de mail uit de lijst. Hij blijft terug te vinden via de filter "Afgehandeld", met de knop "Toch weerhouden" om hem terug te zetten.
+
+Hoe lang mails en gegevens van niet-weerhouden aanvragen bewaard blijven (privacy, GDPR): [te bevestigen met Frederik].
+
+Mag de collega die op woensdag triëert ook "niet weerhouden" kiezen, of laat die zo'n mail staan voor Fie? [te bevestigen]
+
 ## Prioriteit
 
-Hoogste prioriteit krijgen:
+Binnen het bakje "offerte particulier" sorteren op:
 
-- een bestaande klant (bevestigd in het ERP);
-- iemand die De Clerck leerde kennen via een bestaande klant [wat hier precies telt: te bevestigen];
-- een project, zeker in het **Waasland**.
+1. bestaande klant of via klant;
+2. in het Waasland;
+3. degelijk project;
+4. daarna op ontvangstdatum, oudste eerst.
 
-Exacte rangorde: [te bevestigen met Fie en Frederik].
+Deze volgorde is een voorstel: exacte rangorde [te bevestigen met Fie en Frederik].
 
 Prioriteitsniveaus: [te bevestigen, bv. hoog / normaal / laag].
 
-### Waasland
-
-Lijst van postcodes of gemeenten die tot het Waasland gerekend worden: [te bevestigen met Frederik]. Niet zelf invullen.
-
 ## Statussen
 
-- nieuw
-- extra info gevraagd (concept klaar)
-- wacht op Fie
-- doorgestuurd naar service
-- klaar voor ERP
-- afgehandeld
+| Status | Betekenis | Groep in de lijst |
+|---|---|---|
+| nieuw | nog niets mee gedaan | bovenaan |
+| antwoord ontvangen | de klant antwoordde op onze vraag | bovenaan |
+| wacht op Fie | de assistent twijfelt of Fie moet beslissen | bovenaan |
+| extra info gevraagd | vraag verstuurd, wacht op de klant | onderaan, ingeklapt |
+| herinnering gestuurd | geen antwoord na [aantal dagen te bevestigen], herinnering verstuurd | onderaan, ingeklapt |
+| klaar voor ERP | volledig, wacht op aanmaak project | bovenaan |
+| doorgestuurd naar service | | uit de lijst (filter "Afgehandeld") |
+| niet weerhouden | Fie besliste: geen project voor De Clerck (zie › Niet weerhouden) | uit de lijst (filter "Afgehandeld") |
+| afgehandeld | project aangemaakt of afgesloten | uit de lijst (filter "Afgehandeld") |
+
+De status wordt bewaard als **categorie op de mail in Outlook**. Namen van de categorieën: [te bevestigen met Fie].
+
+Wie een mail behandelt, krijgt automatisch het label **"In behandeling door …"**, zichtbaar voor iedereen.
+
+Een antwoord telt als verstuurd als het via de app vertrok, of als er in dezelfde conversatie een mail vanuit offerteaanvragen@ vertrok (ook rechtstreeks vanuit Outlook).
 
 ## ERP-project aanmaken
 

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offertetriage ontwerp</title>
+<style>
+/* VOICE werkscherm voor het onthaal: rustig, duidelijk, in de huisstijl van De Clerck
+   IDEA een sorteerbak met dossiermappen: elk bakje een tab, elke mail een kaart met een vaste rij labels
+   PICTURE de lijst zelf, gegroepeerd op wat Fie nog moet doen, met het detail ernaast
+   COLOUR dominant wit, De Clerck-blauw #2e59eb als accent, zwart; grijs #dde3ea/#ecf0f4; geen groen (geen blauw vlak nodig)
+   TYPE Camber indien geinstalleerd, anders Arial; tracking -0.02em
+   LAYOUT laptop: lijst links, detail rechts; telefoon: lijst, detail eronder */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1530);--panel:light-dark(#ecf0f4,#16214a);--line:light-dark(#dde3ea,#2a3766);--ink:light-dark(#000,#f2f5fb);--mut:light-dark(#4a4f57,#aab4cc);--blue:light-dark(#2e59eb,#7d9bff);--blueBg:light-dark(#e6ecfd,#1d2d66);--ok:light-dark(#17663a,#7fe0a4);--okBg:light-dark(#e3f6ea,#123a26);--warn:light-dark(#8a5200,#ffc46b);--warnBg:light-dark(#fff1d6,#3d2c0c);--bad:light-dark(#a32222,#ff9a9a);--badBg:light-dark(#fde6e6,#421616);--dc-blue:#2e59eb;--dc-blue-dark:#1f44c4;--dc-green:#54f48d;--dc-grey-1:#dde3ea;--dc-grey-2:#ecf0f4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 "Camber",Arial,sans-serif;letter-spacing:-.02em;overflow-x:clip}
+button,select,input,textarea{font:inherit;letter-spacing:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--blue)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:16px max(3vw,16px);border-bottom:1px solid var(--line)}
+.logo{font-weight:700;font-size:22px;letter-spacing:-.01em}
+.logo i{display:inline-block;width:.22em;height:.22em;background:var(--dc-blue);margin-left:.05em}
+.top h1{font-size:18px;font-weight:500;margin:0;color:var(--mut)}
+.who{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
+.who select{font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);background:var(--bg);border-radius:0}
+.note{width:100%;margin:0;font-size:13px;color:var(--mut)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:14px max(3vw,16px) 0}
+.tab{border:1px solid var(--line);background:var(--bg);padding:10px 14px;min-height:44px;font-size:15px;border-radius:0}
+.tab b{font-weight:700;margin-left:6px}
+.tab.done{margin-left:auto}
+.tab[aria-selected=true]{background:var(--dc-blue);border-color:var(--dc-blue);color:#fff}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);padding:10px max(3vw,16px) 0}
+.leg span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;padding:16px max(3vw,16px) 40px;align-items:start}
+.grp{font-size:14px;font-weight:700;margin:14px 0 6px;display:flex;gap:8px;align-items:baseline}
+.grp:first-child{margin-top:0}
+.grp small{font-weight:400;color:var(--mut);font-size:13px}
+details.wait{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
+details.wait summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.list{display:grid;gap:8px}
+.cards{display:grid;gap:8px}
+.card{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-left:6px solid var(--line);padding:12px 14px;border-radius:0}
+.card.ok{border-left-color:var(--ok)}.card.todo{border-left-color:var(--warn)}.card.na{border-left-color:var(--mut)}
+.card.quiet{background:var(--panel)}
+.card[aria-current=true]{outline:2px solid var(--dc-blue);outline-offset:-1px}
+.card .h{display:flex;gap:8px;justify-content:space-between;align-items:baseline}
+.card .n{font-weight:700;font-size:16px}
+.card .n.new::before{content:"";display:inline-block;width:9px;height:9px;background:var(--dc-blue);margin-right:7px;vertical-align:1px}
+.card .n.seen{font-weight:500}
+.card .d{font-size:13px;color:var(--mut);white-space:nowrap}
+.card .s{font-size:14px;color:var(--mut);margin:2px 0 8px}
+.meta{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.bs{display:flex;flex-wrap:wrap;gap:4px}
+.b{display:inline-flex;align-items:center;gap:5px;font-size:13px;padding:3px 8px;background:var(--panel);color:var(--mut);line-height:1.3}
+.b::before{content:"";width:8px;height:8px;background:currentColor;flex:none}
+.b.ok{background:var(--okBg);color:var(--ok)}.b.warn{background:var(--warnBg);color:var(--warn)}.b.bad{background:var(--badBg);color:var(--bad)}.b.blue{background:var(--blueBg);color:var(--blue)}
+.b.st{background:var(--ink);color:var(--bg)}.b.st::before{display:none}
+.b.me{background:var(--bg);color:var(--ink);outline:1px solid var(--line)}.b.me::before{border-radius:50%}
+.act{font-size:13px;margin-top:8px}.act::before{content:"Voorstel: ";color:var(--mut)}
+.det{border:1px solid var(--line);background:var(--bg)}
+.det h2{font-size:26px;line-height:1.05;margin:0 0 4px}
+.det h2::after{content:"";display:inline-block;width:.2em;height:.2em;background:var(--dc-blue);margin-left:.06em}
+.sec{padding:16px 18px;border-top:1px solid var(--line)}
+.sec:first-child{border-top:0}
+.sec h3{font-size:15px;margin:0 0 10px;color:var(--blue)}
+.warnbox{background:var(--warnBg);color:var(--warn);padding:10px 12px;font-size:14px;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td{padding:6px 8px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{color:var(--mut);width:9.5em}
+td.st{white-space:nowrap;text-align:right;width:6em}
+.addr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ph{background:var(--panel);aspect-ratio:4/3;display:grid;place-items:center;text-align:center;font-size:13px;color:var(--mut);padding:10px;position:relative;overflow:hidden}
+.ph svg{position:absolute;inset:0;width:100%;height:100%}
+.ph span{position:relative;background:var(--bg);padding:4px 8px}
+.cmp{font-size:14px;margin:10px 0}
+.cmp div{display:flex;gap:8px;padding:3px 0}.cmp em{font-style:normal;color:var(--mut);width:7.5em;flex:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.hist{margin:0;padding:0;list-style:none;font-size:14px}
+.hist li{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+.hist time{color:var(--mut);white-space:nowrap;width:6.5em;flex:none}
+pre{white-space:pre-wrap;font:14px/1.45 "Camber",Arial,sans-serif;letter-spacing:-.01em;margin:0;background:var(--panel);padding:12px;max-height:280px;overflow:auto}
+.mail{font-size:14px;background:var(--panel);padding:12px;white-space:pre-wrap}
+.empty{padding:20px;border:1px dashed var(--line);color:var(--mut);font-size:15px}
+.reasons{display:grid;gap:6px;margin:6px 0 14px}
+.reasons label{display:flex;gap:10px;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);cursor:pointer;font-size:15px}
+.reasons input{width:18px;height:18px;accent-color:var(--dc-blue);flex:none}
+.reasons label:has(input:checked){border-color:var(--dc-blue);background:var(--blueBg)}
+.reasons small{margin-left:auto;font-size:13px;color:var(--blue)}
+.sec p.lead{margin:0 0 8px;font-size:14px;color:var(--mut)}
+.bar{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--dc-blue);padding:12px 18px;z-index:2}
+.bar .row{margin-top:0}
+.bar .more{margin-top:8px;font-size:14px}
+.bar .more summary{cursor:pointer;min-height:36px;display:inline-flex;align-items:center;color:var(--blue)}
+.toast{background:var(--blueBg);color:var(--blue);padding:10px 12px;font-size:14px;margin:0 0 10px}
+.dc-btn{--dc-btn-h:3rem;position:relative;display:inline-flex;align-items:center;height:var(--dc-btn-h);padding:0 calc(var(--dc-btn-h) + 1.25rem) 0 1.25rem;font:700 .9375rem/1 "Camber",Arial,sans-serif;letter-spacing:-.02em;text-transform:uppercase;text-decoration:none;color:#000;background:var(--dc-grey-2);border:1px solid var(--dc-grey-2);border-radius:0;cursor:pointer}
+.dc-btn::after{content:"\2192";position:absolute;top:-1px;right:-1px;bottom:-1px;width:var(--dc-btn-h);display:flex;align-items:center;justify-content:center;font-weight:300;font-size:1.25rem;color:#fff;background:var(--dc-blue)}
+.dc-btn:hover::after{background:var(--dc-blue-dark)}
+.dc-btn--outline{background:#fff;border-color:var(--dc-grey-1)}
+.dc-btn--cta{background:#fff;border-color:#fff}
+.dc-btn--cta::after,.dc-btn--cta:hover::after{background:var(--dc-green);color:#000}
+.dc-btn--secondary{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
+.dc-btn--secondary::after,.dc-btn--secondary:hover::after{background:#000}
+.dc-btn:focus-visible,.tab:focus-visible,.card:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.who{margin-left:0}.tab.done{margin-left:0}}
+@media(max-width:520px){.addr{grid-template-columns:minmax(0,1fr)}td:first-child{width:7em}.det h2{font-size:22px}.dc-btn{width:100%}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">DE CLERCK<i></i></div>
+  <h1>Offerteaanvragen</h1>
+  <label class="who" for="who">Je bent
+    <select id="who"><option value="Fie">Fie</option><option value="Collega woensdag">Collega (woensdag)</option></select>
+  </label>
+  <p class="note">Ontwerp met verzonnen voorbeeldgegevens. Er wordt niets verstuurd, verplaatst of aangemaakt. Wissel bovenaan van persoon om "In behandeling door" te zien.</p>
+</header>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Bakjes"></nav>
+<div class="leg"><span style="--c:var(--dc-blue)">nieuw, nog niet geopend</span><span style="--c:var(--ok)">compleet, klaar voor ERP</span><span style="--c:var(--warn)">opvolgmail of beslissing nodig</span><span style="--c:var(--mut)">doorsturen of wachten</span></div>
+<main class="wrap">
+  <section class="list" id="list" aria-label="Mails"></section>
+  <aside class="det" id="det" aria-live="polite"></aside>
+</main>
+<script>
+{
+const W=["beveren","kallo","melsele","haasdonk","vrasene","verrebroek","kieldrecht","doel","kruibeke","zwijndrecht","sint-gillis-waas","meerdonk","de klinge","sint-pauwels","stekene","sint-niklaas","belsele","nieuwkerken","sinaai","temse","steendorp","tielrode","waasmunster","lokeren","moerbeke"];
+const M=[
+{id:1,bak:"part",naam:"Lien Verstraete",datum:"2026-12-02 19:21",bron:"Offerteformulier",kort:"8 ramen, 1 schuifraam, 2 deuren, alu RAL 1024",gsm:"0470 11 22 01",mail:"lien.verstraete@voorbeeld.be",adres:"Kerkstraat 12, Steendorp",gemeente:"Steendorp",werf:"?",stuks:11,klant:"onzeker",adr:{s:"voorstel",v:"Kerkstraat 12, 9140 Steendorp"},let:"",status:"nieuw",tekst:"Graag prijs voor onze ramen en deuren. In bijlage een oplijsting van de ramen die vervangen moeten worden.\nGraag aluminium (RAL 1024), glas Ug=1,0 W/(m2K).\nDe oude ramen verwijderen we zelf.\n\nBijlage: ramen-en-deuren.pdf"},
+{id:2,bak:"part",naam:"Peeters Marc",datum:"2026-12-02 14:49",bron:"Offerteformulier",kort:"Vervangen ramen en deuren, 2 foto's",gsm:"0470 11 22 02",mail:"marc.peeters@voorbeeld.be",adres:"Molenstraat 40, Meerdonk",gemeente:"Meerdonk",werf:"?",stuks:13,klant:"onzeker",adr:{s:"voorstel",v:"Molenstraat 40, 9170 Meerdonk"},let:"Uitvoering pas in 2028",status:"klaar",door:"Fie",hist:[["2026-12-03 09:10","Fie","Adres bevestigd"]],tekst:"Vervangen ramen en deuren\n\nBijlagen: foto-1.jpg, foto-2.jpg"},
+{id:3,bak:"part",naam:"Amrani",datum:"2026-12-04 10:46",bron:"Offerteformulier",kort:"11 ramen, 1 schuifraam, 1 deur",gsm:"0470 11 22 03",mail:"amrani@voorbeeld.be",adres:"Kallobaan 10, Beveren",gemeente:"Beveren",werf:"?",stuks:13,klant:"onzeker",adr:{s:"voorstel",v:"Kallobaan 10, Beveren (postcode na te kijken)"},let:"Enkel familienaam",status:"nieuw",tekst:"Renovatie"},
+{id:4,bak:"part",naam:"Wouters",datum:"2026-12-02 11:58",bron:"Offerteformulier",kort:"3 ramen, 1 deur",gsm:"0470 11 22 04",mail:"fam.wouters@voorbeeld.be",adres:"Stationsstraat 33, 9120 Beveren",gemeente:"Beveren",werf:"?",stuks:4,klant:"onzeker",adr:{s:"gevonden",v:"Stationsstraat 33, 9120 Beveren"},let:"Enkel familienaam",status:"nieuw",tekst:"Vervangen van oude ramen en deuren."},
+{id:5,bak:"part",naam:"De Smet Johan",datum:"2026-12-03 12:36",bron:"Offerteformulier",kort:"Rolluik is stuk en moet vervangen worden",gsm:"0470 11 22 05",mail:"johan.desmet@voorbeeld.be",adres:"Lindenlaan 5, Belsele",gemeente:"Belsele",werf:"?",stuks:1,klant:"onzeker",adr:{s:"voorstel",v:"Lindenlaan 5, 9111 Belsele"},let:"Mogelijk herstelling: Fie beslist",status:"wachtfie",tekst:"Rolluik is stuk en moet vervangen worden"},
+{id:6,bak:"part",naam:"Claes Filip",datum:"2026-12-02 18:53",bron:"Offerteformulier",kort:"Raam slaapkamer, raam met deur kleine kamer",gsm:"0470 11 22 06",mail:"filip.claes@voorbeeld.be",adres:"Turnhoutsebaan 100, Deurne",gemeente:"Deurne",werf:"?",stuks:2,klant:"onzeker",adr:{s:"voorstel",v:"Turnhoutsebaan 100, 2100 Deurne (Antwerpen)"},let:"Buiten regio en klein",reden:"regio",status:"wachtfie",tekst:"Graag offerte voor raam in onze slaapkamer en raam met deur in kleine kamer.\nWerken ergens in de zomer van 2027."},
+{id:7,bak:"part",naam:"Bram Jacobs",datum:"2026-12-02 15:57",bron:"Contactformulier",kort:"12 elektrische rolluiken, zwart alu, met maten",gsm:"0470 11 22 07",mail:"bram.jacobs@voorbeeld.be",adres:"",gemeente:"",werf:"",stuks:12,klant:"onzeker",adr:{s:"geen"},let:"Dagmaat of buitenmaat?",status:"gevraagd",door:"Fie",gevraagd:"2026-12-03 10:05",hist:[["2026-12-03 10:05","Fie","Vraag om adres, werfadres en dagmaat/buitenmaat verstuurd"]],tekst:"Beste, ik zou graag een offerte hebben voor 12 rolluiken, zwart aluminium, elektrisch op afstand te bedienen:\nZijraam 1: hoogte 2,17 m x breedte 0,80 m\nZijraam 2: hoogte 2,17 m x breedte 0,80 m\n… (12 maten)"},
+{id:8,bak:"part",naam:"Koen Maes",datum:"2026-12-02 09:14",bron:"Contactformulier",kort:"1 kipraam badkamer, vraagt levertermijn",gsm:"0470 11 22 08",mail:"koen.maes@voorbeeld.be",adres:"Ringlaan 7, Melsele",gemeente:"Melsele",werf:"Ringlaan 7, Melsele",stuks:1,klant:"onzeker",adr:{s:"voorstel",v:"Ringlaan 7, 9120 Melsele"},let:"Vraagt prijs en levertermijn",status:"antwoord",door:"Fie",gevraagd:"2026-12-02 11:30",antw:"2026-12-05 08:40",hist:[["2026-12-02 11:30","Fie","Vraag om adres en dagmaat/buitenmaat verstuurd"],["2026-12-05 08:40","klant","Antwoord ontvangen: adres doorgegeven, maat is dagmaat"]],tekst:"Ik zou graag prijs hebben van een kipraam voor mijn badkamer, wit, 1820 mm breed en 750 mm hoog, en belangrijk: de levertermijn.\n\n--- Antwoord van de klant (5/12) ---\nMijn adres is Ringlaan 7 in Melsele, daar moet het raam ook komen. De maten zijn van de muuropening."},
+{id:9,bak:"part",naam:"Anna Kowalska",datum:"2026-12-02 20:19",bron:"Vrije mail (Engels)",kort:"Terrace glass doors, appointment",gsm:"",mail:"anna.kowalska@voorbeeld.com",adres:"",gemeente:"",werf:"",stuks:null,klant:"onzeker",adr:{s:"geen"},let:"Engelstalig",taal:"en",status:"nieuw",tekst:"Hello,\nI would like to change my terrace glass doors. Can we make an appointment?\nRegards,\nAnna Kowalska"},
+{id:17,bak:"part",naam:"Els Martens",datum:"2026-12-03 08:10",bron:"Verzonnen voorbeeld",kort:"Ramen en voordeur, aangeraden door buren",gsm:"0470 11 22 17",mail:"els.martens@voorbeeld.be",adres:"Kerkplein 4, Sinaai",gemeente:"Sinaai",werf:"Kerkplein 4, Sinaai",stuks:9,klant:"via",via:"buren, familie Peeters",adr:{s:"gevonden",v:"Kerkplein 4, 9112 Sinaai"},let:"",status:"nieuw",tekst:"Onze buren lieten vorig jaar hun ramen door jullie plaatsen en raadden jullie aan. Graag een offerte voor 8 ramen en de voordeur.\n(Verzonnen voorbeeld om 'via klant' te tonen.)"},
+{id:10,bak:"serv",naam:"Tom Van Damme",datum:"2026-12-02 22:21",bron:"Contactformulier",kort:"Nazicht ramen en voordeur, 10 jaar oud",adres:"Brugsesteenweg 20, 9030 Mariakerke",gemeente:"Mariakerke",klant:"hint",let:"Ramen van De Clerck via bouwfirma",status:"service",door:"Fie",hist:[["2026-12-03 08:55","Fie","Doorgestuurd naar service"]],tekst:"Ongeveer 10 jaar geleden lieten wij onze woning bouwen via een bouwfirma. Voor de ramen en deuren werd toen samengewerkt met jullie. Graag een technisch nazicht ter plaatse."},
+{id:11,bak:"serv",naam:"Sara Goossens",datum:"2026-12-04 07:58",bron:"Contactformulier",kort:"Schuifraam sluit niet, wacht op afspraak",adres:"Dorpsstraat 8, 9041 Oostakker",gemeente:"Oostakker",klant:"hint",let:"Klant wacht al op terugbellen",status:"nieuw",tekst:"Mijn man had jullie vorige week gecontacteerd over ons schuifraam. Jullie zouden maandag contact opnemen, maar hij kreeg geen mail. Kan er alsnog een afspraak ingepland worden?"},
+{id:12,bak:"serv",naam:"Dirk Hermans",datum:"2026-12-03 13:34",bron:"Contactformulier",kort:"Klink buitendeur los",adres:"",gemeente:"",klant:"onzeker",let:"Is de deur van ons?",reden:"herstel",status:"nieuw",tekst:"Ik heb al een aantal keer het herstelformulier proberen invullen, maar telkens wordt mijn bericht als spam geweigerd. Van onze buitendeur is de klink losgekomen."},
+{id:13,bak:"serv",naam:"Wim Vermeulen",datum:"2026-12-04 11:18",bron:"Contactformulier",kort:"Nieuw rolluik (fabrieksfout), verhuis 19 december",adres:"Hoogstraat 3, Belsele",gemeente:"Belsele",klant:"hint",let:"Deadline 19 december",status:"nieuw",tekst:"Weet u al wanneer het nieuwe rolluik geplaatst kan worden? Het huidige heeft een fabrieksfout. Wij verhuizen op 19 december."},
+{id:14,bak:"aann",naam:"Bouwbedrijf A",datum:"2026-12-02 13:49",bron:"Doorgestuurd (ook naar Frederik)",kort:"Basisschool Stekene, hfst. 40 buitenschrijnwerk, gegund",adres:"",gemeente:"Stekene",klant:"onzeker",stuks:"groot",let:"Gegund werk, start binnenkort",status:"wachtfie",tekst:"Dit werk werd ons gegund en start binnenkort. Kunnen we alsnog uw offerte ontvangen?\nBijlagen: meetstaat.xlsx, bestek.pdf"},
+{id:15,bak:"aann",naam:"Bouwbedrijf A",datum:"2026-12-02 15:45",bron:"Doorgestuurd (ook naar Frederik)",kort:"Optopping school Londerzeel, ca. 97 m2 alu",adres:"",gemeente:"Londerzeel",klant:"onzeker",stuks:"groot",let:"Gegund werk, start binnenkort",reden:"regio",status:"wachtfie",tekst:"Dit werk werd ons gegund en start binnenkort. Kunnen we alsnog uw offerte ontvangen?\nBijlagen: meetstaat.xls, deel-4-gevelsluiting.pdf"},
+{id:16,bak:"aann",naam:"Bouwbedrijf B",datum:"2026-12-02 16:59",bron:"Doorgestuurd",kort:"Eengezinswoning Gent, alu donkerbrons, 2027",adres:"",gemeente:"Gent",klant:"hint",stuks:"woning",let:"Eerdere werf samen uitgevoerd",status:"wachtfie",tekst:"In 2024-2025 voerden wij samen met jullie een werf uit. Nu maken we een offerte voor een eengezinswoning op het aansluitende perceel.\nBijlagen: plannen, meetstaat, voorwaarden"},
+{id:18,bak:"niet",naam:"Rita Claeys",datum:"2026-12-03 16:02",bron:"Verzonnen voorbeeld",kort:"Enkel gebarsten glas vervangen in oud raam",gsm:"0470 11 22 18",mail:"rita.claeys@voorbeeld.be",adres:"Nieuwstraat 9, Temse",gemeente:"Temse",werf:"Nieuwstraat 9, Temse",klant:"onzeker",adr:{s:"gevonden",v:"Nieuwstraat 9, 9140 Temse"},let:"Enkel glas vervangen: Fie beslist",reden:"glas",status:"nieuw",tekst:"In een van onze ramen (niet van jullie) is het glas gebarsten. Kunnen jullie enkel het glas vervangen?\n(Verzonnen voorbeeld om 'niet voor ons' te tonen.)"}
+];
+const BAK=[["part","Offerte particulier"],["aann","Aannemer / aanbesteding"],["serv","Service"],["niet","Niet voor ons"]];
+const ST={nieuw:"Nieuw",antwoord:"Antwoord ontvangen",wachtfie:"Wacht op Fie",klaar:"Klaar voor ERP",gevraagd:"Extra info gevraagd",herinnerd:"Herinnering gestuurd",service:"Doorgestuurd naar service",nietw:"Niet weerhouden",erp:"Afgehandeld"};
+const OPEN=["nieuw","antwoord","wachtfie","klaar"],WACHT=["gevraagd","herinnerd"];
+const RED=[["regio","Buiten regio","Uw project ligt helaas buiten de regio waarin wij werken, waardoor wij u geen offerte kunnen bezorgen."],["klein","Te klein","Voor dit soort opdracht kunnen wij u helaas geen offerte bezorgen."],["glas","Enkel glas vervangen","Het vervangen van enkel de beglazing behoort helaas niet tot de werken die wij uitvoeren."],["herstel","Herstelling, ramen niet van De Clerck","Herstellingen aan ramen of deuren die niet door ons geplaatst werden, voeren wij helaas niet uit."],["andere","Andere","…"]];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const nu=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const dagen=s=>{const[a]=s.split(" ");const[y,m,d]=a.split("-").map(Number);const t=new Date();const n=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(y,m-1,d))/864e5);return n<=0?"vandaag":n===1?"1 dag geleden":n+" dagen geleden"};
+const fmt=d=>{const[a,b]=d.split(" ");const[,mo,da]=a.split("-");return `${+da}/${+mo} ${b}`};
+const regio=m=>!m.gemeente?"onb":W.includes(m.gemeente.toLowerCase())?"ja":"nee";
+const ontbreekt=m=>{const o=[];if(!m.gsm)o.push("gsm");if(!m.adres)o.push("adres");if(!m.werf)o.push("werfadres");if(m.let==="Dagmaat of buitenmaat?")o.push("dagmaat of buitenmaat");return o};
+const score=m=>(m.status==="antwoord"?8:0)+(m.klant==="ja"||m.klant==="via"?4:0)+(regio(m)==="ja"?2:0)+(m.stuks>=8?1:0);
+const actie=m=>{if(m.status==="antwoord")return "antwoord nalezen en gegevens aanvullen";if(WACHT.includes(m.status))return "wachten op de klant";if(m.bak==="serv")return "doorsturen naar service";if(m.bak==="niet"||m.reden&&m.bak!=="serv")return "niet weerhouden? Fie beslist";if(m.bak==="aann")return "wacht op Fie (wie volgt op?)";const o=ontbreekt(m);if(o.length)return "conceptmail met "+o.length+(o.length>1?" vragen":" vraag");if(m.let.startsWith("Mogelijk"))return "wacht op Fie";return "klaar voor ERP na bevestiging adres"};
+const kleur=m=>WACHT.includes(m.status)?"na quiet":m.bak==="serv"?"na":m.bak!=="part"||m.reden?"todo":ontbreekt(m).length||actie(m).startsWith("wacht")||m.status==="antwoord"?"todo":"ok";
+function badges(m){const r=[],o=ontbreekt(m);
+ if(m.bak==="part")r.push(o.length?`<span class="b warn">Ontbreekt: ${esc(o.join(", "))}</span>`:`<span class="b ok">Compleet</span>`);
+ const a=m.adr?.s;if(m.bak==="part"||m.bak==="niet")r.push(a==="gevonden"?`<span class="b ok">Adres gevonden</span>`:a==="voorstel"?`<span class="b warn">Adres: voorstel</span>`:`<span class="b bad">Geen adres</span>`);
+ const g=regio(m);r.push(g==="ja"?`<span class="b ok">Waasland</span>`:g==="nee"?`<span class="b bad">Buiten regio</span>`:`<span class="b">Regio onbekend</span>`);
+ r.push(m.klant==="ja"?`<span class="b blue">Bestaande klant</span>`:m.klant==="via"?`<span class="b blue">Via klant: ${esc(m.via)}</span>`:m.klant==="hint"?`<span class="b blue">Mogelijk klant: nagaan in ERP</span>`:`<span class="b">Klant: nagaan in ERP</span>`);
+ if(m.stuks!=null)r.push(typeof m.stuks==="string"?`<span class="b ok">${esc(m.stuks)}</span>`:m.stuks>=8?`<span class="b ok">${m.stuks} stuks</span>`:`<span class="b">${m.stuks} ${m.stuks>1?"stuks":"stuk"}: klein</span>`);
+ if(m.let)r.push(`<span class="b warn">${esc(m.let)}</span>`);return r.join("")}
+function meta(m){const r=[`<span class="b st">${ST[m.status]}</span>`];
+ if(m.door)r.push(`<span class="b me">In behandeling door ${esc(m.door===me?"jou":m.door)}</span>`);
+ if(m.status==="antwoord")r.push(`<span class="b blue">Klant antwoordde ${fmt(m.antw)}</span>`);
+ if(WACHT.includes(m.status))r.push(`<span class="b">Gevraagd ${fmt(m.gevraagd)} · ${dagen(m.gevraagd)}</span>`);
+ if(m.nietw)r.push(`<span class="b">Reden: ${esc(RED.find(x=>x[0]===m.nietw.r)[1])}</span>`);
+ return r.join("")}
+let me="Fie",cur="part",sel=null,flow=null,toast="";
+const vis=m=>cur==="done"?!OPEN.includes(m.status)&&!WACHT.includes(m.status):m.bak===cur&&(OPEN.includes(m.status)||WACHT.includes(m.status));
+const card=m=>`<button class="card ${kleur(m)}" id="m-${m.id}" data-id="${m.id}" aria-current="${m.id===sel}"><div class="h"><span class="n ${m.status==="nieuw"&&!m.door?"new":"seen"}">${esc(m.naam)}</span><span class="d">${fmt(m.datum)}</span></div><div class="s">${esc(m.kort)}${m.gemeente?" · "+esc(m.gemeente):""}</div><div class="meta">${meta(m)}</div><div class="bs">${badges(m)}</div><div class="act">${esc(actie(m))}</div></button>`;
+const sorted=a=>a.sort((x,y)=>score(y)-score(x)||x.datum.localeCompare(y.datum));
+function tabs(){const n=k=>M.filter(m=>m.bak===k&&(OPEN.includes(m.status)||WACHT.includes(m.status))).length,d=M.filter(m=>!OPEN.includes(m.status)&&!WACHT.includes(m.status)).length;
+ document.getElementById("tabs").innerHTML=BAK.map(([k,l])=>`<button class="tab" role="tab" id="t-${k}" data-k="${k}" aria-selected="${k===cur}">${l}<b>${n(k)}</b></button>`).join("")+`<button class="tab done" role="tab" id="t-done" data-k="done" aria-selected="${cur==="done"}">Afgehandeld<b>${d}</b></button>`}
+function list(){const ms=M.filter(vis),el=document.getElementById("list");
+ if(!ms.length){el.innerHTML=`<p class="empty">Geen mails hier.</p>`;return ms}
+ if(cur==="done"){el.innerHTML=`<div class="cards">${sorted(ms).map(card).join("")}</div>`;return ms}
+ const o=sorted(ms.filter(m=>OPEN.includes(m.status))),w=sorted(ms.filter(m=>WACHT.includes(m.status)));
+ el.innerHTML=`<p class="grp">Te behandelen <small>${o.length}</small></p><div class="cards">${o.length?o.map(card).join(""):`<p class="empty">Niets te behandelen.</p>`}</div>`+(w.length?`<details class="wait" ${w.some(m=>m.id===sel)?"open":""}><summary>Wacht op klant <small style="font-weight:400;color:var(--mut)">${w.length}</small></summary><div class="cards">${w.map(card).join("")}</div></details>`:"");
+ return [...o,...w]}
+function mapSvg(){let h='<svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="150" fill="var(--panel)"/>';for(let i=0;i<7;i++)h+=`<path d="M${-20+i*35} 0 L${20+i*30} 150" stroke="var(--line)" stroke-width="${i%3?3:7}"/>`;for(let i=0;i<5;i++)h+=`<path d="M0 ${15+i*32} L200 ${5+i*36}" stroke="var(--line)" stroke-width="${i%2?3:6}"/>`;return h+'<rect x="94" y="40" width="12" height="12" fill="var(--dc-blue)"/></svg>'}
+function streetSvg(){return '<svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="200" height="150" fill="var(--panel)"/><rect y="118" width="200" height="32" fill="var(--line)"/><path d="M30 118V60l40-28 40 28v58z" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/><rect x="45" y="72" width="18" height="20" fill="var(--blueBg)" stroke="var(--line)"/><rect x="78" y="72" width="18" height="20" fill="var(--blueBg)" stroke="var(--line)"/><rect x="62" y="96" width="16" height="22" fill="var(--line)"/><path d="M120 118V78h55v40z" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/><rect x="132" y="88" width="30" height="16" fill="var(--blueBg)" stroke="var(--line)"/></svg>'}
+const SJ={gsm:"Op welk gsm-nummer kunnen we u bereiken?",adres:"Wat is uw adres?",werfadres:"Op welk adres moeten de werken uitgevoerd worden?","dagmaat of buitenmaat":"Gaat het bij de opgegeven afmetingen om de maat van de muuropening (dagmaat) of om de buitenmaat van het raam?"};
+const EN={gsm:"At which mobile number can we reach you?",adres:"What is your address?",werfadres:"At which address should the work be carried out?"};
+function concept(m){const o=ontbreekt(m);if(!o.length)return "";const en=m.taal==="en",q=o.map(x=>"- "+((en?EN:SJ)[x]||x)).join("\n");
+ return en?`Subject: Your quote request at De Clerck Ramen en Deuren\n\nDear ${m.naam},\n\nThank you for your request. To prepare a correct quote, we still need the following information:\n\n${q}\n\nKind regards,\nDe Clerck Ramen en Deuren`:`Onderwerp: Uw offerteaanvraag bij De Clerck Ramen en Deuren\n\nBeste ${m.naam},\n\nBedankt voor uw aanvraag. Om u een correcte offerte te kunnen bezorgen, hebben we nog de volgende gegevens nodig:\n\n${q}\n\nAlvast bedankt.\n\nMet vriendelijke groeten,\nDe Clerck Ramen en Deuren`}
+const weiger=(m,r)=>`Onderwerp: Uw aanvraag bij De Clerck Ramen en Deuren\n\nBeste ${m.naam},\n\nBedankt voor uw aanvraag en uw interesse in De Clerck Ramen en Deuren.\n\n${RED.find(x=>x[0]===r)[2]}\n\nWij wensen u veel succes met uw project.\n\nMet vriendelijke groeten,\nDe Clerck Ramen en Deuren`;
+function log(m,t){(m.hist=m.hist||[]).push([nu(),me,t])}
+function propReden(m){return m.reden||(regio(m)==="nee"?"regio":m.stuks!=null&&m.stuks<8?"klein":"andere")}
+const weigerTxt=(m,r)=>r==="andere"?weiger(m,"regio").replace(RED[0][2],"[door Fie in te vullen]"):weiger(m,r);
+function panel(m){if(flow!=="nietw")return "";const p=propReden(m),r=m.nietw?.r||p;
+ return `<div class="sec"><h3>Niet weerhouden</h3><p class="lead">Kies een reden. De assistent stelde er een voor.</p><div class="reasons" role="radiogroup" aria-label="Reden">${RED.map(([k,l])=>`<label><input type="radio" name="reden" value="${k}" ${k===r?"checked":""}>${l}${k===p&&p!=="andere"?"<small>voorstel</small>":""}</label>`).join("")}</div><p class="lead">Antwoord aan de klant, na te lezen en aan te passen:</p><pre id="weigertxt">${esc(weigerTxt(m,r))}</pre></div>`}
+function bar(m){const isDone=!OPEN.includes(m.status)&&!WACHT.includes(m.status),t=toast?`<p class="toast" role="status">${esc(toast)}</p>`:"";
+ if(flow==="nietw")return `<div class="bar">${t}<div class="row"><button class="dc-btn" data-do="nietw-mail">Versturen en afsluiten</button><button class="dc-btn dc-btn--outline" data-do="nietw-zonder">Afsluiten zonder mail</button><button class="dc-btn dc-btn--outline" data-do="annuleer">Annuleren</button></div></div>`;
+ if(isDone)return `<div class="bar">${t}<p class="lead" style="margin:0 0 8px;font-size:14px;color:var(--mut)">Map in Outlook: ${m.status==="nietw"?"Niet weerhouden":m.status==="service"?"Service":"Afgehandeld"}. Er wordt nooit iets verwijderd.</p><div class="row"><button class="dc-btn" data-do="terug">Toch weerhouden</button></div></div>`;
+ let main="";const c=concept(m);
+ if(WACHT.includes(m.status))main=`<button class="dc-btn" data-do="herinner">Herinnering sturen</button>`;
+ else if(m.bak==="part"&&c&&m.status!=="antwoord")main=`<button class="dc-btn" data-do="vraag">Bekijk en verstuur</button>`;
+ else if(m.bak==="part")main=`<button class="dc-btn" data-do="erp">Project in ERP (test)</button>`;
+ else if(m.bak==="serv")main=`<button class="dc-btn" data-do="service">Naar service</button>`;
+ else main=`<button class="dc-btn" data-do="nietw">Niet weerhouden</button>`;
+ const moves=BAK.filter(([k])=>k!==m.bak).map(([k,l])=>`<button class="dc-btn dc-btn--outline" data-move="${k}">${l}</button>`).join("");
+ return `<div class="bar">${t}<div class="row">${main}${m.bak!=="niet"?`<button class="dc-btn dc-btn--outline" data-do="nietw">Niet weerhouden</button>`:""}</div><details class="more"><summary>Naar ander bakje</summary><div class="row">${moves}</div></details></div>`}
+function detail(){const d=document.getElementById("det"),m=M.find(x=>x.id===sel);
+ if(!m){d.innerHTML=`<div class="sec"><p class="empty">Kies een mail in de lijst.</p></div>`;return}
+ const a=m.adr||{s:m.adres?"gevonden":"geen",v:m.adres},gq=encodeURIComponent(a.v||m.adres||m.gemeente||""),c=concept(m);
+ const ander=m.door&&m.door!==me?`<div class="warnbox">${esc(m.door)} behandelt deze mail. Overleg eerst voor je iets verstuurt.</div>`:"";
+ d.innerHTML=`<div class="sec"><h2>${esc(m.naam)}</h2><div style="font-size:14px;color:var(--mut)">${esc(m.bron)} · ${fmt(m.datum)}</div><div class="meta" style="margin-top:10px">${meta(m)}</div><div class="bs">${badges(m)}</div>${ander}</div>
+ ${panel(m)}
+ <div class="sec"><h3>Adrescontrole</h3>${a.s==="geen"&&!m.adres?`<p class="empty">Deze mail bevat geen adres. De conceptmail vraagt het na.</p>`:`<div class="addr"><div class="ph">${mapSvg()}<span>Kaart (Google Maps)</span></div><div class="ph">${streetSvg()}<span>Street View-foto</span></div></div>
+ <div class="cmp"><div><em>Klant schreef</em><span>${esc(m.adres||"-")}</span></div><div><em>Gevonden</em><span>${esc(a.v||m.adres)}</span></div></div>
+ <div class="row"><button class="dc-btn" data-do="adres">Dit klopt</button><button class="dc-btn dc-btn--outline" data-do="ander">Ander adres</button></div>
+ <p style="font-size:13px;color:var(--mut);margin:10px 0 0">In de echte app: kaart en foto van Google. Nu een schets. <a href="https://www.google.com/maps/search/?api=1&query=${gq}">Open in Google Maps</a></p>`}</div>
+ ${m.bak==="part"||m.bak==="niet"?`<div class="sec"><h3>Gegevens</h3><table><tr><td>Naam</td><td>${esc(m.naam)}</td><td class="st">${st(m.naam)}</td></tr><tr><td>Gsm</td><td>${esc(m.gsm||"-")}</td><td class="st">${st(m.gsm)}</td></tr><tr><td>E-mail</td><td style="overflow-wrap:anywhere">${esc(m.mail||"-")}</td><td class="st">${st(m.mail)}</td></tr><tr><td>Adres</td><td>${esc(m.adres||"-")}</td><td class="st">${st(m.adres,a.s==="voorstel"?"warn":undefined)}</td></tr><tr><td>Werfadres</td><td>${m.werf==="?"?"zelfde als adres? (te bevestigen)":esc(m.werf||"-")}</td><td class="st">${m.werf==="?"?'<span class="b warn">bevestigen</span>':st(m.werf)}</td></tr><tr><td>Aantal</td><td>${m.stuks??"-"}</td><td class="st"></td></tr></table></div>`:""}
+ ${c&&m.bak==="part"&&OPEN.includes(m.status)&&m.status!=="antwoord"?`<div class="sec"><h3>Conceptmail</h3><pre>${esc(c)}</pre></div>`:""}
+ <div class="sec"><h3>Originele mail</h3><div class="mail">${esc(m.tekst)}</div></div>
+ <div class="sec"><h3>Geschiedenis</h3>${m.hist?.length?`<ul class="hist">${m.hist.slice().reverse().map(([t,w,x])=>`<li><time>${fmt(t)}</time><span>${esc(w)}: ${esc(x)}</span></li>`).join("")}</ul>`:`<p style="margin:0;font-size:14px;color:var(--mut)">Nog niets gebeurd.</p>`}</div>
+ ${bar(m)}`}
+const st=(v,ok)=>v?`<span class="b ${ok??"ok"}">${ok==="warn"?"voorstel":"gevonden"}</span>`:`<span class="b bad">ontbreekt</span>`;
+function render(){tabs();const ms=list();if(!ms.find(m=>m.id===sel)){sel=ms[0]?.id??null;flow=null}document.querySelectorAll(".card").forEach(c=>c.setAttribute("aria-current",+c.dataset.id===sel));detail()}
+function open(id){sel=id;flow=null;toast="";const m=M.find(x=>x.id===id);if(m&&!m.door&&OPEN.includes(m.status)){m.door=me;log(m,"Mail geopend, in behandeling genomen")}render()}
+function go(m,status,msg,bak){m.status=status;if(bak)m.bak=bak;log(m,msg);toast=msg+". In de echte app gebeurt dit pas na deze klik; nu is het een ontwerp.";flow=null;if(!OPEN.includes(status)&&!WACHT.includes(status)){m.door=null}render()}
+document.getElementById("who").addEventListener("change",e=>{me=e.target.value;toast="";render()});
+document.getElementById("tabs").addEventListener("click",e=>{const t=e.target.closest(".tab");if(!t)return;cur=t.dataset.k;sel=null;flow=null;toast="";render()});
+document.getElementById("list").addEventListener("click",e=>{const c=e.target.closest(".card");if(!c)return;open(+c.dataset.id);if(innerWidth<860)document.getElementById("det").scrollIntoView({behavior:"smooth"})});
+document.getElementById("det").addEventListener("change",e=>{if(e.target.name!=="reden")return;const m=M.find(x=>x.id===sel);document.getElementById("weigertxt").textContent=weigerTxt(m,e.target.value)});
+document.getElementById("det").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const m=M.find(x=>x.id===sel);if(!m)return;
+ if(b.dataset.move){const l=BAK.find(x=>x[0]===b.dataset.move)[1];m.bak=b.dataset.move;log(m,"Verplaatst naar "+l);cur=m.bak;toast="Verplaatst naar "+l+".";render();return}
+ const k=b.dataset.do,now=nu();
+ if(k==="vraag"){m.gevraagd=now;go(m,"gevraagd","Vraag om extra info verstuurd");return}
+ if(k==="herinner"){m.gevraagd=now;go(m,"herinnerd","Herinnering verstuurd");return}
+ if(k==="erp"){go(m,"erp","Project aangemaakt in ERP (testomgeving)");return}
+ if(k==="service"){go(m,"service","Doorgestuurd naar service");return}
+ if(k==="nietw"){flow="nietw";toast="";detail();document.querySelector("#det .reasons")?.scrollIntoView({behavior:"smooth",block:"center"});return}
+ if(k==="annuleer"){flow=null;detail();return}
+ if(k==="nietw-mail"||k==="nietw-zonder"){const r=document.querySelector('input[name=reden]:checked').value;m.nietw={r};go(m,"nietw","Niet weerhouden ("+RED.find(x=>x[0]===r)[1].toLowerCase()+")"+(k==="nietw-mail"?", antwoord verstuurd":", zonder mail")+", naar map Niet weerhouden");return}
+ if(k==="terug"){m.nietw=null;m.door=me;go(m,"wachtfie","Toch weerhouden, terug in de lijst");return}
+ if(k==="adres"){m.adr={s:"gevonden",v:m.adr?.v||m.adres};log(m,"Adres bevestigd");toast="Adres bevestigd.";render();return}
+ if(k==="ander"){toast="In de echte app opent hier een zoekveld om het juiste adres te kiezen.";detail();return}});
+render();
+}
+</script>
+</body>
+</html>

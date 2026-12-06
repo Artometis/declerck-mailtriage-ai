@@ -2,6 +2,22 @@
 
 Nog niet gebouwd. Wordt een Claude-artifact (een webpagina binnen Claude, te installeren als desktop-app).
 
+## Ontwerp (december 2026)
+
+`ontwerp/index.html` is een klikbaar ontwerp met de geanonimiseerde testmails, om aan Fie en Frederik te tonen. Het is gepubliceerd als artifact "Offertetriage ontwerp" (privé). Er is geen koppeling met Outlook, ERP of Google: kaart en Street View zijn een schets. Twee kaarten zijn verzonnen om "via klant" en "niet voor ons" te tonen. Het ontwerp toont ook de statusgroepen (te behandelen / wacht op klant / afgehandeld), het label "In behandeling door …" (wissel bovenaan van persoon), de stappen bij "niet weerhouden" met "Toch weerhouden", en de knoppen volgens de huisstijl. De detailpagina is wit; de acties staan in een smalle balk onderaan die blijft staan tijdens het scrollen. Geen groene knop, omdat die volgens de huisstijl enkel op een blauw vlak mag. Wat je aanklikt, wordt niet bewaard: na vernieuwen staat alles terug zoals in het begin. Let op: in dit ontwerp staan de regels (Waasland-lijst, drempel 8 stuks) nog in de code; in de echte app komen ze uit `mailboxes/offertes/regels.md`.
+
+## Live versie, enkel lezen (december 2026)
+
+`live/index.html` leest de echte mailbox offerteaanvragen@ via de Microsoft 365-koppeling van wie de pagina opent. Gepubliceerd als artifact "Offertetriage live" (privé). De pagina mag enkel twee leesfuncties gebruiken (`outlook_email_search`, `read_resource`): ze kan niets versturen, verplaatsen of wijzigen. Er staan geen klantgegevens in de pagina zelf; die worden telkens opnieuw opgehaald.
+
+- Toont de 25 nieuwste mails uit de Postvak IN, met "oudere mails laden".
+- Haalt naam, e-mail, gsm, adres en aantal uit de websiteformulieren.
+- Bakje, regio en "mogelijk niet voor ons" zijn een eenvoudige herkenning op trefwoorden, nog geen AI. Ze volgen `mailboxes/offertes/regels.md` nog niet volledig en de regels staan voorlopig in de code.
+- Ongelezen in Outlook = blauw vierkantje. Outlook-categorieën worden getoond.
+- Nog niet: adrescontrole, ERP, conceptmails, statussen en "in behandeling door".
+
+Wie de pagina gebruikt, heeft een Claude-account in de De Clerck-organisatie nodig, de Microsoft 365-koppeling en toegang tot de mailbox offerteaanvragen@.
+
 ## Wat de app moet doen
 
 - **Overzicht:** alle mails gesorteerd op prioriteit, met status (zie `mailboxes/offertes/instructies.md` › Gewenste uitvoer).

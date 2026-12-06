@@ -12,12 +12,15 @@ Per voorbeeld twee bestanden met hetzelfde nummer:
 ### Inhoud van `-verwacht.md`
 
 ```
-Soort: offerteaanvraag | service | onzeker
+Bakje: offerte particulier | aannemer / aanbesteding | service | niet voor ons | onzeker
 Compleet: ja | nee
 Ontbreekt: gsm, werfadres
-Prioriteit: [niveau]
+Adres: gevonden | voorstel | niet gevonden | geen adres
+Regio: Waasland | buiten regio | onbekend
+Bestaande klant: ja | via klant | nee | onzeker
+Grootte: aantal stuks + degelijk | klein
+Let op: ...
 Reden prioriteit: ...
-Bestaande klant: ja | nee | onzeker
 Voorgestelde actie: ...
 ```
 
@@ -28,4 +31,10 @@ Voorgestelde actie: ...
 
 ## Stand
 
-Nog leeg: wacht op de voorbeeldmails van Frederik (formulier en vrije mails, alle types).
+001 tot 016: geanonimiseerde versies van de 16 voorbeeldmails van Frederik (december 2026). Namen, e-mails, telefoonnummers, straten en firma's zijn verzonnen; gemeenten, aantallen en de aard van de vraag zijn behouden omdat die de triage bepalen.
+
+- 001 tot 006: offerteformulier website
+- 007, 008, 010 tot 013: contactformulier website
+- 009, 014 tot 016: doorgestuurde vrije mails (particulier en aannemers)
+
+Waar het verwachte resultaat afhangt van een beslissing die nog niet genomen is, staat [te bevestigen].

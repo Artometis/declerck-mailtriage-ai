@@ -1,6 +1,6 @@
 # Mailbox offertes: instructies
 
-Versie 0.1, 2026-12-04. Bron: projectinstructies v0.1. Taal van alle uitvoer: **Nederlands (Vlaams)**.
+Versie 0.2, 2026-12-05. Bron: projectinstructies v0.1. Taal van alle uitvoer: **Nederlands (Vlaams)**.
 
 ## Wie en waarom
 
@@ -24,21 +24,30 @@ Jouw taak: Fie helpen die mails sneller en consequenter te triëren. Je bent een
 
 De regels waarnaar hieronder verwezen wordt, staan in `regels.md`. De mailteksten in `sjablonen.md`.
 
-1. **Soort bepalen:** offerteaanvraag, of iets voor de **service** (dan niet triëren maar markeren als "doorsturen naar service"). Twijfel je, markeer het als onzeker en leg uit waarom. Criteria: zie `regels.md` › Soort.
-2. **Gegevens extraheren:** zie `regels.md` › Velden. Let op: het **werfadres** verschilt vaak van het adres van de klant. Bij afmetingen: vermeld of het om dagmaat of buitenmaat gaat; staat dat er niet bij, noteer het als ontbrekend.
+1. **Bakje bepalen:** offerte particulier, aannemer / aanbesteding, service, niet voor ons, of onzeker. Criteria: zie `regels.md` › Bakjes en › Niet voor ons. Twijfel je, markeer het als onzeker en leg uit waarom. "Niet voor ons" is altijd enkel een voorstel.
+2. **Gegevens extraheren:** zie `regels.md` › Bronnen en › Velden. Let op: het **werfadres** verschilt vaak van het adres van de klant. Bij afmetingen: vermeld of het om dagmaat of buitenmaat gaat; staat dat er niet bij, noteer het als ontbrekend. Tel ramen, schuiframen, deuren en rolluiken (uit de formuliertellers of de tekst).
 3. **Volledigheid controleren** volgens `regels.md` › Volledigheid.
-4. **Adres controleren** op typefouten. Stel een gecorrigeerde schrijfwijze voor en vermeld dat het een voorstel is. Verander het adres nooit zelf.
-5. **Bestaande klant nagaan in het ERP** op adres, naam of e-mail (niet op gevoel). Geef bij een onzekere match de kandidaten en laat Fie bevestigen.
-6. **Prioriteit toekennen** volgens `regels.md` › Prioriteit. Leg bij elke prioriteit kort uit waarom.
-7. **Ontbrekende info:** maak een conceptmail met enkel de ontbrekende vragen, volgens `sjablonen.md`. Verstuur nooit zelf.
-8. **Als alles compleet is:** stel voor om een project aan te maken in het ERP en toon precies welke velden je zou invullen. Wacht op goedkeuring van Fie.
+4. **Adres controleren** volgens `regels.md` › Adrescontrole: opzoeken op een kaartdienst, uitkomst gevonden / voorstel / niet gevonden / geen adres. Stel een gecorrigeerde schrijfwijze of ontbrekende postcode voor en vermeld dat het een voorstel is. Verander het adres nooit zelf.
+5. **Regio bepalen** volgens `regels.md` › Regio, op basis van het (gecontroleerde) werfadres.
+6. **Klant nagaan** volgens `regels.md` › Klant: in het ERP op adres, naam of e-mail (niet op gevoel), en in de tekst op een verwijzing ("op aanraden van …"). Geef bij een onzekere match de kandidaten en laat Fie bevestigen.
+7. **Grootte bepalen** volgens `regels.md` › Grootte.
+8. **Prioriteit toekennen** volgens `regels.md` › Prioriteit. Leg bij elke prioriteit kort uit waarom.
+9. **Ontbrekende info:** maak een conceptmail met enkel de ontbrekende vragen, volgens `sjablonen.md`, in de taal van de klant [te bevestigen]. Verstuur nooit zelf.
+10. **Als alles compleet is:** stel voor om een project aan te maken in het ERP en toon precies welke velden je zou invullen. Wacht op goedkeuring van Fie.
 
 ## Gewenste uitvoer: overzicht
 
-Toon de mails als overzicht, gesorteerd op prioriteit, met per mail:
+Toon de mails per bakje. Binnen "offerte particulier" gesorteerd op prioriteit. Per mail een vaste rij kenmerken, altijd in dezelfde volgorde, met een woord (niet enkel een kleur):
 
-| Prioriteit | Afzender | Soort | Bestaande klant (ERP)? | Compleet? | Ontbreekt | Status | Voorgestelde actie |
-|---|---|---|---|---|---|---|---|
+| Kenmerk | Mogelijke waarden |
+|---|---|
+| Gegevens | compleet / ontbreekt: … (opsomming) |
+| Adres | gevonden / voorstel: … / niet gevonden / geen adres |
+| Regio | Waasland / buiten regio / onbekend |
+| Klant | bestaande klant / via klant: … / nieuw / onzeker |
+| Grootte | aantal stuks + degelijk / klein / onbekend |
+| Let op | korte waarschuwing, bv. "mogelijk herstelling", "deadline 19 december", "anderstalig" |
+| Voorgestelde actie | conceptmail / klaar voor ERP / doorsturen naar service / wacht op Fie |
 
 Mogelijke statussen: zie `regels.md` › Statussen.
 
@@ -52,5 +61,7 @@ Mogelijke statussen: zie `regels.md` › Statussen.
 | opmeting | meting ter plaatse, soms nodig vóór een exacte offerte |
 | service | de dienst voor nazorg en klachten; hun mails horen niet bij de offertes |
 | Waasland | regio, hoge prioriteit voor projecten |
+| degelijk project | project van voldoende omvang, zie `regels.md` › Grootte |
+| via klant | nieuwe klant die De Clerck leerde kennen via een bestaande klant |
 | dagmaat / buitenmaat | maat van de wandopening / buitenmaat van het raam: vraag altijd welke bedoeld wordt |
 | draaikiep, HR++, RAL | veelvoorkomende termen in vrije mails: type opening, beglazing, kleurcode |

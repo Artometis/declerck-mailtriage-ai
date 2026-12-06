@@ -2,6 +2,65 @@
 
 ## Beslissingen
 
+### 2026-12-06: Tussenoplossing: de offerte-app bewaart haar gegevens in de database van de app, klaar om te migreren
+
+Tot de CRM-keuze met Frederik gemaakt is, bewaart de offerte-app haar gegevens in de eigen database van de app (gedeeld door wie triëert), niet lokaal op een pc.
+**Waarom:** een lokale database is niet gedeeld; de collega van woensdag moet zien wat Fie al deed. Voor de offerte-app alleen spelen rechten per team nog niet.
+**Zo blijft migreren eenvoudig:**
+- de opslag zit op één plaats in de code (een klein blok met vaste acties); bij een overstap wordt enkel dat blok aangepast;
+- het gegevensmodel staat beschreven in `app/gegevensmodel.md` [nog te maken];
+- vaste sleutels: de mail-ID uit Outlook en, zodra gekend, het ERP-klantnummer;
+- de database kan altijd volledig geëxporteerd worden (JSON) als basis voor de overzetting.
+**Gevolg:** de triagestatus (welke mail, welke stap, wie) kan in de app blijven; enkel contactmomenten en opvolging per klant gaan later naar het CRM. Klantgegevens staan tot dan in claude.ai: app enkel delen met wie triëert, bewaartermijn vastleggen.
+
+### 2026-12-05: Rechten per team; een klein CRM komt niet in de database van een app
+
+Frederik wil een klein CRM: het ERP (admin2win) heeft geen CRM-module. Ook de service-mailbox komt erbij. Beslist: **niet iedereen mag alles**, bv. Fie mag geen service-zaken behandelen.
+**Waarom geen CRM in de app:** elke app (artifact) heeft haar eigen database en kan die van een andere app niet lezen. Binnen één database gaan rechten enkel per rol (lezer, bijdrager, bewerker), niet per persoon of team. Tabbladen verbergen is een afspraak, geen beveiliging.
+**Gevolg:** elke mailbox krijgt een eigen triage-app (offertes voor Fie, service voor het serviceteam), wat aansluit bij "Eén opbouw per mailbox". Klantgegevens (naam, adres, klantnummer) blijven in het ERP; het CRM bewaart enkel contactmomenten en opvolging, gekoppeld via het ERP-klantnummer.
+**[te bevestigen] met Frederik:** waar het CRM komt:
+- **A.** Een bestaand CRM-pakket (bv. Teamleader, Pipedrive, HubSpot) met rechten per team. Voorstel.
+- **B.** CRM-gegevens in de eigen SharePoint van De Clerck, met de Microsoft-rechten per map; elk contactmoment een apart bestand. Gratis, maar eerst testen of de koppeling vanuit een app goed genoeg werkt. SharePoint is geen echte database (de connector werkt met bestanden, niet met lijsten); hooguit een snelle proef.
+- **C.** Een eigen database (bv. Cloudflare D1 of Supabase, gehost in de EU) met een eigen MCP-connector, naast de adres-MCP op Cloudflare. Goedkoop en licht, maar login per gebruiker (bv. via het De Clerck Microsoft-account) en de rechten per team moeten zelf gebouwd en onderhouden worden.
+- **D.** Een open-source CRM, zelf gehost (bv. EspoCRM, SuiteCRM, Odoo Community). Gratis licentie; gebruikers, teams, rechten en schermen zitten erin. Kost hosting en onderhoud; de apps koppelen via de API of een kleine MCP.
+
+Bij B, C en D: wie onderhoudt het na de overdracht (zelf, IT of Artometis)? Dat botst met "de beheerders zijn geen ontwikkelaars" en moet mee beslist worden.
+
+### 2026-12-05: Adrescontrole via een eigen MCP op het Vlaamse adressenregister
+
+De adrescontrole gebeurt met een eigen MCP-server die het officiële Vlaamse adressenregister bevraagt (repo `Artometis/MCP-Vlaams-Adressenregister`, lokaal `C:\ReposPrive\mcp-vlaams-adressenregister`), online gezet op Cloudflare Workers. De app krijgt per adres: gevonden / voorstel / enkel straat / niet gevonden, de officiële schrijfwijze met postcode, en een link naar Google Maps en Street View.
+**Waarom:** het register controleert officieel of een huisnummer bestaat en is gratis, zonder sleutel. Google Maps (ook de MCP van Google) vraagt betaalgegevens, controleert het huisnummer niet en verbiedt het bewaren van resultaten. TomTom is betalend. Een artifact kan het register niet rechtstreeks bevragen, vandaar de MCP.
+**Gevolg:** er is een klein programma om te onderhouden en een Cloudflare-account nodig. Geen Street View-foto in de app, enkel een link. Adressen buiten Vlaanderen worden niet gevonden. Dit vervangt de Google Cloud-sleutel uit de beslissing "Adrescontrole hoort bij de triage".
+**Sleutel van onze eigen MCP (2026-12-06):** de MCP vraagt een eigen sleutel achteraan het adres. Die staat nooit in git: `.mcp.json` verwijst naar de omgevingsvariabele `ADRESSENREGISTER_MCP_SLEUTEL`, die elke beheerder op de eigen pc instelt.
+
+### 2026-12-05: Live mailbox offerteaanvragen@ toegelaten (enkel lezen)
+
+Fie en Frederik gaven akkoord om met de live mailbox te werken (gemeld door de beheerder op 2026-12-05). Eerste stap: een app die de echte mails **enkel leest** en toont. Er wordt niets verstuurd, verplaatst, gemarkeerd of verwijderd; harde regel 1 blijft gelden. Adrescontrole volgt later. Het ERP blijft beperkt tot de testomgeving.
+
+### 2026-12-05: Opvolging per mail: Outlook-categorie + database bij de app + "in behandeling door"
+
+Per mail wordt bijgehouden wat ermee gebeurde:
+
+- de **status** komt als categorie op de mail in Outlook (zichtbaar voor iedereen in de gedeelde mailbox, ook zonder de app);
+- de **rest** (gevonden gegevens, bevestigd adres, beslissingen van Fie, datum vraag verstuurd) komt in een database bij de app, gedeeld door iedereen die triëert;
+- wie een mail behandelt, zet er automatisch een naam op: **"In behandeling door …"**.
+
+**Waarom:** Fie werkt elke werkdag behalve woensdag; op woensdag neemt een collega over. Die moet in één oogopslag zien wat al gebeurd is en door wie. Dat twee mensen tegelijk aan dezelfde mail werken, is normaal niet het geval; het label is vooral voor de overdracht.
+**Gevolg:** de collega van woensdag heeft ook een Claude-account en schrijfrechten op de app nodig. Klantgegevens staan dan ook in de database in claude.ai: de app enkel delen met wie triëert.
+**Nog na te gaan:** of de app vanuit claude.ai categorieën kan zetten in de gedeelde mailbox, en of verstuurde antwoorden in de gedeelde mailbox zichtbaar zijn (Exchange-instelling, zie open punten).
+
+### 2026-12-05: Sorteren in bakjes, dan op prioriteit; volledigheid stuurt de actie
+
+Mails komen eerst in een bakje (offerte particulier, aannemer / aanbesteding, service, niet voor ons, onzeker). Binnen "offerte particulier" wordt gesorteerd op klant, regio en grootte. Of een aanvraag volledig is, bepaalt de voorgestelde actie (conceptmail of ERP), niet de plaats in de lijst. **Waarom:** zo zakt een groot project in het Waasland niet weg omdat er een gsm ontbreekt. Aannemers en service vragen een andere opvolging dan particulieren. De exacte rangorde blijft te bevestigen met Fie en Frederik.
+
+### 2026-12-05: Adrescontrole hoort bij de triage
+
+De assistent zoekt elk adres op, zoals Fie dat nu manueel in Google Maps doet, en toont gevonden / voorstel / niet gevonden. De app toont een kaart en, waar mogelijk, een Street View-foto. **Waarom:** klanten maken typfouten en het offerteformulier vraagt geen postcode. **Gevolg:** een Google Cloud-sleutel is nodig; tot die er is, toont de app een link naar Google Maps.
+
+### 2026-12-05: Voorbeeldmails van Frederik verwerkt
+
+16 voorbeeldmails, echt in `testmails/_lokaal/` (niet in git), geanonimiseerd als testmails 001 tot 016. Bespreekpunten voor Frederik (o.a. aanpassingen aan de websiteformulieren) staan in een apart document.
+
 ### 2026-12-04: Fie werkt met een app, niet met Claude zelf
 
 Fie krijgt een eenvoudige app met overzicht, detail en knoppen, geen chat. **Waarom:** Fie is geen AI-gebruiker; de app leidt haar door de stappen en de goedkeuringsregels zitten in de knoppen.
@@ -18,7 +77,7 @@ Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmail
 ## Open punten
 
 - [ ] Fie: Word-overzicht van mailtypes en haar triageflow (week van 7 december).
-- [ ] Frederik: voorbeeldmails (formulier en vrije mails, alle types).
+- [x] Frederik: voorbeeldmails (formulier en vrije mails, alle types). Ontvangen 2026-12-05.
 - [ ] MCP-login van de ERP-leverancier.
 - [ ] Nagaan of de ERP-MCP bereikbaar is vanuit claude.ai en of test en live strikt gescheiden zijn (Frederik testte al in Claude Cowork).
 - [ ] Claude-accounts voor Fie en de beheerders in één De Clerck-organisatie.
@@ -26,3 +85,19 @@ Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmail
 - [ ] Rangorde prioriteit en lijst Waasland-gemeenten (Fie en Frederik).
 - [ ] Criteria service-mails (Fie).
 - [ ] Wie zijn de interne beheerders?
+- [ ] Frederik: aanpassingen websiteformulieren (postcode, werfadres, "hoe leerde u ons kennen", soort vraag in contactformulier, spamfout herstelformulier, teller rolluiken).
+- [ ] Drempel "degelijk project" (voorstel: 8 ramen en deuren) en tellen rolluiken mee?
+- [ ] Wie volgt aannemers en aanbestedingen op?
+- [ ] Is het adres in het offerteformulier het klantadres of het werfadres?
+- [ ] Is een voornaam vereist voor een volledige aanvraag?
+- [x] ~~Google Cloud-sleutel voor adrescontrole~~: vervangen door eigen MCP op het adressenregister (2026-12-05).
+- [ ] Cloudflare-account voor de adres-MCP (algemeen De Clerck-adres) en eerste keer online zetten.
+- [ ] Adres-MCP als eigen connector toevoegen in claude.ai en koppelen aan de live app.
+- [ ] Antwoorden aan anderstalige klanten in hun eigen taal?
+- [ ] Bereikt de Outlook-koppeling in claude.ai de gedeelde mailbox offerteaanvragen@? Kan ze categorieën zetten? (eerste test, anders werkt de app niet)
+- [ ] Komen antwoorden die Fie verstuurt in de gedeelde mailbox terecht of enkel in haar eigen Verzonden items? (Fie vragen hoe het nu is; anders IT: Exchange-instelling)
+- [ ] Wie is de collega die op woensdag triëert? Claude-account en toegang tot de app voorzien.
+- [ ] Na hoeveel dagen zonder antwoord stelt de app een herinnering voor?
+- [ ] Namen van de Outlook-categorieën afspreken met Fie (bestaan er al?).
+- [ ] CRM: bestaand pakket (A), SharePoint (B), eigen database met MCP (C) of open-source CRM zelf gehost (D)? Volledig te bespreken met Frederik, ook wie het onderhoudt.
+- [ ] Wie behandelt de service-mails, en wie mag wat zien in het CRM (rechten per team)?
