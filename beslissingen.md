@@ -26,12 +26,19 @@ Frederik wil een klein CRM: het ERP (admin2win) heeft geen CRM-module. Ook de se
 
 Bij B, C en D: wie onderhoudt het na de overdracht (zelf, IT of Artometis)? Dat botst met "de beheerders zijn geen ontwikkelaars" en moet mee beslist worden.
 
+### 2026-12-06: Regio bepalen met een Waasland-polygoon
+
+Ligt een adres in het Waasland? De app kijkt naar de ligging uit het adressenregister en test of die binnen een polygoon valt (`mailboxes/offertes/waasland.geojson`). Die polygoon is gemaakt uit de officiële gemeentegrenzen van 2025 (Digitaal Vlaanderen) van de 7 gemeenten uit de voorgestelde lijst in `regels.md`. Zonder ligging valt de app terug op de plaatsnaam.
+**Waarom:** de plaatsnaam die een klant typt is onbetrouwbaar ("Sint Gillis Waas" werd als buiten regio geklasseerd). De ligging uit het register is dat niet, en een kaart is makkelijker te bespreken dan een lijst namen.
+**Gevolg:** de lijst gemeenten blijft [te bevestigen met Frederik] (open punt voor de volgende meeting). De polygoon staat als kopie in de code van de app (een artifact kan de map niet lezen); wie `waasland.geojson` aanpast, laat Claude de app bijwerken.
+
 ### 2026-12-05: Adrescontrole via een eigen MCP op het Vlaamse adressenregister
 
 De adrescontrole gebeurt met een eigen MCP-server die het officiële Vlaamse adressenregister bevraagt (repo `Artometis/MCP-Vlaams-Adressenregister`, lokaal `C:\ReposPrive\mcp-vlaams-adressenregister`), online gezet op Cloudflare Workers. De app krijgt per adres: gevonden / voorstel / enkel straat / niet gevonden, de officiële schrijfwijze met postcode, en een link naar Google Maps en Street View.
 **Waarom:** het register controleert officieel of een huisnummer bestaat en is gratis, zonder sleutel. Google Maps (ook de MCP van Google) vraagt betaalgegevens, controleert het huisnummer niet en verbiedt het bewaren van resultaten. TomTom is betalend. Een artifact kan het register niet rechtstreeks bevragen, vandaar de MCP.
 **Gevolg:** er is een klein programma om te onderhouden en een Cloudflare-account nodig. Geen Street View-foto in de app, enkel een link. Adressen buiten Vlaanderen worden niet gevonden. Dit vervangt de Google Cloud-sleutel uit de beslissing "Adrescontrole hoort bij de triage".
 **Sleutel van onze eigen MCP (2026-12-06):** de MCP vraagt een eigen sleutel achteraan het adres. Die staat nooit in git: `.mcp.json` verwijst naar de omgevingsvariabele `ADRESSENREGISTER_MCP_SLEUTEL`, die elke beheerder op de eigen pc instelt.
+**Connector in claude.ai (2026-12-06):** de live app gebruikt de connector "De-clerck MCP Vlaams adressenregister" (claude.ai zet zelf "De-clerck MCP" voor de opgegeven naam). De naam moet exact zo blijven, anders vindt de app hem niet. De sleutel werd op 2026-12-06 vernieuwd en staat ook in RoboForm van de beheerder. Toon nooit de connectorpagina in een schermafbeelding: de sleutel staat in het adres.
 
 ### 2026-12-05: Live mailbox offerteaanvragen@ toegelaten (enkel lezen)
 
@@ -76,6 +83,11 @@ Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmail
 
 ## Open punten
 
+- [ ] **Volgende meeting met Frederik:** Waasland-polygoon bekijken (kaart in de live app of `mailboxes/offertes/waasland.geojson`). Kloppen de 7 gemeenten? Hoort Hamme erbij? Moeten er stukken van buurgemeenten bij (bv. Antwerpen Linkeroever, Zele) of net delen weg? Daarna de lijst in `regels.md` als bevestigd markeren.
+- [ ] **Kristien bespreekt met Frederik:** hoe start Fie de app: een **snelkoppeling in haar browser** of een **geïnstalleerde app (Windows) op haar pc**? Beide manieren staan in `handleiding/app-installeren.md`. Voorkeur Kristien: geïnstalleerde app (eigen icoon en venster, geen chat in beeld). Kristien test eerst zelf: installeren, pc herstarten, opnieuw starten.
+- [ ] **Kristien:** bepalen welke groepen we in de Claude-organisatie aanmaken om de app mee te delen. Voorstel: **Onthaal** (Fie, de collega van woensdag, vervangers), met **leesrechten** op de app, en **Claude admin** (de interne beheerders, bv. Frederik), met **bewerkrechten**. Delen met groepen in plaats van met personen, zodat een nieuwe collega enkel aan de groep moet worden toegevoegd.
+- [ ] **Eigenaar van de app bij oplevering:** de artifacts staan nu op het account van Kristien. Valt dat account weg, dan kan de app stoppen voor Fie. Bespreken met Frederik: krijgt de groep Claude admin bewerkrechten, en kan het eigenaarschap overgedragen worden naar een beheerder of een algemeen De Clerck-account? (Na te gaan in claude.ai: is overdragen van eigenaar mogelijk, of enkel bewerkrechten geven?)
+- [ ] Testen: ziet wie de app gedeeld kreeg automatisch de nieuwste gepubliceerde versie, zonder opnieuw te delen?
 - [ ] Fie: Word-overzicht van mailtypes en haar triageflow (week van 7 december).
 - [x] Frederik: voorbeeldmails (formulier en vrije mails, alle types). Ontvangen 2026-12-05.
 - [ ] MCP-login van de ERP-leverancier.
@@ -92,7 +104,7 @@ Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmail
 - [ ] Is een voornaam vereist voor een volledige aanvraag?
 - [x] ~~Google Cloud-sleutel voor adrescontrole~~: vervangen door eigen MCP op het adressenregister (2026-12-05).
 - [ ] Cloudflare-account voor de adres-MCP (algemeen De Clerck-adres) en eerste keer online zetten.
-- [ ] Adres-MCP als eigen connector toevoegen in claude.ai en koppelen aan de live app.
+- [x] ~~Adres-MCP als eigen connector toevoegen in claude.ai en koppelen aan de live app~~: gedaan op 2026-12-06, connector "De-clerck MCP Vlaams adressenregister".
 - [ ] Antwoorden aan anderstalige klanten in hun eigen taal?
 - [ ] Bereikt de Outlook-koppeling in claude.ai de gedeelde mailbox offerteaanvragen@? Kan ze categorieën zetten? (eerste test, anders werkt de app niet)
 - [ ] Komen antwoorden die Fie verstuurt in de gedeelde mailbox terecht of enkel in haar eigen Verzonden items? (Fie vragen hoe het nu is; anders IT: Exchange-instelling)

@@ -82,9 +82,16 @@ Fie zoekt elk adres op in Google Maps om typfouten te vinden. De assistent doet 
 
 Werfadres (of, als dat ontbreekt, het adres) in het **Waasland** = belangrijk voor de prioriteit.
 
-Lijst van gemeenten die tot het Waasland gerekend worden: [te bevestigen met Frederik]. Voorstel ter bespreking, nog **niet** in gebruik:
+Lijst van gemeenten die tot het Waasland gerekend worden: [te bevestigen met Frederik]. Voorstel ter bespreking, voorlopig in gebruik in de live app:
 
 > Beveren (met Kallo, Melsele, Haasdonk, Vrasene, Verrebroek, Kieldrecht, Doel), Kruibeke, Zwijndrecht, Sint-Gillis-Waas (met Meerdonk, De Klinge, Sint-Pauwels), Stekene, Sint-Niklaas (met Belsele, Nieuwkerken, Sinaai), Temse (met Steendorp, Tielrode), Waasmunster, Lokeren (met Moerbeke). Hamme?
+
+**Hoe de regio bepaald wordt** (voorlopig, sinds 2026-12-06; [te bevestigen met Frederik]):
+
+1. Vond de adrescontrole het adres in het adressenregister, dan telt de **ligging** (GPS-punt): ligt het binnen de Waasland-polygoon in `waasland.geojson`, dan is het Waasland.
+2. Anders telt de **plaatsnaam** die de klant schreef, vergeleken met de lijst hierboven. Schrijfwijze maakt niet uit (spaties of streepjes, hoofdletters, "St." voor "Sint", postcode erbij).
+
+`waasland.geojson` bevat de officiële gemeentegrenzen (Digitaal Vlaanderen, 2025, na de fusies) van de 7 gemeenten uit de lijst: Beveren-Kruibeke-Zwijndrecht, Sint-Gillis-Waas, Stekene, Sint-Niklaas, Temse, Waasmunster en Lokeren (met Moerbeke). Hamme zit er niet in. De grenzen zijn vereenvoudigd tot ongeveer 20 m; een adres pal op een gemeentegrens kan dus aan de verkeerde kant vallen. Een gemeente toevoegen of weglaten: vraag het aan Claude, die haalt de officiële grens opnieuw op.
 
 Uitkomst: Waasland | buiten regio | onbekend (geen adres).
 

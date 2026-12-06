@@ -2,6 +2,8 @@
 
 Voor wie deze assistent onderhoudt bij De Clerck. Je hoeft niet te programmeren: je werkt via Claude (desktop-app, Code) en vraagt in gewone taal wat je wil.
 
+De app op de pc van Fie of een collega zetten: zie [app-installeren.md](app-installeren.md).
+
 ## Een regel aanpassen
 
 Voorbeeld: Fie wil dat ook "rolluiken" als product herkend wordt.
