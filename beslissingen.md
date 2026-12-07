@@ -2,6 +2,21 @@
 
 ## Beslissingen
 
+### 2026-12-07: Testfase op de testmailbox offertes-test@, daarna vrijgeven per use case
+
+Voorstel van de beheerder. We testen de echte app, met de echte koppelingen, op de testmailbox **offertes-test@de-clerck.be**. Bij de go-live wijzen we enkel naar de echte mailbox en het echte ERP-dossier; aan de koppelingen verandert dan niets meer.
+
+- **Twee apps.** "Offertetriage test" voor de beheerder: testmailbox, ERP-dossier ts2 (lezen en schrijven) en het adressenregister (live). "Offertetriage" voor Fie: offerteaanvragen@. Fie werkt intussen verder zoals nu, in Outlook.
+- **Echte mails in de testmailbox.** Een regel in Exchange stuurt van elke mail die op offerteaanvragen@ binnenkomt een kopie naar offertes-test@. Zo testen we met echte aanvragen zonder iets te doen in de live mailbox. De klantgegevens blijven binnen Microsoft 365. Bij de go-live gaat de regel uit. Gevraagd aan Bart op 2026-12-07, samen met Full Access voor Kristien op offertes-test@.
+- **Stand test of live in de verzendkoppeling.** In de eigen instellingen van de koppeling staan beide mailboxen, elk met een stand. In de stand **test** stuurt de koppeling een mail naar wie aangemeld is (wie klikt) in plaats van naar de echte ontvanger, zet ze "[TEST → echte ontvanger]" voor het onderwerp en weigert ze elk adres dat niet op @de-clerck.be eindigt. De proef toont dat vóór de klik. In de stand **live** gaat de mail naar de klant. De omleiding zit in de koppeling en niet in de app, zodat een fout in de app nooit een klant kan bereiken. Beide mailboxen beginnen in de stand test. Uitwerking: repo declerck-mcp-gedeelde-mailbox (`opdracht.md`).
+- **"Verzenden namens" eerst enkel op de testmailbox.** Bart zet de rechten in Exchange eerst op offertes-test@. Pas als dat daar werkt (namens zichtbaar, antwoord in hetzelfde gesprek, kopie in Verzonden items), zet hij hetzelfde op offerteaanvragen@, vóór de eerste use case met verzenden voor Fie.
+- **Vrijgeven per use case.** Elke functie (bv. ontvangstbevestiging versturen, verplaatsen naar "Niet weerhouden") heeft een schakelaar in de app. In de app van Fie staat een functie pas aan als ze in de test-app goed werkt en Fie en Frederik akkoord gaven; elke vrijgave wordt hier genoteerd. Schrijft een functie in de live mailbox (verzenden, verplaatsen), dan zet de beheerder bij die vrijgave offerteaanvragen@ in de koppeling op live.
+- **ERP.** De test-app leest en schrijft in ts2. In de app van Fie wordt pas in het ERP geschreven als het live dossier gebruikt mag worden (harde regel 3).
+
+**Waarom:** zo testen we wat Fie echt zal gebruiken, met echte mails, zonder risico voor klanten. Fie krijgt sneller iets bruikbaars, en een go-live is telkens één kleine, geteste stap.
+**Gevolg:** harde regel 2 in `CLAUDE.md` aangepast. Verzenden en verplaatsen in de live mailbox gebeurt nog altijd pas na akkoord van Fie en Frederik, maar dan per use case.
+**Nog te bevestigen:** de volgorde van de use cases die we vrijgeven [te bevestigen met Fie en Frederik].
+
 ### 2026-12-07: De verzendkoppeling wordt beschreven in haar eigen repo, niet hier
 
 De koppeling wordt gebouwd in een aparte repo, declerck-mcp-gedeelde-mailbox (https://github.com/Artometis/declerck-mcp-gedeelde-mailbox). Wat IT moet instellen, hoe ze gebouwd en getest wordt en hoe ver het staat, wordt **enkel daar** bijgehouden (`opdracht.md`). `app/verzendkoppeling.md` hier is ingekort tot wat de app van de koppeling verwacht.
@@ -165,7 +180,11 @@ Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmail
 - [ ] Antwoorden aan anderstalige klanten in hun eigen taal?
 - [ ] Bereikt de Outlook-koppeling in claude.ai de gedeelde mailbox offerteaanvragen@? Kan ze categorieën zetten? (eerste test, anders werkt de app niet)
 - [ ] Komen antwoorden die Fie verstuurt in de gedeelde mailbox terecht of enkel in haar eigen Verzonden items? (Fie vragen hoe het nu is; anders IT: Exchange-instelling). Voor de verzendkoppeling: zie repo declerck-mcp-gedeelde-mailbox (`opdracht.md`) › Wat IT moet instellen.
-- [ ] **Verzendkoppeling:** wie bouwt ze (Artometis of IT) en wie onderhoudt ze na de overdracht? Wat IT moet doen en de stand ervan: zie repo declerck-mcp-gedeelde-mailbox (`opdracht.md`). Fie en Frederik: akkoord om vanuit de live mailbox te verzenden en er mails te verplaatsen (wijzigt harde regel 2). Fie: welke submappen en hoe ze heten.
+- [ ] **Verzendkoppeling:** wie bouwt ze (Artometis of IT) en wie onderhoudt ze na de overdracht? Wat IT moet doen en de stand ervan: zie repo declerck-mcp-gedeelde-mailbox (`opdracht.md`). Fie en Frederik: akkoord per use case om vanuit de live mailbox te verzenden of er mails te verplaatsen (zie beslissing "Testfase op de testmailbox"). Fie: welke submappen en hoe ze heten.
+- [ ] **Bart (gevraagd op 2026-12-07):** Exchange-regel met een kopie van elke mail van offerteaanvragen@ naar offertes-test@, en Full Access voor Kristien op offertes-test@. Daarna nagaan of de kopieën binnenkomen.
+- [ ] **"Verzenden namens" op offerteaanvragen@:** pas laten instellen als het op offertes-test@ werkt, vóór de eerste use case met verzenden voor Fie.
+- [ ] **Bij de go-live:** de Exchange-regel met de kopie naar offertes-test@ uitzetten.
+- [ ] Volgorde van de use cases die we aan Fie vrijgeven (Fie en Frederik).
 - [ ] **Handtekening (Fie en Tine):** voornaam of voor- en familienaam, functie, rechtstreeks nummer? U of je, ik- of wij-vorm? Enkele mails van Fie als voorbeeld voor de toon.
 - [ ] Collega die op woensdag triëert: Martine (Tine), gekend sinds 2026-12-07. Nog te doen: Claude-account en toegang tot de app voorzien.
 - [ ] Na hoeveel dagen zonder antwoord stelt de app een herinnering voor?

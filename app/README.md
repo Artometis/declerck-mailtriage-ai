@@ -20,6 +20,23 @@ Nog niet gebouwd. Wordt een Claude-artifact (een webpagina binnen Claude, te ins
 
 Wie de pagina gebruikt, heeft een Claude-account in de De Clerck-organisatie nodig, de Microsoft 365-koppeling en toegang tot de mailbox offerteaanvragen@.
 
+## Testfase en vrijgeven per use case (vanaf december 2026)
+
+Waarom: `beslissingen.md` › 2026-12-07 "Testfase op de testmailbox offertes-test@".
+
+| | Offertetriage test (beheerder) | Offertetriage (Fie) |
+|---|---|---|
+| Mailbox | offertes-test@ (kopie van elke mail van offerteaanvragen@) | offerteaanvragen@ |
+| Verzenden en verplaatsen | aan; koppeling in de stand test: mails gaan naar wie klikt | enkel de vrijgegeven functies |
+| ERP (Admin2Win) | dossier ts2, lezen en schrijven | nu lezen in ts2; het live dossier lezen en schrijven pas na akkoord (harde regel 3) |
+| Adressenregister | live | live |
+
+- Mailbox, ERP-dossier en de schakelaars per functie staan **op één plaats bovenaan** in de code van de app, niet verspreid. Een vrijgave is: de geteste versie overzetten naar de app van Fie, met enkel de vrijgegeven functies aan.
+- De keuze test of live wijzigt enkel een beheerder, niet Fie.
+- De test-app toont bovenaan een duidelijke balk: "TESTMODUS: mails gaan naar jou, niet naar de klant".
+- Wie de test-app gebruikt, heeft Full Access op offertes-test@ nodig (lezen via de Microsoft 365-koppeling, verplaatsen via de verzendkoppeling).
+- Stand van de app (2026-12-07): de test-app bestaat nog niet, en de schakelaars staan nog niet in de code. De live app hierboven is de app van Fie en leest enkel.
+
 ## Wat de app moet doen
 
 - **Overzicht:** alle mails gesorteerd op prioriteit, met status (zie `mailboxes/offertes/instructies.md` › Gewenste uitvoer).

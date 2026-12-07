@@ -27,7 +27,7 @@ Regels en teksten horen in de MD-bestanden, **niet** verstopt in de code van de 
 ## Harde regels (gelden altijd, voor elke mailbox)
 
 1. **Niets wordt automatisch uitgevoerd.** Een mail naar een klant versturen of een record in het ERP aanmaken gebeurt enkel na een klik van Fie.
-2. **Live mailbox: enkel lezen.** Fie en Frederik lieten de live mailbox offerteaanvragen@ toe op 2026-12-05 (zie `beslissingen.md`). Testen van regels gebeurt nog altijd op de voorbeeldmails.
+2. **Live mailbox: enkel lezen, tot een use case vrijgegeven is.** Fie en Frederik lieten de live mailbox offerteaanvragen@ toe om te lezen op 2026-12-05. Verzenden en verplaatsen test je op de testmailbox **offertes-test@** (koppeling in de stand test: mails gaan enkel naar wie klikt). In de live mailbox pas per use case, na een geslaagde test en het akkoord van Fie en Frederik, genoteerd in `beslissingen.md`. Testen van regels gebeurt nog altijd op de voorbeeldmails.
 3. **ERP: enkel de testomgeving** zolang we testen. Nooit schrijven in live.
 4. **Verzin geen gegevens.** Ontbreekt iets, zeg dat en vraag het.
 5. **Geen prijzen** berekenen of beloven.
