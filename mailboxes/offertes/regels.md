@@ -22,6 +22,8 @@ Elke mail komt in één bakje. Twijfel je, zet hem in "onzeker" en leg uit waaro
 |---|---|
 | offerte particulier | Een particulier vraagt een prijs of offerte voor ramen, deuren, rolluiken … |
 | aannemer / aanbesteding | Een bouwbedrijf of aannemer vraagt een prijs, vaak met bestek, meetstaat of plannen. Wie dit opvolgt: [te bevestigen] |
+| accessoires | De vraag gaat **enkel** over accessoires: rolluiken, screens, muggenramen. Fie maakt een dossier aan en deelt het met de accessoires-box (zie › Doorsturen). Gaat het over ramen of deuren **én** accessoires: offerte particulier, of ook accessoires? [te bevestigen met Fie] |
+| enkel poort | De vraag gaat **enkel** over een sectionaalpoort. Voorstel: doorsturen naar Maldex (zie › Doorsturen). Een poort samen met ramen of deuren: offerte particulier [te bevestigen met Fie] |
 | service | Nazorg, klachten, herstellingen, opvolging van een lopend dossier. [Criteria te bevestigen met Fie] |
 | niet voor ons | Zie › Niet voor ons. **Enkel een voorstel: Fie beslist altijd.** |
 | onzeker | Geen van de bakjes is duidelijk. Altijd met uitleg waarom |
@@ -154,7 +156,7 @@ Wanneer Fie beslist dat een aanvraag geen project is voor De Clerck. Elke stap g
    [Lijst te bevestigen met Fie.] De reden wordt bewaard, zodat Frederik later kan zien hoeveel aanvragen afvallen en waarom.
 2. **Antwoord aan de klant.** De assistent stelt altijd een conceptmail voor (zie `sjablonen.md` › Niet weerhouden). Fie verstuurt, past aan of slaat over. Krijgt elke klant een antwoord, of enkel particulieren? [te bevestigen]
 3. **De mail.**
-   - Outlook-categorie "Niet weerhouden" [naam te bevestigen met Fie].
+   - Status "niet weerhouden" in de app (zie › Statussen). Fie gebruikt nu soms de Outlook-categorie "Buiten radius!" en wil die schrappen.
    - Verplaatsen naar de map "Niet weerhouden" in de mailbox offerteaanvragen [naam en bestaande mappen te bevestigen met Fie].
    - **Nooit verwijderen.**
    - In de app verdwijnt de mail uit de lijst. Hij blijft terug te vinden via de filter "Afgehandeld", met de knop "Toch weerhouden" om hem terug te zetten.
@@ -176,25 +178,104 @@ Deze volgorde is een voorstel: exacte rangorde [te bevestigen met Fie en Frederi
 
 Prioriteitsniveaus: [te bevestigen, bv. hoog / normaal / laag].
 
+## Doorsturen
+
+Elke doorsturing gebeurt pas na een klik van Fie. De app zet de mail of het dossier klaar; Fie verstuurt.
+
+| Naar | Wanneer | Wat daarna |
+|---|---|---|
+| **Frederik** | Fie twijfelt of iets moet nagevraagd worden: radius, speciale aanvraag … | Status "navraag bij Frederik". Antwoordt Frederik "voorlopig niets doen", dan wordt het "geparkeerd na navraag" |
+| **Maldex** (Carlos), externe partner voor poorten | Bakje "enkel poort": een aanvraag voor **enkel** een sectionaalpoort | Maldex contacteert de klant en spreekt met hem af. Carlos stuurt daarna de offerte naar De Clerck; die wordt intern verwerkt. Status "doorgestuurd naar Maldex" |
+| **accessoires-box** | Bakje "accessoires" | Fie maakt een dossier aan en deelt het met de accessoires-box. Status "doorgestuurd naar accessoires" |
+| **service** | Bakje "service" | Status "doorgestuurd naar service" |
+
+Nog te bevestigen met Fie:
+
+- Maldex: e-mailadres van Carlos en de tekst van de doorsturing [te bevestigen]. Is de aanvraag voor Fie afgehandeld zodra ze doorgestuurd is, of volgt ze op als de offerte van Maldex uitblijft? Na hoeveel dagen? [te bevestigen]
+- Accessoires: wat is "de accessoires-box" precies (een mailadres, een gedeelde map)? Is de aanvraag daarna voor Fie afgehandeld? [te bevestigen]
+- Frederik: wat is het verschil tussen "Doorgestuurd FDC" en "AFWACHTEN!"? Voorstel: FDC = de vraag ligt nog bij Frederik; AFWACHTEN = Frederik antwoordde, voorlopig niets doen [te bevestigen].
+
 ## Statussen
 
-| Status | Betekenis | Groep in de lijst |
-|---|---|---|
-| nieuw | nog niets mee gedaan | bovenaan |
-| antwoord ontvangen | de klant antwoordde op onze vraag | bovenaan |
-| wacht op Fie | de assistent twijfelt of Fie moet beslissen | bovenaan |
-| extra info gevraagd | vraag verstuurd, wacht op de klant | onderaan, ingeklapt |
-| herinnering gestuurd | geen antwoord na [aantal dagen te bevestigen], herinnering verstuurd | onderaan, ingeklapt |
-| klaar voor ERP | volledig, wacht op aanmaak project | bovenaan |
-| doorgestuurd naar service | | uit de lijst (filter "Afgehandeld") |
-| niet weerhouden | Fie besliste: geen project voor De Clerck (zie › Niet weerhouden) | uit de lijst (filter "Afgehandeld") |
-| afgehandeld | project aangemaakt of afgesloten | uit de lijst (filter "Afgehandeld") |
+Elke aanvraag heeft altijd precies **één** status. Die staat in de database van de app (zie `beslissingen.md`, 2026-12-07).
 
-De status wordt bewaard als **categorie op de mail in Outlook**. Namen van de categorieën: [te bevestigen met Fie].
+| Status | Betekenis | Groep in de lijst | Was in Outlook |
+|---|---|---|---|
+| nieuw | nog niets mee gedaan | te behandelen | (geen categorie) |
+| antwoord ontvangen | de klant, Frederik of Maldex antwoordde | te behandelen | |
+| wacht op Fie | de assistent twijfelt of Fie moet beslissen | te behandelen | |
+| klaar voor ERP | volledig, wacht op aanmaak project | te behandelen | |
+| extra info gevraagd | vraag om extra info verstuurd, wacht op de klant | wacht, ingeklapt | Wachten op feedback/ opvolgen! |
+| herinnering gestuurd | geen antwoord na [aantal dagen te bevestigen], herinnering verstuurd | wacht, ingeklapt | |
+| uitgenodigd in toonzaal | klant uitgenodigd in de toonzaal, nog geen datum afgesproken | wacht, ingeklapt | TZ |
+| navraag bij Frederik | vraag aan Frederik gesteld, nog geen antwoord | wacht, ingeklapt | Doorgestuurd FDC |
+| geparkeerd na navraag | Frederik antwoordde: voorlopig geen actie. Blijft staan, zodat Fie het opnieuw bekijkt als de klant terugkomt | wacht, ingeklapt | AFWACHTEN! |
+| doorgestuurd naar Maldex | enkel poort, doorgestuurd naar Carlos; wacht op de offerte van Maldex [of afgehandeld: te bevestigen] | wacht, ingeklapt | Carlos Maldex |
+| doorgestuurd naar accessoires | dossier aangemaakt en gedeeld met de accessoires-box | afgehandeld [te bevestigen] | Acc. |
+| doorgestuurd naar service | | afgehandeld | |
+| niet weerhouden | Fie besliste: geen project voor De Clerck (zie › Niet weerhouden) | afgehandeld | Buiten radius! (Fie schrapt die) |
+| afgehandeld | project aangemaakt of afgesloten | afgehandeld | |
+
+"Afgehandeld" betekent: uit de lijst, terug te vinden via de filter "Afgehandeld".
+
+Wat Fie's andere Outlook-categorieën worden:
+
+- **Opgebeld om meer info te verkrijgen**: geen status, maar een gebeurtenis in het logboek ("gebeld, geen antwoord"), want het kan meermaals gebeuren (zie › Logboek).
+- **DLM** (doorgemaild naar de collega van woensdag): valt weg. Het label "In behandeling door …" en het logboek tonen wie wat deed.
+
+**Outlook-categorieën.** De bron is de database van de app. Of de app de status daarnaast ook als categorie op de mail in Outlook zet, hangt af van een test: kan de koppeling categorieën zetten in de gedeelde mailbox? [te bevestigen]. Bij de start zet de app de categorieën die nu al op de mails staan om naar de status uit de tabel, zodat het lopende werk niet verloren gaat. Fie bevestigt die omzetting.
 
 Wie een mail behandelt, krijgt automatisch het label **"In behandeling door …"**, zichtbaar voor iedereen.
 
 Een antwoord telt als verstuurd als het via de app vertrok, of als er in dezelfde conversatie een mail vanuit offerteaanvragen@ vertrok (ook rechtstreeks vanuit Outlook).
+
+## Logboek
+
+Naast de status houdt de app per aanvraag een logboek bij: wat gebeurde er, wanneer en door wie. Een gebeurtenis wordt nooit gewist of overschreven.
+
+| Gebeurtenis | Wat er bewaard wordt |
+|---|---|
+| status gewijzigd | van welke status naar welke |
+| mail verstuurd | welk sjabloon (ontvangstbevestiging, vraag om extra info, herinnering, niet weerhouden …) |
+| antwoord ontvangen | van wie (klant, Frederik, Maldex) |
+| gebeld | uitkomst: geen antwoord / gesproken, met een korte notitie |
+| vraag aan Frederik | de vraag, en later zijn antwoord |
+| doorgestuurd | naar wie (Maldex, accessoires-box, service) |
+| notitie | vrije tekst van Fie of de collega van woensdag |
+
+Bij elke gebeurtenis: datum en uur, en wie het deed.
+
+Na hoeveel keer bellen zonder antwoord stelt de app iets voor (bv. een mail sturen)? [te bevestigen met Fie]
+
+Contactmomenten met de klant gaan later naar het CRM, zodra dat gekozen is (zie `beslissingen.md`, 2026-12-06).
+
+## Referentienummer
+
+Elke aanvraag krijgt een **referentienummer** zodra ze in de database van de app komt, bv. **OF-26-0042**: OF = mailbox offertes, 26 = jaar, daarna een volgnummer. De service-mailbox krijgt later SV-…. [Vorm te bevestigen.]
+
+- Een nummer wordt nooit hergebruikt, ook niet als de aanvraag niet weerhouden wordt.
+- Het nummer staat in **elke mail die we naar de klant sturen**:
+  - in het **onderwerp**, achteraan tussen haken: `Uw aanvraag bij De Clerck Ramen en Deuren [OF-26-0042]`;
+  - in de **body**, één regel boven de groet: "Uw referentie: OF-26-0042".
+- Ook in een doorsturing naar Frederik of Maldex, zodat hun antwoord bij de juiste aanvraag terechtkomt.
+
+Komt er een mail binnen, dan zoekt de app in deze volgorde bij welke aanvraag die hoort:
+
+1. **dezelfde conversatie** in Outlook (een antwoord op onze mail);
+2. het **referentienummer** in onderwerp of tekst (ook als de klant een nieuwe mail begint of doorstuurt);
+3. het **e-mailadres** van de afzender. Dat is enkel een voorstel: de app vraagt Fie of het om die aanvraag gaat. Eén klant kan meerdere aanvragen hebben; de app kiest nooit zelf.
+
+Hoort de mail bij een aanvraag, dan wordt de status "antwoord ontvangen" en komt de aanvraag bij "te behandelen".
+
+Zodra er een project in het ERP is, bewaart de app ook het ERP-nummer bij de aanvraag. Het referentienummer blijft.
+
+## Ontvangstbevestiging
+
+Fie laat elke klant weten dat zijn aanvraag verwerkt is, ook als er geen extra info nodig is. De app zet die bevestiging klaar (zie `sjablonen.md` › Ontvangstbevestiging); Fie verstuurt.
+
+- Krijgt elke aanvraag een bevestiging, ook een aannemer, een aanvraag voor Maldex of een aanvraag die niet weerhouden wordt? [te bevestigen met Fie]
+- Is er extra info nodig: één mail (de vraag om extra info is de bevestiging), of twee aparte mails? [te bevestigen met Fie]
+- Wanneer: meteen bij het triëren, of pas als de aanvraag volledig is? [te bevestigen met Fie]
 
 ## ERP-project aanmaken
 

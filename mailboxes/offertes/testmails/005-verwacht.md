@@ -1,4 +1,4 @@
-Bakje: onzeker (offerte of service)
+Bakje: onzeker (offerte, accessoires of service)
 Compleet: ja (onder voorbehoud: werfadres)
 Ontbreekt: werfadres te bevestigen
 Adres: zoeken

@@ -8,10 +8,24 @@ Conceptmails die de assistent voorstelt. Fie leest na, past aan en verstuurt zel
 - Vraag **enkel** naar wat ontbreekt.
 - Geen prijzen, geen beloftes over termijnen.
 - Aanspreking en ondertekening: [te bevestigen met Fie: u of je, met welke naam/handtekening ondertekenen].
+- **Referentienummer** in elke mail naar de klant (zie `regels.md` › Referentienummer): achteraan in het onderwerp tussen haken, en in de body de regel "Uw referentie: {referentie}" boven de groet. Fie haalt het niet weg; zo komt het antwoord van de klant bij de juiste aanvraag.
+
+## Ontvangstbevestiging
+
+Voor elke aanvraag, ook als er geen extra info nodig is (zie `regels.md` › Ontvangstbevestiging).
+
+Onderwerp: Uw aanvraag bij De Clerck Ramen en Deuren [{referentie}]
+
+> [Tekst te bevestigen: Fie bezorgt de tekst die ze nu gebruikt.]
+>
+> Uw referentie: {referentie}
+>
+> Met vriendelijke groeten,
+> {handtekening [te bevestigen]}
 
 ## Vraag om extra info
 
-Onderwerp: Uw offerteaanvraag bij De Clerck Ramen en Deuren
+Onderwerp: Uw offerteaanvraag bij De Clerck Ramen en Deuren [{referentie}]
 
 > Beste {naam},
 >
@@ -20,6 +34,8 @@ Onderwerp: Uw offerteaanvraag bij De Clerck Ramen en Deuren
 > {lijst van ontbrekende gegevens, één per lijn}
 >
 > Alvast bedankt.
+>
+> Uw referentie: {referentie}
 >
 > Met vriendelijke groeten,
 > {handtekening [te bevestigen]}
@@ -44,7 +60,7 @@ Onderwerp: Uw offerteaanvraag bij De Clerck Ramen en Deuren
 
 Voorstel; Fie beslist of het verstuurd wordt. Geen uitleg over interne criteria (zoals "te klein"), wel kort en vriendelijk.
 
-Onderwerp: Uw aanvraag bij De Clerck Ramen en Deuren
+Onderwerp: Uw aanvraag bij De Clerck Ramen en Deuren [{referentie}]
 
 > Beste {naam},
 >
@@ -53,6 +69,8 @@ Onderwerp: Uw aanvraag bij De Clerck Ramen en Deuren
 > {zin per reden}
 >
 > Wij wensen u veel succes met uw project.
+>
+> Uw referentie: {referentie}
 >
 > Met vriendelijke groeten,
 > {handtekening [te bevestigen]}
@@ -67,17 +85,32 @@ Onderwerp: Uw aanvraag bij De Clerck Ramen en Deuren
 
 [Formuleringen te bevestigen met Fie. Verwijzen we naar een andere firma? te bevestigen]
 
+## Doorsturen naar Maldex
+
+Voor een aanvraag voor enkel een sectionaalpoort (zie `regels.md` › Doorsturen). Fie stuurt de originele mail door naar Carlos.
+
+Aan: {e-mailadres Carlos [te bevestigen]}
+Onderwerp: Aanvraag sectionaalpoort {naam klant} [{referentie}]
+
+> [Tekst te bevestigen met Fie: wat schrijft ze nu bij de doorsturing?]
+>
+> Mogen we u vragen om de referentie {referentie} te vermelden als u ons de offerte bezorgt?
+
+Krijgt de klant zelf ook bericht dat zijn aanvraag naar Maldex ging? [te bevestigen met Fie]
+
 ## Anderstalige klant
 
 Antwoord in de taal van de klant: [te bevestigen]. Voorbeeld in het Engels:
 
-Subject: Your quote request at De Clerck Ramen en Deuren
+Subject: Your quote request at De Clerck Ramen en Deuren [{reference}]
 
 > Dear {name},
 >
 > Thank you for your request. To prepare a correct quote, we still need the following information:
 >
 > {list of missing information, one per line}
+>
+> Your reference: {reference}
 >
 > Kind regards,
 > {signature [te bevestigen]}

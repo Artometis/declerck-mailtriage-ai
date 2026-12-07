@@ -2,6 +2,29 @@
 
 ## Beslissingen
 
+### 2026-12-07: Fie's Outlook-categorieën worden statussen, bakjes en een logboek in de database van de app
+
+Fie legde uit wat haar Outlook-categorieën betekenen. Ze worden in de app geen losse vlaggen meer, maar drie soorten gegevens (zie `mailboxes/offertes/regels.md` › Statussen, › Bakjes, › Doorsturen en › Logboek):
+
+- **status**, precies één per aanvraag: Wachten op feedback → extra info gevraagd; Doorgestuurd FDC → navraag bij Frederik; AFWACHTEN! → geparkeerd na navraag; TZ → uitgenodigd in toonzaal; Carlos Maldex → doorgestuurd naar Maldex; Acc. → doorgestuurd naar accessoires; Buiten radius! → niet weerhouden (reden buiten regio);
+- **bakje**: twee nieuwe bakjes, "accessoires" (enkel rolluiken, screens, muggenramen) en "enkel poort" (enkel een sectionaalpoort, voor Maldex);
+- **logboek**: wat gebeurde, wanneer en door wie. "Opgebeld" wordt een gebeurtenis, want het kan meermaals. "DLM" (doorgemaild naar de collega van woensdag) valt weg: daarvoor dienen "In behandeling door …" en het logboek.
+
+**Waarom:** in Outlook kan een mail meerdere categorieën tegelijk krijgen, en dan is niet duidelijk waar een aanvraag staat. Een soort aanvraag (accessoires) of een gebeurtenis (gebeld) is geen stap in de opvolging.
+**Wijzigt de beslissing van 2026-12-05 (Opvolging per mail):** de status staat niet langer in de eerste plaats als categorie in Outlook, maar in de database van de app. Of de app ze ook als categorie in Outlook zet, hangt af van de test met de gedeelde mailbox (open punt). Bij de start zet de app de bestaande categorieën om naar statussen, na bevestiging van Fie.
+**Nog te bevestigen met Fie:** het verschil tussen FDC en AFWACHTEN!, de opvolging bij Maldex, aanvragen met ramen én accessoires, en wat de accessoires-box precies is.
+
+### 2026-12-07: Referentienummer per aanvraag, in elke mail naar de klant
+
+Elke aanvraag krijgt een referentienummer (voorstel: OF-26-0042) dat in het onderwerp en de body staat van elke mail die we sturen, ook naar Frederik of Maldex. De app herkent een antwoord eerst aan de Outlook-conversatie, dan aan het referentienummer, en pas als laatste aan het e-mailadres (dat laatste enkel als voorstel aan Fie). Zie `mailboxes/offertes/regels.md` › Referentienummer.
+**Waarom:** een klant antwoordt soms met een nieuwe mail, stuurt door of heeft twee aanvragen lopen. Met het nummer komt zijn antwoord toch bij de juiste aanvraag. Het helpt ook aan de telefoon en tussen Fie en de collega van woensdag.
+**Nog te bevestigen:** de vorm van het nummer.
+
+### 2026-12-07: Elke klant krijgt een ontvangstbevestiging
+
+Fie laat elke klant weten dat zijn aanvraag verwerkt is, ook als er geen extra info nodig is. Dat wordt een sjabloon in `mailboxes/offertes/sjablonen.md`; de app zet het klaar, Fie verstuurt (harde regel 1).
+**Nog te bevestigen met Fie:** de tekst, voor welke aanvragen, en of een vraag om extra info de bevestiging vervangt of er een tweede mail bij komt.
+
 ### 2026-12-07: "Openen in Outlook" opent de mail in de gedeelde mailbox, op het web
 
 De link die Outlook bij een mail meegeeft, bevat de gedeelde mailbox niet. Outlook op het web zocht de mail dan in de eigen mailbox en meldde "Dit bericht is mogelijk verplaatst of verwijderd". De app zet nu `offerteaanvragen@de-clerck.be` in de link (`https://outlook.office365.com/owa/offerteaanvragen@de-clerck.be/?ItemID=…`). Getest door de beheerder: werkt. De nieuwere vorm (`outlook.office.com/mail/…/deeplink/read/…`) gaf een fout (MailboxUnavailableException).
@@ -58,6 +81,8 @@ De adrescontrole gebeurt met een eigen MCP-server die het officiële Vlaamse adr
 Fie en Frederik gaven akkoord om met de live mailbox te werken (gemeld door de beheerder op 2026-12-05). Eerste stap: een app die de echte mails **enkel leest** en toont. Er wordt niets verstuurd, verplaatst, gemarkeerd of verwijderd; harde regel 1 blijft gelden. Adrescontrole volgt later. Het ERP blijft beperkt tot de testomgeving.
 
 ### 2026-12-05: Opvolging per mail: Outlook-categorie + database bij de app + "in behandeling door"
+
+*Gewijzigd op 2026-12-07: de status staat voortaan in de database van de app (zie de beslissing over Fie's Outlook-categorieën).*
 
 Per mail wordt bijgehouden wat ermee gebeurde:
 
@@ -122,8 +147,11 @@ Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmail
 - [ ] Antwoorden aan anderstalige klanten in hun eigen taal?
 - [ ] Bereikt de Outlook-koppeling in claude.ai de gedeelde mailbox offerteaanvragen@? Kan ze categorieën zetten? (eerste test, anders werkt de app niet)
 - [ ] Komen antwoorden die Fie verstuurt in de gedeelde mailbox terecht of enkel in haar eigen Verzonden items? (Fie vragen hoe het nu is; anders IT: Exchange-instelling)
-- [ ] Wie is de collega die op woensdag triëert? Claude-account en toegang tot de app voorzien.
+- [ ] Collega die op woensdag triëert: Martine (Tine), gekend sinds 2026-12-07. Nog te doen: Claude-account en toegang tot de app voorzien.
 - [ ] Na hoeveel dagen zonder antwoord stelt de app een herinnering voor?
-- [ ] Namen van de Outlook-categorieën afspreken met Fie. Er bestaan er al (bv. "Wachten op feedback/ opvolgen!", gezien in de live app). Op 2026-12-07 aan Fie gevraagd welke categorieën ze gebruikt en wat ze betekenen; daarna de statussen in `mailboxes/offertes/regels.md` erop afstemmen.
+- [x] ~~Namen van de Outlook-categorieën afspreken met Fie~~: Fie legde ze uit op 2026-12-07; ze worden statussen, bakjes en logboek in de app (zie beslissing van 2026-12-07).
+- [ ] **Vragen aan Fie over haar categorieën:** verschil tussen "Doorgestuurd FDC" en "AFWACHTEN!"; Maldex: e-mailadres van Carlos, tekst van de doorsturing, afgehandeld of opvolgen (na hoeveel dagen?), krijgt de klant bericht?; wat is de accessoires-box en is de aanvraag daarna afgehandeld?; ramen én rolluiken samen: offerte of accessoires?; na hoeveel keer bellen zonder antwoord iets anders voorstellen?
+- [ ] **Ontvangstbevestiging (Fie):** de tekst die ze nu gebruikt (body volgt), voor welke aanvragen, en één of twee mails als er ook extra info gevraagd wordt?
+- [ ] Vorm van het referentienummer (voorstel OF-26-0042).
 - [ ] CRM: bestaand pakket (A), SharePoint (B), eigen database met MCP (C) of open-source CRM zelf gehost (D)? Volledig te bespreken met Frederik, ook wie het onderhoudt.
 - [ ] Wie behandelt de service-mails, en wie mag wat zien in het CRM (rechten per team)?

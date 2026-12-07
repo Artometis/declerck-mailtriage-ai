@@ -12,7 +12,7 @@ Per voorbeeld twee bestanden met hetzelfde nummer:
 ### Inhoud van `-verwacht.md`
 
 ```
-Bakje: offerte particulier | aannemer / aanbesteding | service | niet voor ons | onzeker
+Bakje: offerte particulier | aannemer / aanbesteding | accessoires | enkel poort | service | niet voor ons | onzeker
 Compleet: ja | nee
 Ontbreekt: gsm, werfadres
 Adres: gevonden | voorstel | niet gevonden | geen adres
@@ -35,6 +35,8 @@ Voorgestelde actie: ...
 
 - 001 tot 006: offerteformulier website
 - 007, 008, 010 tot 013: contactformulier website
+
+017: verzonnen voorbeeld (niet van Frederik) voor het bakje "enkel poort" (Maldex), toegevoegd op 2026-12-07. Contactformulier website.
 - 009, 014 tot 016: doorgestuurde vrije mails (particulier en aannemers)
 
 Waar het verwachte resultaat afhangt van een beslissing die nog niet genomen is, staat [te bevestigen].
