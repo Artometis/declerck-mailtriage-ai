@@ -2,6 +2,11 @@
 
 ## Beslissingen
 
+### 2026-12-07: "Openen in Outlook" opent de mail in de gedeelde mailbox, op het web
+
+De link die Outlook bij een mail meegeeft, bevat de gedeelde mailbox niet. Outlook op het web zocht de mail dan in de eigen mailbox en meldde "Dit bericht is mogelijk verplaatst of verwijderd". De app zet nu `offerteaanvragen@de-clerck.be` in de link (`https://outlook.office365.com/owa/offerteaanvragen@de-clerck.be/?ItemID=…`). Getest door de beheerder: werkt. De nieuwere vorm (`outlook.office.com/mail/…/deeplink/read/…`) gaf een fout (MailboxUnavailableException).
+**Gevolg:** de link opent altijd Outlook op het web. De klassieke Outlook kan geen weblinks openen. De nieuwe Outlook kan dat wel, en in de geïnstalleerde app (exe) moet Windows de keuze van programma onthouden ("Always"), anders gebeurt er niets.
+
 ### 2026-12-07: Klant opzoeken in Admin2Win, testdossier ts2
 
 De Admin2Win-koppeling (MCP van ETS Informatics) werkt. Het dossier **ts2** is de **testomgeving**: daar mag gelezen en geschreven worden (bevestigd door de beheerder op 2026-12-07). Het live dossier blijft verboden voor schrijven (harde regel 3).
