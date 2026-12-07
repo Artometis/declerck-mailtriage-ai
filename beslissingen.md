@@ -2,6 +2,18 @@
 
 ## Beslissingen
 
+### 2026-12-07: "Verzenden namens" getest op offertes-test@; we houden "namens"
+
+Bart zette op offertes-test@ "Verzenden namens" en `MessageCopyForSendOnBehalfEnabled` voor Kristien (PowerShell). Getest door de beheerder op 2026-12-07:
+
+- **Outlook op het web:** verzenden vanuit offertes-test@ werkt. De kopie komt in Verzonden items van offertes-test@ (niet in de eigen Verzonden items), maar verschijnt pas na enkele minuten in de zoekresultaten.
+- **Outlook op de pc (exe):** nog geweigerd ("Undeliverable", SendAsDenied). Vermoedelijk heeft Outlook op de pc het nieuwe recht nog niet opgehaald (adresboek, tot 24 uur). Morgen opnieuw testen.
+- **Wat de klant ziet:** Gmail (web) en de Outlook-app op de gsm tonen enkel "offertes-test", zonder "namens". Outlook op de pc en op het web zouden "Kristien namens offertes-test" tonen; nog niet getest.
+
+**Beslist (door de beheerder):** we houden "Verzenden namens", zoals in de beslissing hieronder. Wie Outlook gebruikt, ziet dat de mail van Fie komt; voor de rest verandert er niets tegenover "Verzenden als".
+**Waarom niet "Verzenden als":** dat lost het Gmail-probleem niet op (de naam van Fie valt dan overal weg) en zou nieuwe rechten bij Bart en een aanpassing van de verzendkoppeling vragen.
+**Gevolg:** veel klanten gebruiken Gmail of een gsm en zien de naam van Fie dus niet als afzender. Het persoonlijke contact moet vooral uit de **handtekening** en de toon van de sjablonen komen. Fie en Frederik op de hoogte brengen.
+
 ### 2026-12-07: Testfase op de testmailbox offertes-test@, daarna vrijgeven per use case
 
 Voorstel van de beheerder. We testen de echte app, met de echte koppelingen, op de testmailbox **offertes-test@de-clerck.be**. Bij de go-live wijzen we enkel naar de echte mailbox en het echte ERP-dossier; aan de koppelingen verandert dan niets meer.
@@ -181,7 +193,8 @@ Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmail
 - [ ] Bereikt de Outlook-koppeling in claude.ai de gedeelde mailbox offerteaanvragen@? Kan ze categorieën zetten? (eerste test, anders werkt de app niet)
 - [ ] Komen antwoorden die Fie verstuurt in de gedeelde mailbox terecht of enkel in haar eigen Verzonden items? (Fie vragen hoe het nu is; anders IT: Exchange-instelling). Voor de verzendkoppeling: zie repo declerck-mcp-gedeelde-mailbox (`opdracht.md`) › Wat IT moet instellen.
 - [ ] **Verzendkoppeling:** wie bouwt ze (Artometis of IT) en wie onderhoudt ze na de overdracht? Wat IT moet doen en de stand ervan: zie repo declerck-mcp-gedeelde-mailbox (`opdracht.md`). Fie en Frederik: akkoord per use case om vanuit de live mailbox te verzenden of er mails te verplaatsen (zie beslissing "Testfase op de testmailbox"). Fie: welke submappen en hoe ze heten.
-- [ ] **Bart (gevraagd op 2026-12-07):** Exchange-regel met een kopie van elke mail van offerteaanvragen@ naar offertes-test@, en Full Access voor Kristien op offertes-test@. Daarna nagaan of de kopieën binnenkomen.
+- [ ] **Bart (gevraagd op 2026-12-07):** Exchange-regel met een kopie van elke mail van offerteaanvragen@ naar offertes-test@, en Full Access voor Kristien op offertes-test@. Full Access werkt (2026-12-07). De kopieregel nog niet: op 2026-12-07 kwam er geen enkele kopie binnen. Bart vragen om na te kijken.
+- [ ] **Kristien, test "Verzenden namens" afwerken op offertes-test@:** (1) vanuit Outlook op de pc opnieuw verzenden (vandaag geweigerd); (2) een mail naar een collega van De Clerck en in Outlook op de pc nakijken of "namens" zichtbaar is; (3) vanuit Gmail antwoorden op "test vanuit web" en nakijken of het antwoord in offertes-test@ komt, in hetzelfde gesprek. Werkt het op de pc ook na een dag niet, dan Bart vragen.
 - [ ] **"Verzenden namens" op offerteaanvragen@:** pas laten instellen als het op offertes-test@ werkt, vóór de eerste use case met verzenden voor Fie.
 - [ ] **Bij de go-live:** de Exchange-regel met de kopie naar offertes-test@ uitzetten.
 - [ ] Volgorde van de use cases die we aan Fie vrijgeven (Fie en Frederik).
