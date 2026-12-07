@@ -33,4 +33,4 @@ Wie de pagina gebruikt, heeft een Claude-account in de De Clerck-organisatie nod
 - Is de MCP-server van de ERP-leverancier bereikbaar vanuit claude.ai, en zijn test en live strikt gescheiden?
 - Claude-accounts voor Fie en de beheerders in één De Clerck-organisatie.
 - Toegang tot de gedeelde mailbox (Outlook 365) via een connector.
-- Verzenden vanuit de gedeelde mailbox kan niet met de Microsoft 365-koppeling van claude.ai (nagegaan op 2026-12-07). Daarvoor komt een eigen verzendkoppeling: zie `verzendkoppeling.md`.
+- Verzenden vanuit de gedeelde mailbox kan niet met de Microsoft 365-koppeling van claude.ai (nagegaan op 2026-12-07). Daarvoor komt een eigen verzendkoppeling, gebouwd in de repo declerck-mcp-gedeelde-mailbox. Wat de app ervan gebruikt: zie `verzendkoppeling.md`.

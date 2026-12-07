@@ -2,11 +2,21 @@
 
 ## Beslissingen
 
+### 2026-12-07: De verzendkoppeling wordt beschreven in haar eigen repo, niet hier
+
+De koppeling wordt gebouwd in een aparte repo, declerck-mcp-gedeelde-mailbox (https://github.com/Artometis/declerck-mcp-gedeelde-mailbox). Wat IT moet instellen, hoe ze gebouwd en getest wordt en hoe ver het staat, wordt **enkel daar** bijgehouden (`opdracht.md`). `app/verzendkoppeling.md` hier is ingekort tot wat de app van de koppeling verwacht.
+**Waarom:** twee volledige beschrijvingen lopen vroeg of laat uit elkaar. Hier blijven de beslissingen (waarom) en de regels (wanneer verzenden of verplaatsen); daar de techniek.
+
+### 2026-12-07: De verzendkoppeling kan ook mails verplaatsen naar afgesproken submappen
+
+Voorstel van de beheerder: behandelde mails (bv. niet weerhouden) gaan naar een submap van de gedeelde mailbox, zodat de inbox enkel onbehandelde mails toont en de rest toch bewaard blijft. Dat kan met dezelfde koppeling en hetzelfde recht (`Mail.ReadWrite.Shared`); er is geen extra recht van IT nodig. Enkel naar een vaste lijst van mappen, eerst als proef en pas na een klik van Fie, nooit verwijderen. Uitwerking: repo declerck-mcp-gedeelde-mailbox (`opdracht.md`) › `mail_verplaatsen`.
+**Gevolg:** welke submappen en hoe ze heten [te bevestigen met Fie]. Verplaatsen in de live mailbox valt onder hetzelfde akkoord van Fie en Frederik als verzenden (harde regel 2).
+
 ### 2026-12-07: Mails naar klanten vertrekken "namens" offerteaanvragen@, via een eigen verzendkoppeling
 
 Fie stuurt nu soms mails vanuit haar persoonlijke account, omdat dat persoonlijker is. Dat persoonlijke contact willen we behouden. Beslist (door de beheerder): mails die Fie vanuit de app verstuurt, vertrekken **vanuit de gedeelde mailbox met haar naam erbij**. De klant ziet als afzender "Fie … namens Offerteaanvragen De Clerck", en het antwoord van de klant komt terug in offerteaanvragen@. Daarbij een handtekening per persoon (wie de aanvraag behandelt; op woensdag Tine) en een persoonlijke toon in de sjablonen.
 **Waarom niet vanuit haar eigen account:** dan komt het antwoord van de klant in Fie's eigen mailbox. De app ziet het niet, de status klopt niet meer, en op woensdag kan Tine niet verder.
-**Waarom een eigen koppeling:** de Microsoft 365-koppeling in claude.ai kan de gedeelde mailbox lezen, maar niet vanuit die mailbox verzenden. Nagegaan op 2026-12-07: het recht `Mail.Send.Shared` ontbreekt, concepten komen in de eigen mailbox van wie aangemeld is, en een andere afzender of een ander antwoordadres wordt geweigerd. Zonder eigen koppeling zou de app dus vanuit Fie's persoonlijke adres verzenden. Daarom komt er een eigen verzendkoppeling (MCP), zoals voor het adressenregister. Zie `app/verzendkoppeling.md`.
+**Waarom een eigen koppeling:** de Microsoft 365-koppeling in claude.ai kan de gedeelde mailbox lezen, maar niet vanuit die mailbox verzenden. Nagegaan op 2026-12-07: het recht `Mail.Send.Shared` ontbreekt, concepten komen in de eigen mailbox van wie aangemeld is, en een andere afzender of een ander antwoordadres wordt geweigerd. Zonder eigen koppeling zou de app dus vanuit Fie's persoonlijke adres verzenden. Daarom komt er een eigen verzendkoppeling (MCP), zoals voor het adressenregister. Uitwerking: repo declerck-mcp-gedeelde-mailbox (`opdracht.md`); wat de app ervan gebruikt: `app/verzendkoppeling.md`.
 **Gevolg:** werk voor IT (rechten in Microsoft 365 en Exchange) en voor wie de koppeling bouwt [te bevestigen: Artometis of IT]. Tot de koppeling er is, verstuurt de app niets. Verzenden vanuit de live mailbox wijzigt harde regel 2 ("enkel lezen") en vraagt eerst het akkoord van Fie en Frederik. Bouwen en testen gebeurt met een testmailbox.
 **Afgewezen:** de app maakt de tekst en Fie verzendt in Outlook (werkt, maar elke keer overschakelen naar Outlook); verzenden vanuit Fie's eigen account met een kopie naar offerteaanvragen@ (antwoorden komen enkel bij Fie).
 
@@ -154,8 +164,8 @@ Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmail
 - [x] ~~Adres-MCP als eigen connector toevoegen in claude.ai en koppelen aan de live app~~: gedaan op 2026-12-06, connector "De-clerck MCP Vlaams adressenregister".
 - [ ] Antwoorden aan anderstalige klanten in hun eigen taal?
 - [ ] Bereikt de Outlook-koppeling in claude.ai de gedeelde mailbox offerteaanvragen@? Kan ze categorieën zetten? (eerste test, anders werkt de app niet)
-- [ ] Komen antwoorden die Fie verstuurt in de gedeelde mailbox terecht of enkel in haar eigen Verzonden items? (Fie vragen hoe het nu is; anders IT: Exchange-instelling). Voor de verzendkoppeling: zie `app/verzendkoppeling.md` › Wat IT moet instellen.
-- [ ] **Verzendkoppeling (zie `app/verzendkoppeling.md`):** wie bouwt ze (Artometis of IT) en wie onderhoudt ze na de overdracht? IT: ~~testmailbox aanmaken~~ (offertes-test@de-clerck.be, gedaan op 2026-12-07), "Verzenden namens" geven (wacht op PowerShell-toegang tot Exchange Online, Bart en de IT-partner) aan Fie en Tine, app-registratie in Microsoft 365. Fie en Frederik: akkoord om vanuit de live mailbox te verzenden (wijzigt harde regel 2).
+- [ ] Komen antwoorden die Fie verstuurt in de gedeelde mailbox terecht of enkel in haar eigen Verzonden items? (Fie vragen hoe het nu is; anders IT: Exchange-instelling). Voor de verzendkoppeling: zie repo declerck-mcp-gedeelde-mailbox (`opdracht.md`) › Wat IT moet instellen.
+- [ ] **Verzendkoppeling:** wie bouwt ze (Artometis of IT) en wie onderhoudt ze na de overdracht? Wat IT moet doen en de stand ervan: zie repo declerck-mcp-gedeelde-mailbox (`opdracht.md`). Fie en Frederik: akkoord om vanuit de live mailbox te verzenden en er mails te verplaatsen (wijzigt harde regel 2). Fie: welke submappen en hoe ze heten.
 - [ ] **Handtekening (Fie en Tine):** voornaam of voor- en familienaam, functie, rechtstreeks nummer? U of je, ik- of wij-vorm? Enkele mails van Fie als voorbeeld voor de toon.
 - [ ] Collega die op woensdag triëert: Martine (Tine), gekend sinds 2026-12-07. Nog te doen: Claude-account en toegang tot de app voorzien.
 - [ ] Na hoeveel dagen zonder antwoord stelt de app een herinnering voor?
