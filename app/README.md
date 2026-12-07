@@ -24,7 +24,7 @@ Wie de pagina gebruikt, heeft een Claude-account in de De Clerck-organisatie nod
 
 - **Overzicht:** alle mails gesorteerd op prioriteit, met status (zie `mailboxes/offertes/instructies.md` › Gewenste uitvoer).
 - **Detail:** de originele mail naast de gevonden gegevens, met per veld: gevonden, ontbreekt of voorstel (bv. adrescorrectie).
-- **Acties met knop:** conceptmail bekijken en versturen, ERP-project aanmaken (testomgeving), doorsturen naar service. Niets gebeurt zonder klik van Fie.
+- **Acties met knop:** conceptmail bekijken en versturen (namens offerteaanvragen@, met de handtekening van wie de aanvraag behandelt; via de verzendkoppeling), ERP-project aanmaken (testomgeving), doorsturen naar service. Niets gebeurt zonder klik van Fie.
 - Leest regels en sjablonen uit `mailboxes/<naam>/`; die staan niet in de code.
 - Duidelijke Nederlandstalige foutmeldingen (bv. "De verbinding met het ERP is verlopen").
 
@@ -33,3 +33,4 @@ Wie de pagina gebruikt, heeft een Claude-account in de De Clerck-organisatie nod
 - Is de MCP-server van de ERP-leverancier bereikbaar vanuit claude.ai, en zijn test en live strikt gescheiden?
 - Claude-accounts voor Fie en de beheerders in één De Clerck-organisatie.
 - Toegang tot de gedeelde mailbox (Outlook 365) via een connector.
+- Verzenden vanuit de gedeelde mailbox kan niet met de Microsoft 365-koppeling van claude.ai (nagegaan op 2026-12-07). Daarvoor komt een eigen verzendkoppeling: zie `verzendkoppeling.md`.

@@ -7,7 +7,8 @@ Conceptmails die de assistent voorstelt. Fie leest na, past aan en verstuurt zel
 - Nederlands (Vlaams), beleefd en kort.
 - Vraag **enkel** naar wat ontbreekt.
 - Geen prijzen, geen beloftes over termijnen.
-- Aanspreking en ondertekening: [te bevestigen met Fie: u of je, met welke naam/handtekening ondertekenen].
+- Ondertekening: `{handtekening}` is die van de persoon die de aanvraag behandelt ("In behandeling door …"), bv. Fie, op woensdag Tine. De mail vertrekt namens offerteaanvragen@ (zie `beslissingen.md`, 2026-12-07). Inhoud van de handtekening per persoon: [te bevestigen met Fie en Tine: voornaam of voor- en familienaam, functie, rechtstreeks nummer].
+- Aanspreking en toon: [te bevestigen met Fie: u of je, ik- of wij-vorm]. Fie mag elk concept aanvullen met een persoonlijke zin.
 - **Referentienummer** in elke mail naar de klant (zie `regels.md` › Referentienummer): achteraan in het onderwerp tussen haken, en in de body de regel "Uw referentie: {referentie}" boven de groet. Fie haalt het niet weg; zo komt het antwoord van de klant bij de juiste aanvraag.
 
 ## Ontvangstbevestiging

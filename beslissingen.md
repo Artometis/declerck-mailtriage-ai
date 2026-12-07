@@ -2,6 +2,14 @@
 
 ## Beslissingen
 
+### 2026-12-07: Mails naar klanten vertrekken "namens" offerteaanvragen@, via een eigen verzendkoppeling
+
+Fie stuurt nu soms mails vanuit haar persoonlijke account, omdat dat persoonlijker is. Dat persoonlijke contact willen we behouden. Beslist (door de beheerder): mails die Fie vanuit de app verstuurt, vertrekken **vanuit de gedeelde mailbox met haar naam erbij**. De klant ziet als afzender "Fie … namens Offerteaanvragen De Clerck", en het antwoord van de klant komt terug in offerteaanvragen@. Daarbij een handtekening per persoon (wie de aanvraag behandelt; op woensdag Tine) en een persoonlijke toon in de sjablonen.
+**Waarom niet vanuit haar eigen account:** dan komt het antwoord van de klant in Fie's eigen mailbox. De app ziet het niet, de status klopt niet meer, en op woensdag kan Tine niet verder.
+**Waarom een eigen koppeling:** de Microsoft 365-koppeling in claude.ai kan de gedeelde mailbox lezen, maar niet vanuit die mailbox verzenden. Nagegaan op 2026-12-07: het recht `Mail.Send.Shared` ontbreekt, concepten komen in de eigen mailbox van wie aangemeld is, en een andere afzender of een ander antwoordadres wordt geweigerd. Zonder eigen koppeling zou de app dus vanuit Fie's persoonlijke adres verzenden. Daarom komt er een eigen verzendkoppeling (MCP), zoals voor het adressenregister. Zie `app/verzendkoppeling.md`.
+**Gevolg:** werk voor IT (rechten in Microsoft 365 en Exchange) en voor wie de koppeling bouwt [te bevestigen: Artometis of IT]. Tot de koppeling er is, verstuurt de app niets. Verzenden vanuit de live mailbox wijzigt harde regel 2 ("enkel lezen") en vraagt eerst het akkoord van Fie en Frederik. Bouwen en testen gebeurt met een testmailbox.
+**Afgewezen:** de app maakt de tekst en Fie verzendt in Outlook (werkt, maar elke keer overschakelen naar Outlook); verzenden vanuit Fie's eigen account met een kopie naar offerteaanvragen@ (antwoorden komen enkel bij Fie).
+
 ### 2026-12-07: Fie's Outlook-categorieën worden statussen, bakjes en een logboek in de database van de app
 
 Fie legde uit wat haar Outlook-categorieën betekenen. Ze worden in de app geen losse vlaggen meer, maar drie soorten gegevens (zie `mailboxes/offertes/regels.md` › Statussen, › Bakjes, › Doorsturen en › Logboek):
@@ -136,7 +144,7 @@ Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmail
 - [ ] Rangorde prioriteit en lijst Waasland-gemeenten (Fie en Frederik).
 - [ ] Criteria service-mails (Fie).
 - [ ] Wie zijn de interne beheerders?
-- [ ] Frederik: aanpassingen websiteformulieren (postcode, werfadres, "hoe leerde u ons kennen", soort vraag in contactformulier, spamfout herstelformulier, teller rolluiken).
+- [ ] Frederik: aanpassingen websiteformulieren (postcode: veld ontbreekt in het offerteformulier, het onderwerp toont nu letterlijk `{Postcode:9}`; werfadres, "hoe leerde u ons kennen", soort vraag in contactformulier, spamfout herstelformulier, teller rolluiken).
 - [ ] Drempel "degelijk project" (voorstel: 8 ramen en deuren) en tellen rolluiken mee?
 - [ ] Wie volgt aannemers en aanbestedingen op?
 - [ ] Is het adres in het offerteformulier het klantadres of het werfadres?
@@ -146,7 +154,9 @@ Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmail
 - [x] ~~Adres-MCP als eigen connector toevoegen in claude.ai en koppelen aan de live app~~: gedaan op 2026-12-06, connector "De-clerck MCP Vlaams adressenregister".
 - [ ] Antwoorden aan anderstalige klanten in hun eigen taal?
 - [ ] Bereikt de Outlook-koppeling in claude.ai de gedeelde mailbox offerteaanvragen@? Kan ze categorieën zetten? (eerste test, anders werkt de app niet)
-- [ ] Komen antwoorden die Fie verstuurt in de gedeelde mailbox terecht of enkel in haar eigen Verzonden items? (Fie vragen hoe het nu is; anders IT: Exchange-instelling)
+- [ ] Komen antwoorden die Fie verstuurt in de gedeelde mailbox terecht of enkel in haar eigen Verzonden items? (Fie vragen hoe het nu is; anders IT: Exchange-instelling). Voor de verzendkoppeling: zie `app/verzendkoppeling.md` › Wat IT moet instellen.
+- [ ] **Verzendkoppeling (zie `app/verzendkoppeling.md`):** wie bouwt ze (Artometis of IT) en wie onderhoudt ze na de overdracht? IT: ~~testmailbox aanmaken~~ (offertes-test@de-clerck.be, gedaan op 2026-12-07), "Verzenden namens" geven (wacht op PowerShell-toegang tot Exchange Online, Bart en de IT-partner) aan Fie en Tine, app-registratie in Microsoft 365. Fie en Frederik: akkoord om vanuit de live mailbox te verzenden (wijzigt harde regel 2).
+- [ ] **Handtekening (Fie en Tine):** voornaam of voor- en familienaam, functie, rechtstreeks nummer? U of je, ik- of wij-vorm? Enkele mails van Fie als voorbeeld voor de toon.
 - [ ] Collega die op woensdag triëert: Martine (Tine), gekend sinds 2026-12-07. Nog te doen: Claude-account en toegang tot de app voorzien.
 - [ ] Na hoeveel dagen zonder antwoord stelt de app een herinnering voor?
 - [x] ~~Namen van de Outlook-categorieën afspreken met Fie~~: Fie legde ze uit op 2026-12-07; ze worden statussen, bakjes en logboek in de app (zie beslissing van 2026-12-07).
