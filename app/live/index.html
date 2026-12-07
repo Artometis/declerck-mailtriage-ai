@@ -88,6 +88,10 @@ mark{background:var(--blueBg);color:var(--blue);font-weight:700;padding:0 2px}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .more{margin-top:12px}
 .hint{font-size:13px;color:var(--mut);margin:8px 0 0}
+.kl{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.kl li{border:1px solid var(--line);padding:8px 12px;font-size:15px;overflow-wrap:anywhere}
+.kl li.ok{border-color:var(--ok);background:var(--okBg)}
+.kl li span{display:block;font-size:13px;color:var(--mut);margin-top:2px}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.live{margin-left:0}}
 @media(max-width:520px){.cmp2{grid-template-columns:minmax(0,1fr)}.cmp2>div+div{border-left:0;border-top:1px solid var(--line)}td:first-child{width:7em}.dc-btn{width:100%}}
 </style>
@@ -97,7 +101,7 @@ mark{background:var(--blueBg);color:var(--blue);font-weight:700;padding:0 2px}
   <div class="logo">DE CLERCK<i></i></div>
   <h1>Offerteaanvragen, live</h1>
   <div class="live"><span id="fresh">Mailbox laden…</span><button class="dc-btn dc-btn--outline" id="reload">Vernieuwen</button></div>
-  <p class="note">Enkel lezen: deze pagina verstuurt, verplaatst of wijzigt niets in Outlook. De labels zijn een eerste, eenvoudige herkenning (nog geen AI) en altijd een voorstel. Adressen worden opgezocht in het Vlaamse adressenregister.</p>
+  <p class="note">Enkel lezen: deze pagina verstuurt, verplaatst of wijzigt niets in Outlook. De labels zijn een eerste, eenvoudige herkenning (nog geen AI) en altijd een voorstel. Adressen worden opgezocht in het Vlaamse adressenregister, klanten in Admin2Win (testdossier ts2, enkel lezen).</p>
 </header>
 <nav class="tabs" id="tabs" role="tablist" aria-label="Bakjes"></nav>
 <div id="msg"></div>
@@ -151,13 +155,13 @@ function badges(m){const r=[];
  if(m.bak==="part")r.push(m.ontbreekt.length?`<span class="b warn">Ontbreekt: ${esc(m.ontbreekt.join(", "))}</span>`:`<span class="b ok">Gegevens compleet (werfadres nakijken)</span>`);
  r.push(regioVan(m)==="ja"?`<span class="b ok">Waasland</span>`:regioVan(m)==="nee"?`<span class="b bad">Buiten regio</span>`:`<span class="b">Regio onbekend</span>`);
  if(m.stuks!=null)r.push(m.stuks>=8?`<span class="b ok">${m.stuks} stuks</span>`:`<span class="b">${m.stuks} ${m.stuks===1?"stuk":"stuks"}: klein</span>`);
- r.push(`<span class="b">Klant: nagaan in ERP</span>`);
+ r.push(klBadge(m));
  if(m.reden)r.push(`<span class="b warn">${esc(m.reden)}</span>`);
  if(m.hasAttachments)r.push(`<span class="b blue">Bijlagen</span>`);
  return r.join("")}
 const kleur=m=>m.bak==="part"?(m.ontbreekt.length?"todo":"ok"):m.bak==="serv"?"na":"todo";
 function regioVan(m){const k=m.adrSt==="klaar"&&kand(m);if(k&&isFinite(k.la)&&isFinite(k.lo))return inWL(k.la,k.lo)?"ja":"nee";return m.regioNaam}
-const score=m=>(regioVan(m)==="ja"?2:0)+(m.stuks>=8?1:0);
+const score=m=>(m.kl?.o==="bestaand"&&/^k/i.test(m.kl.c[0]?.sid||"")?4:0)+(regioVan(m)==="ja"?2:0)+(m.stuks>=8?1:0);
 function tabs(){document.getElementById("tabs").innerHTML=BAK.map(([k,l])=>`<button class="tab" role="tab" id="t-${k}" data-k="${k}" aria-selected="${k===cur}">${l}<b>${mails.filter(m=>m.bak===k).length}</b></button>`).join("")}
 function list(){const el=document.getElementById("list");const ms=mails.filter(m=>m.bak===cur).sort((a,b)=>score(b)-score(a)||String(b.receivedDateTime).localeCompare(String(a.receivedDateTime)));
  if(!mails.length){el.innerHTML=`<p class="empty">${loading?"Mails worden geladen…":"Geen mails gevonden."}</p>`;return ms}
@@ -254,6 +258,60 @@ function adresSec(m){if(!m.adres)return "";const gq=encodeURIComponent(m.adres);
  <div class="legend"><span>${k?`<i style="background:var(--dc-blue)"></i>adres uit het register`:`<i style="border:2px dashed var(--dc-blue);border-radius:50%"></i>enkel de gemeente is gekend`}</span>${a.a.length>1?`<span><i style="outline:2px solid var(--dc-blue);outline-offset:-2px"></i>ander passend adres</span>`:""}<span><i style="background:var(--zone);outline:1px solid var(--line)"></i>Waasland (officiële gemeentegrenzen)</span><span>${DLEG}De Clerck</span></div>${k&&isFinite(k.la)?`<p class="small" style="margin-top:4px">± ${afst(k)} van De Clerck, in vogelvlucht.</p>`:""}`:""}
  <div class="links"><a href="${k&&k.maps?esc(k.maps):"https://www.google.com/maps/search/?api=1&query="+gq}">Kaart in Google Maps ↗</a>${k&&k.sv?`<a href="${esc(k.sv)}">Street View ↗</a>`:""}</div>
  <p class="small">Bron: Vlaams adressenregister. De kaart is een schets met de echte ligging; Google-kaart en Street View openen in de browser. Adressen buiten Vlaanderen staan niet in het register.</p>`)}
+/* Klant opzoeken in Admin2Win, enkel lezen. Regels: mailboxes/offertes/regels.md › Klant.
+   Eerst op e-mail (enkel exacte treffers tellen), dan op naam. Admin2Win zoekt niet op straat. */
+const ERP="Admin2Win (ETS Informatics)",DOSSIER="ts2";
+let erpUit=null,erpOk=false;
+const nrm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").trim();
+async function vraagErp(zoek){const inp={dossier:DOSSIER,zoek,perPagina:10},go=()=>mcp.callTool(ERP,"klanten_zoeken",inp);let r;
+ try{r=await go()}catch(e){if(!e?.retryable)throw e;await wacht((e.retryAfterMs||1500)+Math.random()*800);r=await go()}
+ const p=r.payload&&typeof r.payload==="object"&&!Array.isArray(r.payload)?r.payload:items(r)[0]||{};
+ const c=(Array.isArray(p.customers)?p.customers:[]).map(x=>({code:String(x.id||""),naam:String(x.fullName||x.name||""),gem:String(x.place||""),pc:String(x.zipCode||"").replace(/^B-/i,""),mail:String(x.eMail||""),sid:String(x.customerStatus?.id||""),status:String(x.customerStatus?.description||x.customerStatus?.id||"").toLowerCase()}));
+ return {total:+p.total||c.length,c}}
+async function checkKlant(m,klik){if(m.klSt==="bezig"||m.klSt==="klaar"||(erpUit&&!(klik&&erpUit==="toestemming")))return;
+ const raw=typeof m.email==="string"?m.email:(m.email?.address||""),intern=/@de-clerck\.be\s*$/i.test(raw);
+ const em=intern?"":nrm(raw),nm=intern&&m.bron==="Vrije mail"?"":String(m.naam||"").trim();
+ if(!/@/.test(em)&&nm.length<2){m.kl={o:"geen",c:[]};m.klSt="klaar";render();return}
+ m.klSt="bezig";m.klErr=null;m.klDetail=null;render();
+ try{let k={o:"nieuw",c:[],via:"",total:0};
+  if(/@/.test(em)){const r=await vraagErp(em),ex=r.c.filter(x=>nrm(x.mail).split(/[;,\s]+/).includes(em));
+   if(ex.length)k={o:ex.length===1?"bestaand":"onzeker",c:ex,via:"e-mail",total:ex.length}}
+  if(k.o==="nieuw"&&nm.length>=2){const r=await vraagErp(nm);if(r.c.length)k={o:"onzeker",c:r.c,via:"naam",total:r.total}}
+  m.kl=k;m.klSt="klaar";
+  if(!erpOk){erpOk=true;if(erpUit==="toestemming"){erpUit=null;mails.forEach(x=>{if(x.klSt==="fout")x.klSt=null});render();klantAll()}}}
+ catch(e){m.klSt="fout";m.klErr=e?.code||"onbekend";m.klDetail=[e?.code,e?.message].filter(Boolean).join(" · ").slice(0,400);try{console.warn("klant opzoeken",e)}catch{}
+  if(["server_not_connected","blocked_by_policy","not_in_manifest"].includes(e?.code))erpUit=e.code;else if(!erpOk&&["upstream_error","approval_required","consent_required"].includes(e?.code))erpUit="toestemming"}
+ render()}
+async function klantAll(){const q=mails.filter(m=>!m.klSt);let i=0;while(i<q.length&&!erpUit)await checkKlant(q[i++]);if(erpUit)render()}
+function erpErrText(c){switch(c){
+ case"toestemming":return`claude.ai moet eerst jouw toestemming vragen om klanten op te zoeken via de connector "${ERP}". Klik op Opzoeken in Admin2Win toestaan en kies daarna Toestaan in het venster van claude.ai.`;
+ case"server_not_connected":return`Het opzoeken van klanten werkt pas als de connector "${ERP}" gekoppeld is aan jouw Claude-account (claude.ai, Instellingen, Connectors).`;
+ case"needs_reauth":return`De verbinding met Admin2Win is verlopen. Verbind opnieuw in claude.ai, Instellingen, Connectors.`;
+ case"not_in_manifest":case"approval_required":case"consent_required":return"Klanten opzoeken is niet toegestaan voor deze pagina. Zet het terug aan bij de connectors van deze pagina in claude.ai en klik op Vernieuwen.";
+ case"blocked_by_policy":return"Je organisatie laat Admin2Win niet toe voor jou.";
+ case"server_unavailable":case"upstream_error":case"timeout":case"rate_limited":return"Admin2Win antwoordde niet. Probeer het straks opnieuw.";
+ case"tool_error":return"Admin2Win gaf een fout bij het opzoeken. Heb je rechten op dossier "+DOSSIER+"? Probeer het straks opnieuw.";
+ default:return"Het opzoeken in Admin2Win gaf een fout ("+c+"). Probeer het straks opnieuw."}}
+function klBadge(m){if(m.klSt==="bezig")return `<span class="b">Klant wordt opgezocht…</span>`;
+ if(m.klSt!=="klaar")return `<span class="b">Klant: nagaan in ERP</span>`;
+ const k=m.kl,n=k.c.length;
+ if(k.o==="bestaand"){const x=k.c[0];return `<span class="b ok">Gekend in ERP: ${esc(x.code)}${x.status?" ("+esc(x.status)+")":""}</span>`}
+ if(k.o==="onzeker")return `<span class="b warn">Klant onzeker: ${k.total} ${k.total===1?"kandidaat":"kandidaten"}${k.via==="naam"?" op naam":""}</span>`;
+ if(k.o==="geen")return `<span class="b">Klant: nagaan in ERP</span>`;
+ return `<span class="b">Niet in ERP: nieuw?</span>`}
+function klantSec(m){const head=(b,body)=>`<div class="sec"><div class="vh"><h3>Klant in Admin2Win</h3>${b}</div>${body}</div>`;
+ const bron=`<p class="small">Bron: Admin2Win, dossier ${DOSSIER} (testomgeving). Enkel gelezen: er wordt niets aangemaakt of gewijzigd. Admin2Win zoekt op e-mail, naam en gemeente, niet op straat.</p>`;
+ if(m.klSt==="fout"||(!m.klSt&&erpUit))return head(`<span class="b">Niet opgezocht</span>`,`<p class="msg err" style="margin:0">${esc(erpErrText(m.klErr||erpUit))}</p>${m.klDetail?`<p class="small">Technische details: ${esc(m.klDetail)}</p>`:""}${erpUit==="toestemming"?`<div class="row" style="margin-top:10px"><button class="dc-btn" data-do="klretry">Opzoeken in Admin2Win toestaan</button></div>`:erpUit?"":`<div class="row" style="margin-top:10px"><button class="dc-btn dc-btn--outline" data-do="klretry">Opnieuw opzoeken</button></div>`}`);
+ if(m.klSt!=="klaar")return head(`<span class="b">Bezig…</span>`,`<p class="small">De klant wordt opgezocht in Admin2Win.</p>`);
+ const k=m.kl,n=k.c.length;let u;
+ if(k.o==="bestaand")u=`Eén fiche in Admin2Win heeft hetzelfde e-mailadres (${esc(m.email)}).`;
+ else if(k.o==="onzeker"&&k.via==="e-mail")u=`${n} fiches in Admin2Win hebben hetzelfde e-mailadres (${esc(m.email)}). Mogelijk een dubbel in het ERP. Kijk na welke de juiste is.`;
+ else if(k.o==="onzeker")u=`Geen fiche met dit e-mailadres. Op de naam "${esc(m.naam)}" vindt Admin2Win ${k.total} ${k.total===1?"fiche":"fiches"}. Een naam alleen is geen bevestiging: kijk na of het dezelfde persoon is.${k.total>n?` Hieronder de eerste ${n}.`:""}`;
+ else if(k.o==="geen")u=`Geen naam of e-mail van de klant gevonden om op te zoeken (bv. een doorgestuurde mail). Zoek zelf op in Admin2Win.`;
+ else u=`Geen fiche gevonden op e-mail of naam. Waarschijnlijk een nieuwe klant.`;
+ const li=k.c.map(x=>`<li class="${k.o==="bestaand"?"ok":""}"><strong>${esc(x.naam||"(geen naam)")}</strong> · klantcode ${esc(x.code)}<span>${esc([[x.pc,x.gem].filter(Boolean).join(" "),x.status,x.mail].filter(Boolean).join(" · "))}</span></li>`).join("");
+ const b={bestaand:["ok","Gekend in ERP"],onzeker:["warn","Onzeker"],nieuw:["","Niet gevonden"],geen:["","Niet opgezocht"]}[k.o];
+ return head(`<span class="b ${b[0]}">${b[1]}</span>`,`<p class="uitleg">${u}</p>${li?`<ul class="kl">${li}</ul>`:""}${bron}`)}
 const st=v=>v?`<span class="b ok">gevonden</span>`:`<span class="b bad">ontbreekt</span>`;
 function detail(){const d=document.getElementById("det"),m=mails.find(x=>x.key===sel);
  if(!m){d.innerHTML=`<div class="sec"><p class="empty">Kies een mail in de lijst.</p></div>`;return}
@@ -261,23 +319,24 @@ function detail(){const d=document.getElementById("det"),m=mails.find(x=>x.key==
  d.innerHTML=`<div class="sec"><h2>${esc(m.naam||m.senderName||"(onbekend)")}</h2><div style="font-size:14px;color:var(--mut)">${esc(m.bron)} · ${fmt(m.receivedDateTime)} · ${m.isRead?"gelezen in Outlook":"ongelezen in Outlook"}</div><div class="bs" style="margin-top:10px">${(m.categories||[]).map(c=>`<span class="b st">Outlook: ${esc(c)}</span>`).join("")}${badges(m)}</div><div style="margin-top:12px">${link}</div></div>
  ${m.bron!=="Vrije mail"?`<div class="sec"><h3>Gegevens uit het formulier</h3><table><tr><td>Naam</td><td>${esc(m.naam||"-")}</td><td class="st">${st(m.naam)}</td></tr><tr><td>Gsm</td><td>${esc(m.gsm||"-")}</td><td class="st">${st(m.gsm)}</td></tr><tr><td>E-mail</td><td>${esc(m.email||"-")}</td><td class="st">${st(m.email)}</td></tr><tr><td>Adres</td><td>${esc(m.adres||"-")}</td><td class="st">${adrTd(m)}</td></tr><tr><td>Werfadres</td><td>niet gevraagd in het formulier</td><td class="st"><span class="b warn">nakijken</span></td></tr>${m.f["Type"]?`<tr><td>Type</td><td>${esc(m.f["Type"])}</td><td></td></tr>`:""}${m.f["Gewenste uitvoeringsdatum"]?`<tr><td>Uitvoering</td><td>${esc(m.f["Gewenste uitvoeringsdatum"])}</td><td></td></tr>`:""}${m.stuks!=null?`<tr><td>Aantal</td><td>${esc(["Ramen","Schuiframen","Deuren"].filter(k=>m.f[k]).map(k=>m.f[k]+" "+k.toLowerCase()).join(", "))}</td><td></td></tr>`:""}</table></div>`:""}
  ${adresSec(m)}
+ ${klantSec(m)}
  <div class="sec"><h3>${m.bron==="Vrije mail"?"Mail":"Bericht van de klant"}</h3><div class="mail">${esc(m.bron==="Vrije mail"?m.text:(m.tekst||m.text))}</div>${m.bron!=="Vrije mail"?`<details style="margin-top:10px"><summary style="cursor:pointer;font-size:14px;color:var(--blue)">Volledige mail</summary><div class="mail" style="margin-top:8px">${esc(m.text)}</div></details>`:""}<p class="hint">Bijlagen en downloadlinks open je via Outlook.</p></div>
  <div class="sec"><h3>Acties</h3><p style="margin:0;font-size:14px;color:var(--mut)">Deze eerste live versie leest enkel. Conceptmails, doorsturen en niet weerhouden komen in een volgende stap, telkens pas na een klik van Fie.</p></div>`;
  ro.disconnect();const kf=document.getElementById("kaart");if(kf)ro.observe(kf)}
 function render(){tabs();const ms=list();if(sel&&!mails.find(m=>m.key===sel&&m.bak===cur))sel=null;if(!sel&&ms[0])sel=ms[0].key;document.querySelectorAll(".card").forEach(c=>c.setAttribute("aria-current",c.dataset.k===sel));detail()}
 async function readBodies(batch){let i=0;const work=async()=>{while(i<batch.length){const m=batch[i++];try{const r=await mcp.callTool(SRV,"read_resource",{uri:m.uri});const p=r.payload&&typeof r.payload==="object"?r.payload:items(r)[0]||{};const b=p.body||{};m.text=b.contentType==="html"?htmlToText(b.content):String(b.content||p.bodyPreview||m.summary||"");m.categories=p.categories||[];m.conversationId=p.conversationId}catch(e){m.text=m.summary||"";m.readErr=e?.code}analyse(m);render()}};await Promise.all([work(),work(),work()])}
-async function load(reset){if(!mcp||loading)return;loading=true;if(reset){mails=[];nextOffset=0;sel=null;if(adrUit!=="toestemming")adrUit=null}render();msg("");
+async function load(reset){if(!mcp||loading)return;loading=true;if(reset){mails=[];nextOffset=0;sel=null;if(adrUit!=="toestemming")adrUit=null;if(erpUit!=="toestemming")erpUit=null}render();msg("");
  try{const r=await mcp.callTool(SRV,"outlook_email_search",{mailboxOwnerEmail:BOX,order:"newest",limit:PAGE,offset:nextOffset},{cache:{refresh:!!reset}});
   let it=items(r);if(!it.some(x=>x.uri)){const p=r.payload;it=Array.isArray(p)?p:Array.isArray(p?.value)?p.value:Array.isArray(p?.results)?p.results:it}
   const tail=it.find(x=>"moreResults"in x||"nextOffset"in x),got=it.filter(x=>x.uri);
   more=!!tail?.moreResults;nextOffset=tail?.nextOffset??nextOffset+got.length;
   const batch=got.filter(g=>!mails.some(m=>m.key===g.id)).map(g=>({key:g.id,uri:g.uri,subject:g.subject,sender:g.sender,senderName:g.senderName,receivedDateTime:g.receivedDateTime,isRead:g.isRead,hasAttachments:g.hasAttachments,webLink:g.webLink,summary:g.summary,text:g.summary||""}));
-  batch.forEach(analyse);mails.push(...batch);document.getElementById("fresh").textContent="Bijgewerkt om "+new Date().toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"})+" · "+mails.length+" mails";loading=false;render();await readBodies(batch);checkAll()}
+  batch.forEach(analyse);mails.push(...batch);document.getElementById("fresh").textContent="Bijgewerkt om "+new Date().toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"})+" · "+mails.length+" mails";loading=false;render();await readBodies(batch);checkAll();klantAll()}
  catch(e){loading=false;msg(errText(e),true);document.getElementById("fresh").textContent="Niet geladen";render()}}
 document.getElementById("tabs").addEventListener("click",e=>{const t=e.target.closest(".tab");if(!t)return;cur=t.dataset.k;sel=null;render()});
 document.getElementById("list").addEventListener("click",e=>{if(e.target.closest("#more")){load(false);return}const c=e.target.closest(".card");if(!c)return;sel=c.dataset.k;render();if(innerWidth<860)document.getElementById("det").scrollIntoView({behavior:"smooth"})});
 document.getElementById("det").addEventListener("change",e=>{if(e.target.name!=="kand")return;const m=mails.find(x=>x.key===sel);if(!m)return;m.kand=+e.target.value;detail();document.querySelector(`#det input[name=kand][value="${m.kand}"]`)?.focus()});
-document.getElementById("det").addEventListener("click",e=>{if(!e.target.closest("[data-do=adrretry]"))return;const m=mails.find(x=>x.key===sel);if(!m)return;if(m.adrSt==="fout")m.adrSt=null;checkAdres(m,true)});
+document.getElementById("det").addEventListener("click",e=>{if(e.target.closest("[data-do=klretry]")){const m=mails.find(x=>x.key===sel);if(!m)return;if(m.klSt==="fout")m.klSt=null;checkKlant(m,true);return}if(!e.target.closest("[data-do=adrretry]"))return;const m=mails.find(x=>x.key===sel);if(!m)return;if(m.adrSt==="fout")m.adrSt=null;checkAdres(m,true)});
 document.getElementById("reload").addEventListener("click",()=>{if(!mcp){msg("Deze pagina kan je mailbox niet lezen in deze weergave. Open ze in claude.ai, aangemeld met je De Clerck-account.",true);return}load(true)});
 tabs();
 const boot=window.claude?.use?window.claude.use("mcp"):Promise.resolve(null);

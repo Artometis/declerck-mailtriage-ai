@@ -2,6 +2,14 @@
 
 ## Beslissingen
 
+### 2026-12-07: Klant opzoeken in Admin2Win, testdossier ts2
+
+De Admin2Win-koppeling (MCP van ETS Informatics) werkt. Het dossier **ts2** is de **testomgeving**: daar mag gelezen en geschreven worden (bevestigd door de beheerder op 2026-12-07). Het live dossier blijft verboden voor schrijven (harde regel 3).
+De triage zoekt bij elke mail de klant op in Admin2Win, enkel lezen: eerst op e-mail, dan op naam, dan op adres (zie `mailboxes/offertes/regels.md` › Klant).
+**Waarom:** "bestaande klant" weegt het zwaarst in de prioriteit en moet nagekeken worden, niet geraden. Een eerste test toonde meteen waarom Fie moet kunnen kiezen: één e-mailadres stond op twee fiches.
+**In de live app (2026-12-07):** connector "Admin2Win (ETS Informatics)", enkel de functie `klanten_zoeken`. Admin2Win zoekt niet op straat; de app zoekt dus op e-mail en daarna op naam.
+**Nog te bevestigen met Fie en Frederik:** de zoekvolgorde, of een prospect telt als bestaande klant, en of het live dossier gelezen mag worden zodra de app in gebruik gaat (anders vindt de app enkel klanten die ook in ts2 staan).
+
 ### 2026-12-06: Tussenoplossing: de offerte-app bewaart haar gegevens in de database van de app, klaar om te migreren
 
 Tot de CRM-keuze met Frederik gemaakt is, bewaart de offerte-app haar gegevens in de eigen database van de app (gedeeld door wie triëert), niet lokaal op een pc.
@@ -87,10 +95,11 @@ Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmail
 - [ ] **Kristien bespreekt met Frederik:** hoe start Fie de app: een **snelkoppeling in haar browser** of een **geïnstalleerde app (Windows) op haar pc**? Beide manieren staan in `handleiding/app-installeren.md`. Voorkeur Kristien: geïnstalleerde app (eigen icoon en venster, geen chat in beeld). Kristien test eerst zelf: installeren, pc herstarten, opnieuw starten.
 - [ ] **Kristien:** bepalen welke groepen we in de Claude-organisatie aanmaken om de app mee te delen. Voorstel: **Onthaal** (Fie, de collega van woensdag, vervangers), met **leesrechten** op de app, en **Claude admin** (de interne beheerders, bv. Frederik), met **bewerkrechten**. Delen met groepen in plaats van met personen, zodat een nieuwe collega enkel aan de groep moet worden toegevoegd.
 - [ ] **Eigenaar van de app bij oplevering:** de artifacts staan nu op het account van Kristien. Valt dat account weg, dan kan de app stoppen voor Fie. Bespreken met Frederik: krijgt de groep Claude admin bewerkrechten, en kan het eigenaarschap overgedragen worden naar een beheerder of een algemeen De Clerck-account? (Na te gaan in claude.ai: is overdragen van eigenaar mogelijk, of enkel bewerkrechten geven?)
+- [ ] **GitHub-repository bij oplevering:** de map staat nu op GitHub onder het account van Artometis (`Artometis/declerck-mailtriage-ai`). Bij de overdracht verhuist ze naar een GitHub-account of -organisatie van De Clerck, zodat De Clerck eigenaar is van de regels, de geschiedenis en de app. Bespreken met Frederik: welk account (algemeen De Clerck-adres, niet persoonlijk), wie er beheerder van wordt (groep Claude admin?), en of Artometis daarna nog leestoegang houdt voor ondersteuning.
 - [ ] Testen: ziet wie de app gedeeld kreeg automatisch de nieuwste gepubliceerde versie, zonder opnieuw te delen?
 - [ ] Fie: Word-overzicht van mailtypes en haar triageflow (week van 7 december).
 - [x] Frederik: voorbeeldmails (formulier en vrije mails, alle types). Ontvangen 2026-12-05.
-- [ ] MCP-login van de ERP-leverancier.
+- [x] ~~MCP-login van de ERP-leverancier~~: werkt in Claude Code, dossier ts2 (2026-12-07).
 - [ ] Nagaan of de ERP-MCP bereikbaar is vanuit claude.ai en of test en live strikt gescheiden zijn (Frederik testte al in Claude Cowork).
 - [ ] Claude-accounts voor Fie en de beheerders in één De Clerck-organisatie.
 - [ ] Beslissen wat in de eerste versie zit (overzichtsscherm, versturen van concepten, ERP-project aanmaken).
@@ -110,6 +119,6 @@ Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmail
 - [ ] Komen antwoorden die Fie verstuurt in de gedeelde mailbox terecht of enkel in haar eigen Verzonden items? (Fie vragen hoe het nu is; anders IT: Exchange-instelling)
 - [ ] Wie is de collega die op woensdag triëert? Claude-account en toegang tot de app voorzien.
 - [ ] Na hoeveel dagen zonder antwoord stelt de app een herinnering voor?
-- [ ] Namen van de Outlook-categorieën afspreken met Fie (bestaan er al?).
+- [ ] Namen van de Outlook-categorieën afspreken met Fie. Er bestaan er al (bv. "Wachten op feedback/ opvolgen!", gezien in de live app). Op 2026-12-07 aan Fie gevraagd welke categorieën ze gebruikt en wat ze betekenen; daarna de statussen in `mailboxes/offertes/regels.md` erop afstemmen.
 - [ ] CRM: bestaand pakket (A), SharePoint (B), eigen database met MCP (C) of open-source CRM zelf gehost (D)? Volledig te bespreken met Frederik, ook wie het onderhoudt.
 - [ ] Wie behandelt de service-mails, en wie mag wat zien in het CRM (rechten per team)?

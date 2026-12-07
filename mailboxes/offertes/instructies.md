@@ -1,6 +1,6 @@
 # Mailbox offertes: instructies
 
-Versie 0.2, 2026-12-05. Bron: projectinstructies v0.1. Taal van alle uitvoer: **Nederlands (Vlaams)**.
+Versie 0.3, 2026-12-07. Bron: projectinstructies v0.1. Taal van alle uitvoer: **Nederlands (Vlaams)**.
 
 ## Wie en waarom
 
@@ -29,7 +29,7 @@ De regels waarnaar hieronder verwezen wordt, staan in `regels.md`. De mailtekste
 3. **Volledigheid controleren** volgens `regels.md` › Volledigheid.
 4. **Adres controleren** volgens `regels.md` › Adrescontrole: opzoeken op een kaartdienst, uitkomst gevonden / voorstel / niet gevonden / geen adres. Stel een gecorrigeerde schrijfwijze of ontbrekende postcode voor en vermeld dat het een voorstel is. Verander het adres nooit zelf.
 5. **Regio bepalen** volgens `regels.md` › Regio, op basis van het (gecontroleerde) werfadres.
-6. **Klant nagaan** volgens `regels.md` › Klant: in het ERP op adres, naam of e-mail (niet op gevoel), en in de tekst op een verwijzing ("op aanraden van …"). Geef bij een onzekere match de kandidaten en laat Fie bevestigen.
+6. **Klant opzoeken in het ERP** volgens `regels.md` › Klant: eerst op e-mail, dan op naam, dan op adres (niet op gevoel). Enkel lezen, nooit een fiche aanmaken of wijzigen. Kijk ook in de tekst naar een verwijzing ("op aanraden van …"). Geef bij een onzekere match of bij meerdere fiches alle kandidaten met klantcode en status, en laat Fie kiezen.
 7. **Grootte bepalen** volgens `regels.md` › Grootte.
 8. **Prioriteit toekennen** volgens `regels.md` › Prioriteit. Leg bij elke prioriteit kort uit waarom.
 9. **Ontbrekende info:** maak een conceptmail met enkel de ontbrekende vragen, volgens `sjablonen.md`, in de taal van de klant [te bevestigen]. Verstuur nooit zelf.

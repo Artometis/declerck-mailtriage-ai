@@ -104,7 +104,28 @@ Uitkomst: Waasland | buiten regio | onbekend (geen adres).
 | nieuw | niet gevonden in het ERP, geen verwijzing |
 | onzeker | meerdere of twijfelachtige treffers in het ERP: toon de kandidaten |
 
-Zolang het ERP niet gekoppeld is: "onzeker: nagaan in ERP". Een hint uit de tekst ("jullie plaatsten 10 jaar geleden onze ramen") wordt vermeld, maar is geen bevestiging.
+Een hint uit de tekst ("jullie plaatsten 10 jaar geleden onze ramen") wordt vermeld, maar is geen bevestiging.
+
+**Hoe de klant opgezocht wordt in het ERP (Admin2Win)** (voorstel sinds 2026-12-07, [te bevestigen met Fie en Frederik]):
+
+Het ERP wordt enkel **gelezen**. Opzoeken maakt of wijzigt nooit een klantfiche. Zolang we testen, gebeurt het in het testdossier **ts2** (zie `beslissingen.md`).
+
+1. Zoek op het **e-mailadres** van de afzender of uit het formulier.
+2. Niets gevonden? Zoek op de **naam** zoals de klant die schreef (Admin2Win zoekt alle woorden samen in naam, gemeente en e-mail).
+3. Niets gevonden? Zoek op het **adres**: straat en gemeente, bij voorkeur de officiële schrijfwijze uit de adrescontrole. Werfadres anders dan het klantadres? Zoek ook op het werfadres (een eerder project op dat adres).
+   Let op: Admin2Win zoekt (nog) niet op straat, enkel op naam, gemeente en e-mail (vastgesteld 2026-12-07). Deze stap kan dus nog niet; Fie zoekt het adres zelf op als het nodig is.
+4. Als contactpersoon: is de afzender een aannemer of bedrijf, zoek dan ook bij de contactpersonen.
+
+Uitkomst:
+
+- **één fiche** gevonden op e-mail of op adres (straat, huisnummer en gemeente kloppen): bestaande klant, met klantcode en naam;
+- **enkel op naam** gevonden: onzeker. Een naam alleen is geen bevestiging;
+- **meerdere fiches** (bv. twee fiches met hetzelfde e-mailadres): onzeker. Toon alle kandidaten (code, naam, gemeente, status) en laat Fie kiezen. Kies nooit zelf;
+- **niets** gevonden: nieuw (of "via klant", als er een verwijzing in de tekst staat).
+
+Toon bij elke gevonden fiche ook de **status** uit het ERP (bv. klant, prospect). Telt een prospect (iemand die al eens offerte vroeg, maar nooit klant werd) als bestaande klant, als nieuw, of krijgt het een eigen uitkomst "gekend als prospect"? [te bevestigen met Fie en Frederik]. Tot dan: uitkomst volgens de tabel, met de status erbij vermeld.
+
+Twee fiches voor dezelfde persoon zijn mogelijk een dubbel in het ERP. Meld dat aan Fie; voeg zelf nooit fiches samen of wijzig er een.
 
 ## Grootte
 

@@ -15,7 +15,8 @@ Nog niet gebouwd. Wordt een Claude-artifact (een webpagina binnen Claude, te ins
 - Bakje, regio en "mogelijk niet voor ons" zijn een eenvoudige herkenning op trefwoorden, nog geen AI. Ze volgen `mailboxes/offertes/regels.md` nog niet volledig en de regels staan voorlopig in de code.
 - Ongelezen in Outlook = blauw vierkantje. Outlook-categorieën worden getoond.
 - Adrescontrole (sinds 2026-12-06): elk adres uit een websiteformulier wordt opgezocht via de connector **"De-clerck MCP Vlaams adressenregister"** (functie `adres_controleren`), met hetzelfde adresblok als in het ontwerp, maar enkel lezen (geen knoppen "Dit klopt" of "Vraag het de klant"). Werkt pas als die connector in claude.ai gekoppeld is, met exact die naam. Anders toont de app een melding.
-- Nog niet: ERP, conceptmails, statussen en "in behandeling door".
+- Klant opzoeken (sinds 2026-12-07): voor elke mail zoekt de app de klant in Admin2Win via de connector **"Admin2Win (ETS Informatics)"** (functie `klanten_zoeken`, dossier **ts2**, de testomgeving). Eerst op e-mail (enkel een exact gelijk e-mailadres telt), daarna op naam. Uitkomst: gekend in ERP (één fiche met hetzelfde e-mailadres, met klantcode en status), onzeker (meerdere fiches, of enkel een treffer op naam; alle kandidaten worden getoond) of niet in ERP. Enkel lezen: de pagina mag geen andere Admin2Win-functies gebruiken. Admin2Win zoekt niet op straat. Doorgestuurde mails van een @de-clerck.be-adres worden niet opgezocht. Een gekende klant met status klant (K) komt bovenaan in de lijst; prospects niet [te bevestigen].
+- Nog niet: ERP schrijven, conceptmails, statussen en "in behandeling door".
 
 Wie de pagina gebruikt, heeft een Claude-account in de De Clerck-organisatie nodig, de Microsoft 365-koppeling en toegang tot de mailbox offerteaanvragen@.
 
