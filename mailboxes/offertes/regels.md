@@ -24,7 +24,7 @@ Elke mail komt in één bakje. Twijfel je, zet hem in "onzeker" en leg uit waaro
 | aannemer / aanbesteding | Een bouwbedrijf of aannemer vraagt een prijs, vaak met bestek, meetstaat of plannen. Wie dit opvolgt: [te bevestigen] |
 | accessoires | De vraag gaat **enkel** over accessoires: rolluiken, screens, muggenramen. Fie maakt een dossier aan en deelt het met de accessoires-box (zie › Doorsturen). Gaat het over ramen of deuren **én** accessoires: offerte particulier, of ook accessoires? [te bevestigen met Fie] |
 | enkel poort | De vraag gaat **enkel** over een sectionaalpoort. Voorstel: doorsturen naar Maldex (zie › Doorsturen). Een poort samen met ramen of deuren: offerte particulier [te bevestigen met Fie] |
-| service | Nazorg, klachten, herstellingen, opvolging van een lopend dossier. [Criteria te bevestigen met Fie] |
+| service | Nazorg, klachten, herstellingen, opvolging van een lopend dossier. Een onderdeel vervangen (bv. een rolluik) is service, tenzij de klant een prijs vraagt voor iets nieuws. Garantietermijnen en hoe je ze gebruikt: zie `garanties.md`. [Criteria te bevestigen met Fie] |
 | niet voor ons | Zie › Niet voor ons. **Enkel een voorstel: Fie beslist altijd.** |
 | onzeker | Geen van de bakjes is duidelijk. Altijd met uitleg waarom |
 
@@ -82,18 +82,20 @@ Fie zoekt elk adres op in Google Maps om typfouten te vinden. De assistent doet 
 
 ## Regio
 
-Werfadres (of, als dat ontbreekt, het adres) in het **Waasland** = belangrijk voor de prioriteit.
+Het **werfadres** bepaalt de regio, niet het klantadres. Staat er geen apart werfadres in de aanvraag, dan is het werfadres het klantadres. Werfadres in het **Waasland** = belangrijk voor de prioriteit.
 
-Lijst van gemeenten die tot het Waasland gerekend worden: [te bevestigen met Frederik]. Voorstel ter bespreking, voorlopig in gebruik in de live app:
+Lijst van gemeenten die tot het Waasland gerekend worden (bevestigd op 2026-12-09; Frederik past de lijst aan wanneer nodig):
 
-> Beveren (met Kallo, Melsele, Haasdonk, Vrasene, Verrebroek, Kieldrecht, Doel), Kruibeke, Zwijndrecht, Sint-Gillis-Waas (met Meerdonk, De Klinge, Sint-Pauwels), Stekene, Sint-Niklaas (met Belsele, Nieuwkerken, Sinaai), Temse (met Steendorp, Tielrode), Waasmunster, Lokeren (met Moerbeke). Hamme?
+> Beveren (met Kallo, Melsele, Haasdonk, Vrasene, Verrebroek, Kieldrecht, Doel), Kruibeke, Zwijndrecht, Sint-Gillis-Waas (met Meerdonk, De Klinge, Sint-Pauwels), Stekene, Sint-Niklaas (met Belsele, Nieuwkerken, Sinaai), Temse (met Steendorp, Tielrode), Waasmunster, Lokeren (met Moerbeke).
 
-**Hoe de regio bepaald wordt** (voorlopig, sinds 2026-12-06; [te bevestigen met Frederik]):
+Hamme hoort er niet bij.
 
-1. Vond de adrescontrole het adres in het adressenregister, dan telt de **ligging** (GPS-punt): ligt het binnen de Waasland-polygoon in `waasland.geojson`, dan is het Waasland.
-2. Anders telt de **plaatsnaam** die de klant schreef, vergeleken met de lijst hierboven. Schrijfwijze maakt niet uit (spaties of streepjes, hoofdletters, "St." voor "Sint", postcode erbij).
+**Hoe de regio bepaald wordt:**
 
-`waasland.geojson` bevat de officiële gemeentegrenzen (Digitaal Vlaanderen, 2025, na de fusies) van de 7 gemeenten uit de lijst: Beveren-Kruibeke-Zwijndrecht, Sint-Gillis-Waas, Stekene, Sint-Niklaas, Temse, Waasmunster en Lokeren (met Moerbeke). Hamme zit er niet in. De grenzen zijn vereenvoudigd tot ongeveer 20 m; een adres pal op een gemeentegrens kan dus aan de verkeerde kant vallen. Een gemeente toevoegen of weglaten: vraag het aan Claude, die haalt de officiële grens opnieuw op.
+1. Vond de adrescontrole het adres in het adressenregister, dan telt de **officiële gemeente** uit het register, vergeleken met de lijst hierboven. Het register geeft de naam na de fusies: "Beveren-Kruibeke-Zwijndrecht" telt dus als Waasland.
+2. Anders telt de **plaatsnaam** die de klant schreef, vergeleken met dezelfde lijst. Schrijfwijze maakt niet uit (spaties of streepjes, hoofdletters, "St." voor "Sint", postcode erbij).
+
+Een gemeente toevoegen of weglaten: pas de lijst hierboven aan.
 
 Uitkomst: Waasland | buiten regio | onbekend (geen adres).
 

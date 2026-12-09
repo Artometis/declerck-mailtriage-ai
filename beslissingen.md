@@ -2,6 +2,94 @@
 
 ## Beslissingen
 
+### 2026-12-09: Tine (woensdag) werkt niet met de app; telefonische aanvragen via een mailsjabloon
+
+Beslist op de meeting met Frederik. Tine doet op woensdag telefoon, afspraken en opvolging, maar werkt niet in de app en krijgt geen Claude-account. Een telefonische offerteaanvraag stuurt ze met een **mailsjabloon** naar offerteaanvragen@, met in het onderwerp "Offerteaanvraag via telefoon". Zo komt de aanvraag in dezelfde triage en is er geen dubbel werk.
+**Gevolg:** het afzenderadres van zo'n mail is dat van een collega, niet van de klant. De app mag dat adres dus niet als klantadres nemen; alle klantgegevens moeten in de mail zelf staan. Het sjabloon komt in `mailboxes/offertes/sjablonen.md` [inhoud te bevestigen met Fie]. Later kan er in de app een functie "telefonische lead" komen.
+**Wijzigt:** de beslissing van 2026-12-05 (Opvolging per mail) en de beslissing "Mails vertrekken namens" van 2026-12-07: de collega van woensdag heeft geen Claude-account en geen handtekening in de app nodig.
+
+### 2026-12-09: Geen CRM-pakket; de app houdt enkel de triage bij, al de rest zit in het ERP
+
+Beslist op de meeting met Frederik. Elke app heeft haar eigen database. De offerte-app bewaart daarin enkel wat er met een mail gebeurde. Zodra een aanvraag in Admin2Win staat, gebeurt de opvolging in het ERP.
+**Waarom:** het ERP bevat al bijna alles (klanten, projecten, agenda). Een apart CRM zou gegevens dubbel bijhouden.
+**Wijzigt:** de beslissing van 2026-12-05 (Rechten per team; een klein CRM): de keuze tussen A, B, C en D valt weg. De tussenoplossing van 2026-12-06 (database van de app) wordt de blijvende oplossing.
+
+### 2026-12-09: Drie flows na de triage, met de status in Admin2Win
+
+Afgesproken met Frederik. Na de triage gaat een particuliere aanvraag naar het ERP in een van drie flows:
+
+1. **Renovatie** → status **"gevalideerd"** → komt in een gefilterde lijst bij Jessica, die de opmeting inplant.
+2. **Nieuwbouw of verbouwing met plannen** (ook aannemers) → status **"offerte opmaken"** → naar de verkopers nieuwbouw/verbouwing.
+3. **Nog geen plannen, of plannen meebrengen naar de toonzaal** → inplannen bij een verkoper. Welke status in het ERP: [te bevestigen met Frederik en Fie].
+
+Wie uitgenodigd wordt in de toonzaal (status TZ), komt **altijd in het ERP** (akkoord van Frederik): wie we opvolgen, moet in het ERP staan.
+Vraagt een architect een offerte voor een particulier, dan komt het project op naam van de **particulier** (die wordt gefactureerd); de architect wordt apart vermeld.
+**Waarom:** zo sluit de app aan bij hoe het ERP nu al werkt, zonder de werkwijze om te gooien.
+**Gevolg:** in `mailboxes/offertes/regels.md` uit te werken, samen met de regels en schermafbeeldingen die Fie aanleverde.
+
+### 2026-12-09: Het werfadres bepaalt de regio en komt op de projectfiche
+
+Afgesproken met Frederik. Het adres op de projectfiche in Admin2Win is het **werfadres**. De regio (Waasland of niet) wordt bepaald op het **werfadres**, niet op het klantadres: iemand uit Antwerpen kan in het Waasland bouwen.
+Staat er in de aanvraag geen apart werfadres, dan is het werfadres het klantadres.
+**Gevolg:** beantwoordt het open punt "klantadres of werfadres". In `mailboxes/offertes/regels.md` uit te werken. Het websiteformulier wordt aangepast (zie de beslissing over de website).
+
+### 2026-12-09: Waasland: een lijst gemeenten in regels.md, geen polygoon
+
+Beslist op de meeting met Frederik. De lijst gemeenten in `mailboxes/offertes/regels.md` › Regio blijft zoals ze is en is nu bevestigd; Hamme hoort er niet bij. Frederik past de lijst aan wanneer nodig. De app vergelijkt de officiële (deel)gemeente uit het adressenregister met die lijst, en zonder adrescontrole de plaatsnaam van de klant. We werken **niet** met een polygoon.
+**Waarom:** een lijst is eenvoudiger te lezen en aan te passen door de beheerders dan een kaartbestand.
+**Wijzigt:** de beslissing van 2026-12-06 (Waasland-polygoon).
+**Gevolg:** de testmails geven met de lijst hetzelfde resultaat. Het adressenregister geeft enkel de officiële gemeente na de fusies (bv. "Beveren-Kruibeke-Zwijndrecht"), geen deelgemeente; omdat de lijst uit volledige gemeenten bestaat, telt die naam ook als Waasland.
+**Uitgevoerd (2026-12-09):** de live app en het ontwerp gebruiken de polygoon niet meer; `waasland.geojson` is verwijderd. Op de kaart is het Waasland nu een schets rond de gemeenten uit de lijst, enkel om te tonen. Wie de lijst in `regels.md` aanpast, laat ook de lijst in de app bijwerken.
+
+### 2026-12-09: Garantietermijnen in een eigen bestand, overgenomen van de website
+
+De garantietermijnen voor particulieren staan in `mailboxes/offertes/garanties.md`, overgenomen uit het document "Wat je van ons mag verwachten" op de website. De triage gebruikt ze om **offerte** en **service** te onderscheiden, en meldt aan Fie of iets mogelijk nog onder garantie valt. De assistent belooft de klant nooit garantie: dat beslist de dienst-na-verkoop.
+**Waarom een eigen bestand:** de termijnen veranderen los van de triageregels, en de service-mailbox zal ze later ook nodig hebben. Zo blijft `regels.md` overzichtelijk.
+**Waarom overnemen en niet enkel de link meegeven:** de app kan geen webpagina's lezen, en een vaste tekst kan getest worden met de testmails. Nadeel: verandert het document op de website, dan moet `garanties.md` mee aangepast worden.
+**Nog te bevestigen:** de termijnen voor zakelijke klanten (Frederik).
+
+### 2026-12-09: Klant zoeken in het ERP op naam en e-mail, voor professionelen ook op btw-nummer
+
+De zoektocht op naam en e-mail werkt (in een test vond de app twee fiches voor één e-mailadres). Voorstel van Frederik, vooral voor **zakelijke klanten** (aannemers, professionelen): de klant ook opzoeken op **btw-nummer**, als dat in de mail staat, en eventueel een opzoeking doen in **Companyweb** voor de bedrijfsgegevens.
+**Nog te bekijken:** hoe de app aan Companyweb raakt (bestaat er een koppeling of API, wat kost het). Zakelijke klanten wachten tot na 1 januari, dus dit volgt daarna.
+
+### 2026-12-09: Wat de app toont en waar behandelde mails naartoe gaan
+
+- De app toont standaard de **onbehandelde** mails; de behandelde staan in een apart tabblad.
+- Een mail waarop we extra info vroegen, blijft staan tot de klant antwoordt.
+- Afgehandelde mails gaan naar een **submap** van de inbox. Mails die niet voor ons zijn, gaan naar een map **"Niet voor ons"** en zijn altijd terug te halen.
+
+**Nog te beslissen:** hoe lang we gearchiveerde mails bewaren (GDPR) [te bevestigen met Frederik].
+
+### 2026-12-09: Elke klant krijgt een antwoord in zijn eigen taal (Nederlands, Frans of Engels)
+
+De sjablonen in `mailboxes/offertes/sjablonen.md` krijgen naast het Nederlands ook een Franse en een Engelse versie. Andere talen niet.
+**Voorstel referentienummer:** **OF** voor offertes, **SI** of **SR** voor service, met jaar en volgnummer [vorm te bevestigen met Fie]. De ontvangstbevestiging blijft een conceptmail die Fie verstuurt (harde regel 1).
+
+### 2026-12-09: Doel voor 1 januari: de particulieren volledig door de flow
+
+Afgesproken met Frederik. Tegen 1 januari: particuliere aanvragen goed triëren, conceptmails klaarzetten (vraag om extra info, ontvangstbevestiging) en een **correcte** doorstuur naar het ERP, eerst getest in ts2. Indien haalbaar ook een OneNote-dossier (zie open punten).
+**Wacht:** aannemers en service. Service wordt enkel doorgestuurd naar de servicemailbox.
+**Waarom:** de koppelingen (MCP) vroegen meer werk dan ingeschat; liever in fases opleveren wat werkt. Fie kan altijd terugvallen op de mailbox, met de handleiding.
+**Gevolg:** beantwoordt het open punt "Beslissen wat in de eerste versie zit".
+
+### 2026-12-09: De app start met een icoon in de taakbalk; rechten en eigenaar
+
+- Fie start de app met een **icoon in de taakbalk** (geïnstalleerde app). Beantwoordt het open punt "snelkoppeling of geïnstalleerde app".
+- **Rechten:** groep **Onthaal** met leesrechten, groep **Claude admin** (Frederik, Bart) met schrijfrechten.
+- **Eigenaar bij de oplevering:** Frederik, vermoedelijk samen met Bart.
+- De test-app gaat over op de testmailbox offertes-test@ in plaats van de voorbeeldmails.
+
+### 2026-12-09: Websiteformulier: Frederik past het zelf aan
+
+Frederik past de WordPress-formulieren zelf aan:
+- offerteformulier: **werfadres verplicht**, met een vinkje "afwijkend facturatieadres" dat de velden voor het facturatieadres openklapt; een **postcodeveld** (nu staat "postcode 9" in het onderwerp);
+- een keuzelijst **"Hoe leerde u ons kennen?"** (familie/vrienden, sociale media, …);
+- het **soort aanvraag**: renovatie, of verbouwing/nieuwbouw.
+
+**Idee, nog niet beslist:** een apart formulier voor serviceaanvragen, dat rechtstreeks in de servicemailbox komt en niet meer via Fie loopt.
+**Gevolg:** zodra het formulier aangepast is, de regels in `mailboxes/offertes/regels.md` en de testmails nakijken.
+
 ### 2026-12-07: "Verzenden namens" getest op offertes-test@; we houden "namens"
 
 Bart zette op offertes-test@ "Verzenden namens" en `MessageCopyForSendOnBehalfEnabled` voor Kristien (PowerShell). Getest door de beheerder op 2026-12-07:
@@ -85,6 +173,8 @@ De triage zoekt bij elke mail de klant op in Admin2Win, enkel lezen: eerst op e-
 
 ### 2026-12-06: Tussenoplossing: de offerte-app bewaart haar gegevens in de database van de app, klaar om te migreren
 
+*Gewijzigd op 2026-12-09: er komt geen CRM; dit is de blijvende oplossing (zie "Geen CRM-pakket").*
+
 Tot de CRM-keuze met Frederik gemaakt is, bewaart de offerte-app haar gegevens in de eigen database van de app (gedeeld door wie triëert), niet lokaal op een pc.
 **Waarom:** een lokale database is niet gedeeld; de collega van woensdag moet zien wat Fie al deed. Voor de offerte-app alleen spelen rechten per team nog niet.
 **Zo blijft migreren eenvoudig:**
@@ -95,6 +185,8 @@ Tot de CRM-keuze met Frederik gemaakt is, bewaart de offerte-app haar gegevens i
 **Gevolg:** de triagestatus (welke mail, welke stap, wie) kan in de app blijven; enkel contactmomenten en opvolging per klant gaan later naar het CRM. Klantgegevens staan tot dan in claude.ai: app enkel delen met wie triëert, bewaartermijn vastleggen.
 
 ### 2026-12-05: Rechten per team; een klein CRM komt niet in de database van een app
+
+*Gewijzigd op 2026-12-09: er komt geen CRM-pakket; de keuze A tot D valt weg (zie "Geen CRM-pakket").*
 
 Frederik wil een klein CRM: het ERP (admin2win) heeft geen CRM-module. Ook de service-mailbox komt erbij. Beslist: **niet iedereen mag alles**, bv. Fie mag geen service-zaken behandelen.
 **Waarom geen CRM in de app:** elke app (artifact) heeft haar eigen database en kan die van een andere app niet lezen. Binnen één database gaan rechten enkel per rol (lezer, bijdrager, bewerker), niet per persoon of team. Tabbladen verbergen is een afspraak, geen beveiliging.
@@ -108,6 +200,8 @@ Frederik wil een klein CRM: het ERP (admin2win) heeft geen CRM-module. Ook de se
 Bij B, C en D: wie onderhoudt het na de overdracht (zelf, IT of Artometis)? Dat botst met "de beheerders zijn geen ontwikkelaars" en moet mee beslist worden.
 
 ### 2026-12-06: Regio bepalen met een Waasland-polygoon
+
+*Vervangen op 2026-12-09: we werken met de lijst gemeenten, niet met een polygoon (zie "Waasland: een lijst gemeenten").*
 
 Ligt een adres in het Waasland? De app kijkt naar de ligging uit het adressenregister en test of die binnen een polygoon valt (`mailboxes/offertes/waasland.geojson`). Die polygoon is gemaakt uit de officiële gemeentegrenzen van 2025 (Digitaal Vlaanderen) van de 7 gemeenten uit de voorgestelde lijst in `regels.md`. Zonder ligging valt de app terug op de plaatsnaam.
 **Waarom:** de plaatsnaam die een klant typt is onbetrouwbaar ("Sint Gillis Waas" werd als buiten regio geklasseerd). De ligging uit het register is dat niet, en een kaart is makkelijker te bespreken dan een lijst namen.
@@ -128,6 +222,7 @@ Fie en Frederik gaven akkoord om met de live mailbox te werken (gemeld door de b
 ### 2026-12-05: Opvolging per mail: Outlook-categorie + database bij de app + "in behandeling door"
 
 *Gewijzigd op 2026-12-07: de status staat voortaan in de database van de app (zie de beslissing over Fie's Outlook-categorieën).*
+*Gewijzigd op 2026-12-09: de collega van woensdag werkt niet met de app en heeft geen Claude-account nodig (zie de beslissing over Tine).*
 
 Per mail wordt bijgehouden wat ermee gebeurde:
 
@@ -166,30 +261,31 @@ Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmail
 
 ## Open punten
 
-- [ ] **Volgende meeting met Frederik:** Waasland-polygoon bekijken (kaart in de live app of `mailboxes/offertes/waasland.geojson`). Kloppen de 7 gemeenten? Hoort Hamme erbij? Moeten er stukken van buurgemeenten bij (bv. Antwerpen Linkeroever, Zele) of net delen weg? Daarna de lijst in `regels.md` als bevestigd markeren.
-- [ ] **Kristien bespreekt met Frederik:** hoe start Fie de app: een **snelkoppeling in haar browser** of een **geïnstalleerde app (Windows) op haar pc**? Beide manieren staan in `handleiding/app-installeren.md`. Voorkeur Kristien: geïnstalleerde app (eigen icoon en venster, geen chat in beeld). Kristien test eerst zelf: installeren, pc herstarten, opnieuw starten.
-- [ ] **Kristien:** bepalen welke groepen we in de Claude-organisatie aanmaken om de app mee te delen. Voorstel: **Onthaal** (Fie, de collega van woensdag, vervangers), met **leesrechten** op de app, en **Claude admin** (de interne beheerders, bv. Frederik), met **bewerkrechten**. Delen met groepen in plaats van met personen, zodat een nieuwe collega enkel aan de groep moet worden toegevoegd.
-- [ ] **Eigenaar van de app bij oplevering:** de artifacts staan nu op het account van Kristien. Valt dat account weg, dan kan de app stoppen voor Fie. Bespreken met Frederik: krijgt de groep Claude admin bewerkrechten, en kan het eigenaarschap overgedragen worden naar een beheerder of een algemeen De Clerck-account? (Na te gaan in claude.ai: is overdragen van eigenaar mogelijk, of enkel bewerkrechten geven?)
-- [ ] **GitHub-repository bij oplevering:** de map staat nu op GitHub onder het account van Artometis (`Artometis/declerck-mailtriage-ai`). Bij de overdracht verhuist ze naar een GitHub-account of -organisatie van De Clerck, zodat De Clerck eigenaar is van de regels, de geschiedenis en de app. Bespreken met Frederik: welk account (algemeen De Clerck-adres, niet persoonlijk), wie er beheerder van wordt (groep Claude admin?), en of Artometis daarna nog leestoegang houdt voor ondersteuning.
+- [x] ~~Waasland-polygoon bekijken met Frederik~~: de lijst gemeenten is bevestigd, zonder Hamme, en we werken niet met een polygoon (2026-12-09).
+- [x] ~~App aanpassen: de regio bepalen met de lijst gemeenten in plaats van de polygoon; `waasland.geojson` verwijderen~~: gedaan en de live app gepubliceerd op 2026-12-09. Nog te doen: in de app nakijken of de regio klopt bij echte mails.
+- [x] ~~Hoe start Fie de app?~~ Met een icoon in de taakbalk (geïnstalleerde app), beslist op 2026-12-09. Nog te doen: Kristien test installeren, pc herstarten, opnieuw starten (`handleiding/app-installeren.md`).
+- [ ] **Kristien:** de groepen in de Claude-organisatie aanmaken: **Onthaal** (Fie, vervangers) met **leesrechten** en **Claude admin** (Frederik, Bart) met **bewerkrechten** (afgesproken op 2026-12-09).
+- [ ] **Eigenaar van de app bij oplevering:** Frederik, vermoedelijk samen met Bart (2026-12-09). Na te gaan in claude.ai: kan het eigenaarschap overgedragen worden, of enkel bewerkrechten geven?
+- [ ] **GitHub-repository bij oplevering:** de map staat nu op GitHub onder het account van Artometis (`Artometis/declerck-mailtriage-ai`). Bij de overdracht verhuist ze naar een account van De Clerck. Azure DevOps is in bespreking; daarvoor is nog een officieel akkoord nodig (2026-12-09). Ook te beslissen: wie er beheerder van wordt, en of Artometis daarna nog leestoegang houdt voor ondersteuning.
 - [ ] Testen: ziet wie de app gedeeld kreeg automatisch de nieuwste gepubliceerde versie, zonder opnieuw te delen?
 - [ ] Fie: Word-overzicht van mailtypes en haar triageflow (week van 7 december).
 - [x] Frederik: voorbeeldmails (formulier en vrije mails, alle types). Ontvangen 2026-12-05.
 - [x] ~~MCP-login van de ERP-leverancier~~: werkt in Claude Code, dossier ts2 (2026-12-07).
 - [ ] Nagaan of de ERP-MCP bereikbaar is vanuit claude.ai en of test en live strikt gescheiden zijn (Frederik testte al in Claude Cowork).
 - [ ] Claude-accounts voor Fie en de beheerders in één De Clerck-organisatie.
-- [ ] Beslissen wat in de eerste versie zit (overzichtsscherm, versturen van concepten, ERP-project aanmaken).
-- [ ] Rangorde prioriteit en lijst Waasland-gemeenten (Fie en Frederik).
+- [x] ~~Beslissen wat in de eerste versie zit~~: tegen 1 januari de particulieren volledig door de flow; aannemers en service wachten (2026-12-09).
+- [ ] Rangorde prioriteit (Fie en Frederik). De lijst Waasland-gemeenten is bevestigd (2026-12-09).
 - [ ] Criteria service-mails (Fie).
 - [ ] Wie zijn de interne beheerders?
-- [ ] Frederik: aanpassingen websiteformulieren (postcode: veld ontbreekt in het offerteformulier, het onderwerp toont nu letterlijk `{Postcode:9}`; werfadres, "hoe leerde u ons kennen", soort vraag in contactformulier, spamfout herstelformulier, teller rolluiken).
+- [ ] Frederik: aanpassingen websiteformulieren (postcode: veld ontbreekt in het offerteformulier, het onderwerp toont nu letterlijk `{Postcode:9}`; werfadres verplicht met vinkje "afwijkend facturatieadres", "hoe leerde u ons kennen", soort aanvraag, eventueel apart serviceformulier, spamfout herstelformulier, teller rolluiken). Frederik doet dit zelf (2026-12-09).
 - [ ] Drempel "degelijk project" (voorstel: 8 ramen en deuren) en tellen rolluiken mee?
-- [ ] Wie volgt aannemers en aanbestedingen op?
-- [ ] Is het adres in het offerteformulier het klantadres of het werfadres?
+- [ ] Wie volgt aannemers en aanbestedingen op? Op 2026-12-09: Frederik beslist zelf, van maand tot maand, en kan daarvoor de app openen. Hoe dat in de app verschijnt (aparte lijst?) is nog te bekijken; aannemers wachten tot na 1 januari.
+- [x] ~~Is het adres in het offerteformulier het klantadres of het werfadres?~~ Het werfadres telt voor de regio en de projectfiche; ontbreekt het, dan is het werfadres het klantadres (2026-12-09).
 - [ ] Is een voornaam vereist voor een volledige aanvraag?
 - [x] ~~Google Cloud-sleutel voor adrescontrole~~: vervangen door eigen MCP op het adressenregister (2026-12-05).
 - [ ] Cloudflare-account voor de adres-MCP (algemeen De Clerck-adres) en eerste keer online zetten.
 - [x] ~~Adres-MCP als eigen connector toevoegen in claude.ai en koppelen aan de live app~~: gedaan op 2026-12-06, connector "De-clerck MCP Vlaams adressenregister".
-- [ ] Antwoorden aan anderstalige klanten in hun eigen taal?
+- [x] ~~Antwoorden aan anderstalige klanten in hun eigen taal?~~ Ja: Nederlands, Frans en Engels (2026-12-09). Nog te doen: Franse en Engelse versies in `sjablonen.md`.
 - [ ] Bereikt de Outlook-koppeling in claude.ai de gedeelde mailbox offerteaanvragen@? Kan ze categorieën zetten? (eerste test, anders werkt de app niet)
 - [ ] Komen antwoorden die Fie verstuurt in de gedeelde mailbox terecht of enkel in haar eigen Verzonden items? (Fie vragen hoe het nu is; anders IT: Exchange-instelling). Voor de verzendkoppeling: zie repo declerck-mcp-gedeelde-mailbox (`opdracht.md`) › Wat IT moet instellen.
 - [ ] **Verzendkoppeling:** wie bouwt ze (Artometis of IT) en wie onderhoudt ze na de overdracht? Wat IT moet doen en de stand ervan: zie repo declerck-mcp-gedeelde-mailbox (`opdracht.md`). Fie en Frederik: akkoord per use case om vanuit de live mailbox te verzenden of er mails te verplaatsen (zie beslissing "Testfase op de testmailbox"). Fie: welke submappen en hoe ze heten.
@@ -198,12 +294,24 @@ Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmail
 - [ ] **"Verzenden namens" op offerteaanvragen@:** pas laten instellen als het op offertes-test@ werkt, vóór de eerste use case met verzenden voor Fie.
 - [ ] **Bij de go-live:** de Exchange-regel met de kopie naar offertes-test@ uitzetten.
 - [ ] Volgorde van de use cases die we aan Fie vrijgeven (Fie en Frederik).
-- [ ] **Handtekening (Fie en Tine):** voornaam of voor- en familienaam, functie, rechtstreeks nummer? U of je, ik- of wij-vorm? Enkele mails van Fie als voorbeeld voor de toon.
-- [ ] Collega die op woensdag triëert: Martine (Tine), gekend sinds 2026-12-07. Nog te doen: Claude-account en toegang tot de app voorzien.
+- [ ] **Handtekening (Fie):** voornaam of voor- en familienaam, functie, rechtstreeks nummer? U of je, ik- of wij-vorm? Enkele mails van Fie als voorbeeld voor de toon. (Tine werkt niet met de app, zie 2026-12-09.)
+- [x] ~~Collega die op woensdag triëert: Claude-account en toegang tot de app voorzien~~: niet nodig, Tine werkt niet met de app (2026-12-09).
+- [ ] **Mailsjabloon voor telefonische aanvragen (Tine):** welke velden, en het onderwerp "Offerteaanvraag via telefoon". Met Fie en Tine af te spreken.
 - [ ] Na hoeveel dagen zonder antwoord stelt de app een herinnering voor?
 - [x] ~~Namen van de Outlook-categorieën afspreken met Fie~~: Fie legde ze uit op 2026-12-07; ze worden statussen, bakjes en logboek in de app (zie beslissing van 2026-12-07).
 - [ ] **Vragen aan Fie over haar categorieën:** verschil tussen "Doorgestuurd FDC" en "AFWACHTEN!"; Maldex: e-mailadres van Carlos, tekst van de doorsturing, afgehandeld of opvolgen (na hoeveel dagen?), krijgt de klant bericht?; wat is de accessoires-box en is de aanvraag daarna afgehandeld?; ramen én rolluiken samen: offerte of accessoires?; na hoeveel keer bellen zonder antwoord iets anders voorstellen?
 - [ ] **Ontvangstbevestiging (Fie):** de tekst die ze nu gebruikt (body volgt), voor welke aanvragen, en één of twee mails als er ook extra info gevraagd wordt?
-- [ ] Vorm van het referentienummer (voorstel OF-26-0042).
-- [ ] CRM: bestaand pakket (A), SharePoint (B), eigen database met MCP (C) of open-source CRM zelf gehost (D)? Volledig te bespreken met Frederik, ook wie het onderhoudt.
-- [ ] Wie behandelt de service-mails, en wie mag wat zien in het CRM (rechten per team)?
+- [ ] Vorm van het referentienummer (voorstel OF-26-0042; service SI of SR). Met Fie te bespreken.
+- [x] ~~CRM: A, B, C of D?~~ Geen CRM; de app houdt de triage bij, al de rest zit in het ERP (2026-12-09).
+- [ ] Wie behandelt de service-mails? (Service wacht tot na 1 januari; tot dan enkel doorsturen naar de servicemailbox.)
+- [ ] **Regels van Fie verwerken:** Fie leverde haar regels en schermafbeeldingen uit het ERP aan. Voorbeeld per voorbeeld verwerken in `mailboxes/offertes/regels.md` en `sjablonen.md`, samen met de drie flows en de regel over het werfadres (2026-12-09).
+- [ ] **Status in het ERP voor flow 3** (nog geen plannen of plannen meebrengen naar de toonzaal): welke status, en bij welke verkoper inplannen? (Frederik en Fie)
+- [ ] **OneNote-dossier:** bij het aanmaken van een project in Admin2Win een leeg OneNote-dossier op SharePoint aanmaken (klant, werfadres, telefoonnummer) en de link in het ERP zetten. Indien haalbaar tegen 1 januari.
+- [ ] **Bijlagen naar het ERP:** de AI verwerkt een bestand van maximaal 1 MB zonder link. Voorstel: de volledige mail (.msg) in het ERP zetten, zodat geen bijlage verloren gaat. Te testen in ts2.
+- [x] ~~Garantietermijnen voor particulieren in de regels zetten~~: staan in `mailboxes/offertes/garanties.md`, overgenomen uit https://www.de-clerck.be/wp-content/uploads/DeClerck_Afspraken_versie2.pdf (2026-12-09). Verandert het document op de website, dan `garanties.md` mee aanpassen.
+- [ ] **Garanties voor zakelijke klanten** (aannemers, professionelen): gelden dezelfde termijnen, en waar staan ze? (Frederik)
+- [ ] **Kapot glas:** doorverwijzen naar een andere firma? (Frederik)
+- [ ] **Plaatsingsdatum opzoeken in het ERP** om te zien of iets nog onder garantie kan vallen: kan dat in Admin2Win, en waar staat ze? (na 1 januari, samen met service)
+- [ ] **Companyweb:** nagaan of er een koppeling of API is en wat die kost, voor het opzoeken van zakelijke klanten (voorstel van Frederik, 2026-12-09). Na 1 januari.
+- [ ] **Bewaartermijn** van gearchiveerde mails (GDPR). Met Frederik te bepalen.
+- [ ] **Groepsadres voor het Cloudflare-account** (bv. ai@ of aiadmin@): met Bart te bespreken. Voorlopig blijft het adres van Kristien actief; overdracht bij de oplevering, met documentatie.
