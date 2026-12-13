@@ -86,7 +86,11 @@ Het **werfadres** bepaalt de regio, niet het klantadres. Staat er geen apart wer
 
 Lijst van gemeenten die tot het Waasland gerekend worden (bevestigd op 2026-12-09; Frederik past de lijst aan wanneer nodig):
 
-> Beveren (met Kallo, Melsele, Haasdonk, Vrasene, Verrebroek, Kieldrecht, Doel), Kruibeke, Zwijndrecht, Sint-Gillis-Waas (met Meerdonk, De Klinge, Sint-Pauwels), Stekene, Sint-Niklaas (met Belsele, Nieuwkerken, Sinaai), Temse (met Steendorp, Tielrode), Waasmunster, Lokeren (met Moerbeke).
+> Beveren (met Kallo, Melsele, Haasdonk, Vrasene, Verrebroek, Kieldrecht, Doel), Kruibeke (met Bazel, Rupelmonde), Zwijndrecht (met Burcht), Sint-Gillis-Waas (met Meerdonk, De Klinge, Sint-Pauwels), Stekene (met Kemzeke), Sint-Niklaas (met Belsele, Nieuwkerken, Sinaai), Temse (met Steendorp, Tielrode, Elversele), Waasmunster, Lokeren (met Moerbeke, Daknam, Eksaarde).
+
+De deelgemeenten tussen haakjes horen bij hun gemeente; ze staan er zodat de plaatsnaam van de klant ook herkend wordt als het adressenregister het adres niet vindt (aangevuld op 2026-12-13 na de lijst van Fie, geen nieuwe gemeenten).
+
+Volgens Fie (mail van 2026-12-08) zitten ook deze plaatsen in haar radius: Bornem, Linkeroever (Antwerpen, 2050), Hulst, Sint-Jansteen en Koewacht. [te bevestigen met Fie en Frederik] Tot dan blijven ze "buiten regio".
 
 Hamme hoort er niet bij.
 
@@ -98,6 +102,13 @@ Hamme hoort er niet bij.
 Een gemeente toevoegen of weglaten: pas de lijst hierboven aan.
 
 Uitkomst: Waasland | buiten regio | onbekend (geen adres).
+
+**Buiten regio is nooit meteen "niet weerhouden".** De lijst is niet zwart-wit: Fie maakt uitzonderingen, bv. als de klant via via bij De Clerck kwam, of via een vaste architect of aannemer. Werkwijze van Fie (2026-12-08):
+
+1. Bij een particuliere aanvraag buiten de regio stelt de assistent de conceptmail **Buiten radius** voor (`sjablonen.md`): wij vragen hoe de klant bij ons terechtkwam. Status daarna: "extra info gevraagd".
+2. Antwoordt de klant, dan beslist Fie: toch weerhouden, of niet weerhouden met de reden "buiten regio" (› Niet weerhouden).
+
+Het websiteformulier vraagt "Hoe heeft u De Clerck leren kennen?". De app toont dat antwoord bij het concept. Is de vraag nog nodig als de klant dat al invulde? [te bevestigen met Fie]
 
 ## Klant
 
@@ -153,7 +164,7 @@ Vragen die De Clerck normaal niet doet:
 Wanneer Fie beslist dat een aanvraag geen project is voor De Clerck. Elke stap gebeurt pas na een klik van Fie.
 
 1. **Reden kiezen.** De assistent stelt een reden voor, Fie bevestigt of past aan:
-   - buiten regio
+   - buiten regio (pas nadat de klant zei hoe hij bij ons kwam, zie › Regio)
    - te klein
    - enkel glas vervangen
    - herstelling van ramen of deuren die niet van De Clerck komen

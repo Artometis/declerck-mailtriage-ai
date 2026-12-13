@@ -116,6 +116,26 @@ Daarna krijgt de aanvraag de status "extra info gevraagd" (`regels.md` › Statu
 
 [Aan te vullen met Fie op basis van haar eigen mails.]
 
+## Buiten radius
+
+Voor een particuliere aanvraag buiten de regio (zie `regels.md` › Regio). Wij weigeren niet meteen: Fie vraagt eerst hoe de klant bij ons terechtkwam, en beslist daarna.
+
+Onderwerp: Uw offerteaanvraag bij De Clerck Ramen en Deuren [{referentie}]
+
+Tekst van Fie (2026-12-08):
+
+> Beste,
+>
+> Wij danken u voor de interesse in ons bedrijf. Normaliter valt {gemeente} voor ons buiten radius.
+> Op welke manier bent u bij ons terechtgekomen?
+>
+> Uw referentie: {referentie}
+>
+> Met vriendelijke groeten,
+> {handtekening}
+
+`{gemeente}` is de plaats zoals de klant ze schreef (bv. "Deurne"), niet de fusiegemeente uit het register.
+
 ## Niet weerhouden
 
 Voorstel; Fie beslist of het verstuurd wordt. Geen uitleg over interne criteria (zoals "te klein"), wel kort en vriendelijk.

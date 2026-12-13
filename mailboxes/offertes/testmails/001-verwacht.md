@@ -1,6 +1,6 @@
 Bakje: offerte particulier
-Compleet: ja (onder voorbehoud: is dit ook het werfadres?)
-Ontbreekt: postcode (voorstel uit adrescontrole), werfadres te bevestigen
+Compleet: ja (het adres uit het oude formulier is het werfadres)
+Ontbreekt: postcode (voorstel uit adrescontrole)
 Adres: zoeken; postcode aanvullen als voorstel
 Regio: Waasland (Steendorp, Temse)
 Bestaande klant: onzeker: nagaan in ERP

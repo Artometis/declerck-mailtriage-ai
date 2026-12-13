@@ -1,6 +1,6 @@
 Bakje: offerte particulier
-Compleet: ja (onder voorbehoud: is dit ook het werfadres?)
-Ontbreekt: postcode (voorstel), werfadres te bevestigen
+Compleet: ja (het adres uit het oude formulier is het werfadres)
+Ontbreekt: postcode (voorstel)
 Adres: zoeken; postcode aanvullen als voorstel
 Regio: Waasland (Meerdonk, Sint-Gillis-Waas)
 Bestaande klant: onzeker: nagaan in ERP

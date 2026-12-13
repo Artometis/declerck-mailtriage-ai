@@ -1,6 +1,5 @@
 Bakje: onzeker (offerte, accessoires of service)
-Compleet: ja (onder voorbehoud: werfadres)
-Ontbreekt: werfadres te bevestigen
+Compleet: ja (het adres uit het oude formulier is het werfadres)
 Adres: zoeken
 Regio: Waasland (Belsele, Sint-Niklaas)
 Bestaande klant: onzeker: nagaan in ERP (als rolluik van De Clerck komt: service)

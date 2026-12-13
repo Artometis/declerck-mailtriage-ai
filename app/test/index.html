@@ -139,7 +139,7 @@ const DOSSIER="ts2";                          // Admin2Win-dossier: ts2 = testom
 const FUNCTIES={erpProef:true,erpAanmaken:false}; // erpAanmaken pas aan na akkoord (harde regel 3)
 /* ========================================================================================= */
 const SRV="Microsoft 365",PAGE=25,MAX=500; // MAX: veiligheidsgrens; meer mails in Postvak IN = melding
-const W=["beveren","kallo","melsele","haasdonk","vrasene","verrebroek","kieldrecht","doel","kruibeke","zwijndrecht","sint-gillis-waas","meerdonk","de-klinge","sint-pauwels","stekene","sint-niklaas","belsele","nieuwkerken","sinaai","temse","steendorp","tielrode","waasmunster","lokeren","moerbeke"];
+const W=["beveren","kallo","melsele","haasdonk","vrasene","verrebroek","kieldrecht","doel","kruibeke","bazel","rupelmonde","zwijndrecht","burcht","sint-gillis-waas","meerdonk","de-klinge","sint-pauwels","stekene","kemzeke","sint-niklaas","belsele","nieuwkerken","sinaai","temse","steendorp","tielrode","elversele","waasmunster","lokeren","moerbeke","daknam","eksaarde"];
 const BAK=[["part","Offerte particulier"],["poort","Enkel poort"],["aann","Aannemer / aanbesteding"],["serv","Service"],["niet","Mogelijk niet voor ons"],["onz","Nog te bepalen"]];
 const LABELS=["Naam","Email","Telefoonnummer","Straat","Huisnummer","Stad/plaats","Werf straat","Werf huisnummer","Werf postcode","Werf stad/plaats","Type","Gewenste uitvoeringsdatum","Ramen","Schuiframen","Deuren","Poorten","Beschrijf je probleem","Uw bericht","Hoe heeft u De Clerck leren kennen?","Page URL","Form URL","UPLOAD FOTO’S OF DOCUMENTEN","UPLOAD FOTO'S OF DOCUMENTEN"];
 /* Websiteformulier: elke rij met een vetgedrukt label is een veld, de rij eronder de waarde. Zo werken ook nieuwe velden zonder aanpassing. */
@@ -442,13 +442,17 @@ const OPMETING="Naar aanleiding van uw offerteaanvraag, komen wij graag ter plaa
 const VRAGEN={familienaam:"Is het mogelijk om mij uw achternaam door te sturen zodat ik het klantenbestand correct kan aanmaken?",gsm:"Op welk gsm-nummer kunnen we u bereiken?",adres:"Wat is uw adres?"};
 const isRenovatie=m=>/renovatie|verbouw/i.test(m.f?.["Type"]||"");
 function conceptVan(m){
+ /* Buiten regio: eerst vragen hoe de klant bij ons kwam (regels.md › Regio, sjablonen.md › Buiten radius). Fie beslist daarna. */
+ if(regioVan(m)==="nee"){const g=cap(m.plaats)||m.gemeente||"uw gemeente";
+  return{soort:"Buiten radius",k:"radius",nota:`Het werfadres ligt buiten de regio. Fie vraagt eerst hoe de klant bij ons terechtkwam, en beslist daarna.${m.kennen?` In het formulier schreef de klant bij "Hoe heeft u De Clerck leren kennen?": "${m.kennen}".`:""}`,
+   tekst:`Beste,\n\n${DANK} Normaliter valt ${g} voor ons buiten radius.\nOp welke manier bent u bij ons terechtgekomen?\n\n${HANDTEKENING}`}}
  if(m.ontbreekt.length){const vr=m.ontbreekt.map(k=>VRAGEN[k]).filter(Boolean);if(!vr.length)return null;
   const inl=isRenovatie(m)?OPMETING:"Om u een correcte offerte te kunnen bezorgen, hebben we nog de volgende gegevens nodig:";
   return{soort:"Vraag om extra info",nota:`Ontbreekt: ${m.ontbreekt.join(", ")}.${m.ontbreekt.some(k=>!VRAGEN[k])?" Voor "+m.ontbreekt.filter(k=>!VRAGEN[k]).join(", ")+" is er nog geen vaste vraag: vul zelf aan.":""}${isRenovatie(m)?"":" Inleiding voor dit type nog te bevestigen met Fie."}`,
    tekst:`Beste,\n\n${DANK}\n\n${inl}\n\n${vr.join("\n")}\n\nAlvast bedankt.\n\n${HANDTEKENING}`}}
  if(!isRenovatie(m))return{soort:"Ontvangstbevestiging",nota:`De tekst voor het type "${m.f?.["Type"]||"onbekend"}" is nog niet beslist met Fie. Enkel renovatie en verbouwing hebben een tekst.`,tekst:""};
  return{soort:"Ontvangstbevestiging",nota:"Verstuur ze als laatste stap, nadat klant en project in Admin2Win staan.",tekst:`Beste,\n\n${DANK}\n\n${OPMETING}\n\nMijn collega Jessica neemt zo spoedig mogelijk contact op met een voorstel van opmetingsdatum.\n\n${HANDTEKENING}`}}
-function conceptSec(m){if(m.bak!=="part")return "";const c=conceptVan(m);if(!c)return "";const k=c.soort==="Vraag om extra info"?"info":"bevestiging";
+function conceptSec(m){if(m.bak!=="part")return "";const c=conceptVan(m);if(!c)return "";const k=c.k||(c.soort==="Vraag om extra info"?"info":"bevestiging");
  const tekst=m.conceptEdit?.[k]??c.tekst;
  return `<div class="sec"><h3>Conceptmail: ${esc(c.soort.toLowerCase())}</h3><p class="hint" style="margin:0 0 10px">${esc(c.nota)}</p>
  ${c.tekst?`<table><tr><td>Aan</td><td>${esc(m.email||"-")}</td></tr><tr><td>Onderwerp</td><td>${esc(ONDERWERP)}</td></tr></table>
@@ -465,10 +469,10 @@ function detail(){const d=document.getElementById("det"),m=mails.find(x=>x.key==
  ${m.bron!=="Vrije mail"?`<div class="sec"><h3>Gegevens uit het formulier</h3><table><tr><td>Naam</td><td>${esc(m.naam||"-")}${m.eenNaam?`<br><span style="font-size:13px;color:var(--warn)">Maar één naam: niet zeker of het een voor- of familienaam is. Vraag de achternaam (sjabloon "vraag om extra info").</span>`:""}</td><td class="st">${m.eenNaam?`<span class="b warn">onvolledig</span>`:st(m.naam)}</td></tr><tr><td>Gsm</td><td>${esc(m.gsm||"-")}</td><td class="st">${st(m.gsm)}</td></tr><tr><td>E-mail</td><td>${esc(m.email||"-")}</td><td class="st">${st(m.email)}</td></tr><tr><td>Werfadres</td><td>${esc(m.adres||"-")}</td><td class="st">${adrTd(m)}</td></tr>${m.f["Type"]?`<tr><td>Type</td><td>${esc(m.f["Type"])}</td><td></td></tr>`:""}${m.f["Gewenste uitvoeringsdatum"]?`<tr><td>Uitvoering</td><td>${esc(m.f["Gewenste uitvoeringsdatum"])}</td><td></td></tr>`:""}${m.stuks!=null||m.telling.poorten?`<tr><td>Aantal</td><td>${esc(["Ramen","Schuiframen","Deuren","Poorten"].filter(k=>m.f[k]).map(k=>m.f[k]+" "+k.toLowerCase()).join(", "))}</td><td></td></tr>`:""}${m.kennen?`<tr><td>Leerde ons kennen</td><td>${esc(m.kennen)}</td><td></td></tr>`:""}</table></div>`:""}
  ${adresSec(m)}
  ${klantSec(m)}
- ${m.ontbreekt.length?conceptSec(m):""}
+ ${m.ontbreekt.length||regioVan(m)==="nee"?conceptSec(m):""}
  ${erpSec(m)}
  ${stappenSec(m)}
- ${m.ontbreekt.length?"":conceptSec(m)}
+ ${m.ontbreekt.length||regioVan(m)==="nee"?"":conceptSec(m)}
  <div class="sec"><h3>${m.bron==="Vrije mail"?"Mail":"Bericht van de klant"}</h3><div class="mail">${esc(m.bron==="Vrije mail"?m.text:(m.tekst||m.text))}</div>${m.bron!=="Vrije mail"?`<details style="margin-top:10px"><summary style="cursor:pointer;font-size:14px;color:var(--blue)">Volledige mail</summary><div class="mail" style="margin-top:8px">${esc(m.text)}</div></details>`:""}<p class="hint">Bijlagen en downloadlinks open je via Outlook.</p></div>
  <div class="sec"><h3>Acties</h3><p style="margin:0;font-size:14px;color:var(--mut)">Doorsturen en niet weerhouden komen in een volgende stap, telkens pas na een klik.</p></div>`;
  ro.disconnect();const kf=document.getElementById("kaart");if(kf)ro.observe(kf);laadStappen(m)}

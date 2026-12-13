@@ -2,6 +2,15 @@
 
 ## Beslissingen
 
+### 2026-12-13: Buiten regio eerst vragen hoe de klant bij ons kwam; deelgemeenten aangevuld
+
+Uit de mail van Fie van 2026-12-08 ("Radius De Clerck"), doorgevoerd op vraag van de beheerder:
+- **Werkwijze:** een particuliere aanvraag buiten de regio wordt niet meteen afgewezen. Fie vraagt eerst hoe de klant bij ons terechtkwam ("Normaliter valt {gemeente} voor ons buiten radius. Op welke manier bent u bij ons terechtgekomen?") en beslist daarna. Uitzonderingen zijn bv. via via, vaste architecten en vaste aannemers. Nieuw sjabloon "Buiten radius" in `sjablonen.md`; de test-app stelt het voor.
+- **Deelgemeenten:** Bazel, Rupelmonde (Kruibeke), Burcht (Zwijndrecht), Kemzeke (Stekene), Elversele (Temse), Daknam en Eksaarde (Lokeren) staan nu bij hun gemeente in `regels.md` › Regio en in de app. Dat zijn geen nieuwe gemeenten; zo herkent de app ook de plaatsnaam als het adressenregister het adres niet vindt.
+
+**Waarom:** de lijst is volgens Fie niet zwart-wit, en een weigering zonder navraag kan een goede klant kosten.
+**Nog niet beslist:** de plaatsen die Fie wel, maar de lijst van 2026-12-09 niet noemt (zie open punten).
+
 ### 2026-12-13: De test-app toont de conceptmail; versturen altijd vanuit de app, dus eerst de verzendkoppeling
 
 Op vraag van de beheerder: wat Fie in haar voorbeeldmails doet, moet ze bij een gelijkaardige mail meteen in de app kunnen afhandelen.
@@ -302,6 +311,12 @@ Fie krijgt een eenvoudige app met overzicht, detail en knoppen, geen chat. **Waa
 Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmails. **Waarom:** de service-mailbox volgt, en de beheerders moeten die zelf kunnen opzetten.
 
 ## Open punten
+
+- [ ] **Radius, met Fie en Frederik** (uit de mail van Fie van 2026-12-08, één dag vóór de lijst met Frederik bevestigd werd):
+  - Horen deze plaatsen erbij? **Bornem** (provincie Antwerpen); **Linkeroever** (stad Antwerpen, postcode 2050: kan enkel via de postcode, want het register geeft "Antwerpen", en Deurne of Berchem horen er niet bij); **Hulst, Sint-Jansteen, Koewacht** (Nederland, of deels in Moerbeke/Stekene: niet in het Vlaamse register, enkel op plaatsnaam).
+  - Fie noemde **Lokeren, Moerbeke en Waasmunster** niet. Horen ze erbij zoals in de lijst van 2026-12-09?
+  - Is de vraag "Op welke manier bent u bij ons terechtgekomen?" nog nodig als de klant in het websiteformulier al invulde hoe hij De Clerck leerde kennen?
+  - Welke "vaste architecten en aannemers" zijn een uitzondering? Kan de app ze herkennen (bv. aan het e-maildomein)?
 
 - [x] ~~Waasland-polygoon bekijken met Frederik~~: de lijst gemeenten is bevestigd, zonder Hamme, en we werken niet met een polygoon (2026-12-09).
 - [x] ~~App aanpassen: de regio bepalen met de lijst gemeenten in plaats van de polygoon; `waasland.geojson` verwijderen~~: gedaan en de live app gepubliceerd op 2026-12-09. Nog te doen: in de app nakijken of de regio klopt bij echte mails.
