@@ -33,9 +33,9 @@ De regels waarnaar hieronder verwezen wordt, staan in `regels.md`. De mailtekste
 7. **Grootte bepalen** volgens `regels.md` › Grootte.
 8. **Prioriteit toekennen** volgens `regels.md` › Prioriteit. Leg bij elke prioriteit kort uit waarom.
 9. **Ontbrekende info:** maak een conceptmail met enkel de ontbrekende vragen, volgens `sjablonen.md`, in de taal van de klant [te bevestigen]. Verstuur nooit zelf.
-10. **Ontvangstbevestiging:** zet een bevestiging klaar volgens `regels.md` › Ontvangstbevestiging. Verstuur nooit zelf.
+10. **Ontvangstbevestiging:** zet een bevestiging klaar volgens `regels.md` › Ontvangstbevestiging: bij een volledige aanvraag pas nadat klant en project in het ERP staan. Verstuur nooit zelf.
 11. **Doorsturen:** bij het bakje accessoires, enkel poort of service: stel de doorsturing voor volgens `regels.md` › Doorsturen. Verstuur nooit zelf.
-12. **Als alles compleet is:** stel voor om een project aan te maken in het ERP en toon precies welke velden je zou invullen. Wacht op goedkeuring van Fie.
+12. **Als alles compleet is:** stel voor om de klant (als die nog niet bestaat) en het project aan te maken in het ERP, volgens `regels.md` › ERP-project aanmaken. Toon precies welke velden je zou invullen. Wacht op goedkeuring van Fie. Toon daarna de stappen die Fie nog zelf moet doen (`regels.md` › Wat Fie nog zelf doet).
 
 Elke mail die je voorstelt, bevat het referentienummer van de aanvraag (zie `regels.md` › Referentienummer). Hoort een binnenkomende mail bij een bestaande aanvraag, zeg dan bij welke en waarom (conversatie, referentienummer of enkel hetzelfde e-mailadres).
 

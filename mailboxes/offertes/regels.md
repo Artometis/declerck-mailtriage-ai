@@ -10,7 +10,7 @@ Offerteaanvragen komen op drie manieren binnen:
 
 | Bron | Herkenning | Wat erin staat |
 |---|---|---|
-| Offerteformulier website | onderwerp "Nieuwe offerteaanvraag van …" | naam, e-mail, telefoon, straat, huisnummer, stad/plaats, type, gewenste uitvoeringsdatum, aantal ramen / schuiframen / deuren, vrije tekst, bijlagen als downloadlink. **Geen postcode** (het onderwerp toont `{Postcode:9}`), geen apart werfadres |
+| Offerteformulier website | onderwerp "Nieuwe offerteaanvraag van … - {postcode}" | **Sinds ± 2026-12-10:** naam, e-mail, telefoon, werf straat, werf huisnummer, werf postcode, werf stad/plaats, type, gewenste uitvoeringsdatum, aantal ramen / schuiframen / deuren / poorten, vrije tekst, "Hoe heeft u De Clerck leren kennen?", bijlagen als downloadlink. Het adres is dus het **werfadres**, met postcode. Velden voor een afwijkend facturatieadres: [nog niet gezien in een mail]. **Oudere aanvragen:** straat, huisnummer, stad/plaats zonder postcode (het onderwerp toont `{Postcode:9}`), geen apart werfadres |
 | Contactformulier website | onderwerp "Nieuwe contactaanvraag van …" | naam, e-mail, telefoon, vrije tekst. Geen adresveld: een adres staat soms in de tekst |
 | Vrije mail | al de rest, vaak doorgestuurd via info@ | alles mogelijk, ook in een andere taal |
 
@@ -34,7 +34,7 @@ Te extraheren uit elke offerteaanvraag:
 
 | Veld | Opmerking |
 |---|---|
-| naam | voornaam en familienaam als ze er staan |
+| naam | voornaam en familienaam als ze er staan. Staat er maar één naam, zeg dan dat niet zeker is of het een voor- of familienaam is; vul niets aan |
 | gsm | |
 | e-mail | |
 | adres | adres van de klant |
@@ -56,7 +56,7 @@ Te extraheren uit elke offerteaanvraag:
 
 Een aanvraag is volledig als ze minstens bevat:
 
-- naam (is een voornaam nodig? [te bevestigen])
+- naam met **familienaam**: zonder familienaam kan Fie de klant niet correct aanmaken in het ERP. Staat er maar één naam (bv. enkel "Amrani"), dan is niet zeker dat het een familienaam is: de aanvraag is onvolledig en de assistent stelt voor om de achternaam te vragen (voorbeeld van Fie, 2026-12-07). Is een voornaam ook nodig? [te bevestigen]
 - gsm
 - e-mail
 - adres
@@ -119,6 +119,10 @@ Het ERP wordt enkel **gelezen**. Opzoeken maakt of wijzigt nooit een klantfiche.
 3. Niets gevonden? Zoek op het **adres**: straat en gemeente, bij voorkeur de officiële schrijfwijze uit de adrescontrole. Werfadres anders dan het klantadres? Zoek ook op het werfadres (een eerder project op dat adres).
    Let op: Admin2Win zoekt (nog) niet op straat, enkel op naam, gemeente en e-mail (vastgesteld 2026-12-07). Deze stap kan dus nog niet; Fie zoekt het adres zelf op als het nodig is.
 4. Als contactpersoon: is de afzender een aannemer of bedrijf, zoek dan ook bij de contactpersonen.
+
+**Zo doet Fie het** (werkwijze van 2026-12-07): eerst het adres op Google Maps (schrijfwijze), dan het adres op **projectniveau** in Admin2Win, dan het adres op **klantniveau**. Op projectniveau ziet ze of er al een project of offerteaanvraag loopt op dat adres, bv. op naam van een aannemer; zo vermijdt ze een dubbel project. De app volgt die volgorde zodra de koppeling op adres kan zoeken (in projecten en klanten) [na te gaan]. Tot dan zoekt de app op e-mail en naam, en meldt ze aan Fie dat het adres nog niet in de projecten is nagekeken.
+
+Loopt er al een project op het werfadres: meld het aan Fie met projectnummer, klant en status. Maak geen nieuw project voor, en laat Fie beslissen.
 
 Uitkomst:
 
@@ -275,10 +279,66 @@ Zodra er een project in het ERP is, bewaart de app ook het ERP-nummer bij de aan
 
 Fie laat elke klant weten dat zijn aanvraag verwerkt is, ook als er geen extra info nodig is. De app zet die bevestiging klaar (zie `sjablonen.md` › Ontvangstbevestiging); Fie verstuurt.
 
+- **Wanneer:** als laatste stap, nadat klant en project in Admin2Win staan (werkwijze van Fie, 2026-12-07).
+- **Extra info nodig:** één mail. De vraag om extra info begint met dezelfde inleiding en is dus ook de bevestiging (voorbeeld van Fie, 2026-12-07). De bevestiging na het aanmaken in het ERP volgt dan later, als de aanvraag volledig is [te bevestigen met Fie: stuurt ze dan nog een tweede mail?].
 - Krijgt elke aanvraag een bevestiging, ook een aannemer, een aanvraag voor Maldex of een aanvraag die niet weerhouden wordt? [te bevestigen met Fie]
-- Is er extra info nodig: één mail (de vraag om extra info is de bevestiging), of twee aparte mails? [te bevestigen met Fie]
-- Wanneer: meteen bij het triëren, of pas als de aanvraag volledig is? [te bevestigen met Fie]
 
 ## ERP-project aanmaken
 
-Velden die bij een volledig dossier in het ERP ingevuld worden: [te bevestigen zodra de MCP-server van de ERP-leverancier beschikbaar is].
+Voor een **volledige aanvraag** (zie › Volledigheid). Bron: werkwijze en schermafbeeldingen van Fie, 2026-12-07, voor een particuliere renovatie. Voor nieuwbouw en de andere flows: [te bevestigen met Fie].
+
+De app doet in eerste instantie enkel **klant en project aanmaken**. Ze toont eerst precies welke velden ze zal invullen; Fie past aan waar nodig en klikt. Zolang we testen gebeurt het in het testdossier **ts2** (harde regel 3).
+
+### Volgorde
+
+1. Adres controleren (› Adrescontrole) en zoeken in de projecten en klanten (› Klant).
+2. Bestaat de klant nog niet: **klant aanmaken**. Bestaat hij al: de bestaande fiche gebruiken, niets wijzigen zonder vraag van Fie.
+3. **Project aanmaken** vanuit de klant.
+4. Daarna de manuele stappen (› Wat Fie nog zelf doet) en als laatste de ontvangstbevestiging.
+
+### Klantfiche
+
+| Veld | Wat | Voorbeeld |
+|---|---|---|
+| Naam en Volledige naam | ACHTERNAAM in hoofdletters, dan voornaam | PEETERS An |
+| Adres | straat en huisnummer in de officiële schrijfwijze uit de adrescontrole, ook als de klant alles in hoofdletters typte | Kerkstraat 12 |
+| Woonplaats | postcode en gemeente uit de lijst van Admin2Win | B-9160 - LOKEREN |
+| Land | | BELGIE |
+| Gsm | derde telefoonveld, altijd `+32` en spaties op dezelfde manier | +32 470 12 34 56 |
+| E-mail | zoals in de aanvraag | |
+| Taal | N voor een Nederlandstalige klant [F en E voor Frans en Engels: te bevestigen] | N |
+| Status | klant (Fie zet dit nu manueel) | KLANT |
+| Belastingscode | particulier bij een particulier | Particulier |
+
+De overige velden (betaalmiddel, betalingsvoorwaarde, …) laat de app zoals Admin2Win ze standaard invult.
+
+### Projectfiche
+
+| Veld | Wat | Voorbeeld |
+|---|---|---|
+| Klant | de klant uit de vorige stap | 000123 PEETERS An |
+| Omschrijving | soort werk, kort. Gaat het enkel om een schuifraam: "Renovatie schuifraam" | Renovatie |
+| Adres en Woonplaats | het **werfadres** (› Regio); geen apart werfadres = het klantadres | Kerkstraat 12, B-9160 - LOKEREN |
+| Gsm | zoals op de klantfiche | +32 470 12 34 56 |
+| Projecttype | volgens de flow; bij renovatie | PARTICULIERE RENOVATIE |
+| Projectstatus | volgens de flow (`beslissingen.md`, 2026-12-09); renovatie: gevalideerd, want er wordt een opmeting ingepland | GEVALIDEERD |
+| Btw % | 6 % als de woning ouder is dan 10 jaar, anders [te bevestigen met Fie]. De app weet de ouderdom niet: ze stelt niets voor als de aanvraag het niet zegt, en Fie kiest (zij kijkt bij twijfel op Google Maps) | 6,00 |
+| URL | link naar de OneNote van het project; Fie vult die zelf in (› Wat Fie nog zelf doet) | |
+
+Status (OFFERTE) en aanvangsdatum (vandaag) vult Admin2Win zelf in.
+
+### Wat Fie nog zelf doet
+
+Na het aanmaken toont de app bij de aanvraag een **lijst met de stappen die nog manueel moeten**, om af te vinken. Zo vergeet Fie niets, en zien we welke stappen het meeste werk zijn. Een afgevinkte stap komt in het logboek (› Logboek).
+
+| Stap | Wat Fie doet | Later automatiseren? |
+|---|---|---|
+| Voorcalculatie | in Admin2Win een regel "voorlopige opmeting" (uurcode 0008) met het aantal, bv. "VOORLOPIGE OPMETING: 4R/ 2SCHR". Zo weet Jessica hoeveel tijd ze moet voorzien | te bekijken: de app kent het aantal al. Kan de koppeling een voorcalculatie schrijven? |
+| Opmetingsdocument | via Bestandsbeheer het Word-sjabloon invullen voor de projectleider, met het aantal in fluo (bv. "Renovatie 4R/ 2SCHR"), en omzetten naar pdf | te bekijken: alle gegevens staan op de klant- en projectfiche |
+| OneNote aanmaken | in SharePoint een notitieblok "projectnummer ACHTERNAAM WOONPLAATS" (bv. "2600001 PEETERS LOKEREN"); sectie met het projectnummer; pagina's VOORLOPIGE OPMETING (met de pdf), FOTO'S, DEFINITIEVE OPMETING | te bekijken: kan een koppeling een OneNote aanmaken in SharePoint? |
+| Link OneNote in het project | de link van de OneNote in het veld URL (wereldbol) van het project | samen met de OneNote |
+| Aanvraagmail bij het dossier | de mail in Bestandsbeheer slepen, mapje "prijsaanvraag" | te bekijken: kan de koppeling een document opladen in dat mapje? |
+| Klant antwoorden | de ontvangstbevestiging (`sjablonen.md` › Ontvangstbevestiging) | via de app, zodra verzenden vrijgegeven is |
+| Mail archiveren | de mail in Outlook archiveren | via de app, zodra verplaatsen vrijgegeven is |
+
+Een stap automatiseren gebeurt per use case: eerst testen, dan vrijgeven met het akkoord van Fie en Frederik (`beslissingen.md`, 2026-12-07). Wordt een stap geautomatiseerd, dan verdwijnt hij uit deze lijst.

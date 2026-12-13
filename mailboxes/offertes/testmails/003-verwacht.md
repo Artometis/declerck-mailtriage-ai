@@ -1,10 +1,11 @@
 Bakje: offerte particulier
-Compleet: ja (enkel familienaam; is een voornaam nodig? [te bevestigen])
-Ontbreekt: voornaam [te bevestigen], werfadres te bevestigen
+Compleet: nee (maar één naam: niet zeker of "Amrani" een voor- of familienaam is)
+Ontbreekt: familienaam; werfadres te bevestigen
 Adres: zoeken; postcode aanvullen als voorstel (Beveren heeft meerdere postcodes)
 Regio: Waasland (Beveren)
 Bestaande klant: onzeker: nagaan in ERP
 Grootte: 13 stuks: degelijk
 Let op: geen
 Reden prioriteit: Waasland + degelijk project
-Voorgestelde actie: klaar voor ERP na bevestiging adres, of conceptmail als voornaam vereist is
+Voorgestelde actie: conceptmail "vraag om extra info" (achternaam), aanspreking "Beste," zonder naam, inleiding renovatie. Daarna status "extra info gevraagd".
+Bron: echte aanvraag, door Fie zo behandeld (voorbeeld 2026-12-07)

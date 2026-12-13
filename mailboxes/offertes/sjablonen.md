@@ -7,39 +7,97 @@ Conceptmails die de assistent voorstelt. Fie leest na, past aan en verstuurt zel
 - Nederlands (Vlaams), beleefd en kort.
 - Vraag **enkel** naar wat ontbreekt.
 - Geen prijzen, geen beloftes over termijnen.
-- Ondertekening: `{handtekening}` is die van de persoon die de aanvraag behandelt ("In behandeling door …"), bv. Fie, op woensdag Tine. De mail vertrekt namens offerteaanvragen@ (zie `beslissingen.md`, 2026-12-07). Inhoud van de handtekening per persoon: [te bevestigen met Fie en Tine: voornaam of voor- en familienaam, functie, rechtstreeks nummer].
-- Aanspreking en toon: [te bevestigen met Fie: u of je, ik- of wij-vorm]. Fie mag elk concept aanvullen met een persoonlijke zin.
+- Ondertekening: `{handtekening}` is die van de persoon die de aanvraag behandelt ("In behandeling door …"); in de app is dat Fie (Tine werkt niet met de app, zie `beslissingen.md`, 2026-12-09). De mail vertrekt namens offerteaanvragen@ (zie `beslissingen.md`, 2026-12-07). Zie › Handtekening.
+- Aanspreking: **u**. Toon zoals Fie schrijft: "wij" voor De Clerck ("wij komen graag ter plaatse"), "ik" voor wat Fie zelf doet ("zodat ik het klantenbestand correct kan aanmaken"). Fie mag elk concept aanvullen met een persoonlijke zin.
+- Groet: "Beste," zonder naam, zoals Fie altijd doet (ook als de naam volledig is; voorbeelden van 2026-12-07).
 - **Referentienummer** in elke mail naar de klant (zie `regels.md` › Referentienummer): achteraan in het onderwerp tussen haken, en in de body de regel "Uw referentie: {referentie}" boven de groet. Fie haalt het niet weg; zo komt het antwoord van de klant bij de juiste aanvraag.
+- Fie antwoordt nu zelf vanuit haar eigen adres, met "RE:" op het onderwerp van het websiteformulier. De app gebruikt het onderwerp uit het sjabloon, met het referentienummer, en verstuurt namens offerteaanvragen@.
+
+## Handtekening
+
+Zoals Fie ze gebruikt (voorbeeld van 2026-12-07):
+
+> Met vriendelijke groeten,
+>
+> **Fie Polfliet**
+> Afwezig op woensdag
+>
+> Sint-Niklaasstraat 133
+> 9170 Sint-Gillis-Waas
+> +32 3 775 54 72
+> www.de-clerck.be
+
+Het adresblok staat in de huisstijl (blauw vlak met links naar Facebook en LinkedIn). Geen functie, geen rechtstreeks nummer. In de conceptmails staat `{handtekening}` voor alles onder "Met vriendelijke groeten,"; de opmaak komt uit de app of de verzendkoppeling, niet uit dit bestand.
 
 ## Ontvangstbevestiging
 
-Voor elke aanvraag, ook als er geen extra info nodig is (zie `regels.md` › Ontvangstbevestiging).
+Als laatste stap, nadat klant en project in Admin2Win staan (zie `regels.md` › Ontvangstbevestiging en › ERP-project aanmaken).
 
-Onderwerp: Uw aanvraag bij De Clerck Ramen en Deuren [{referentie}]
+Onderwerp: Uw offerteaanvraag bij De Clerck Ramen en Deuren [{referentie}]
 
-> [Tekst te bevestigen: Fie bezorgt de tekst die ze nu gebruikt.]
+**Renovatie** (tekst van Fie, 2026-12-07):
+
+> Beste,
+>
+> Wij danken u voor de interesse in ons bedrijf.
+>
+> Naar aanleiding van uw offerteaanvraag, komen wij graag ter plaatse om een opmeting uit te voeren.
+> Op basis daarvan maken wij een zo correct mogelijke, vrijblijvende offerte op.
+>
+> Mijn collega Jessica neemt zo spoedig mogelijk contact op met een voorstel van opmetingsdatum.
 >
 > Uw referentie: {referentie}
 >
 > Met vriendelijke groeten,
-> {handtekening [te bevestigen]}
+> {handtekening}
+
+**Nieuwbouw, verbouwing met plannen, toonzaal:** [tekst te bevestigen met Fie]
 
 ## Vraag om extra info
 
 Onderwerp: Uw offerteaanvraag bij De Clerck Ramen en Deuren [{referentie}]
 
-> Beste {naam},
+> Beste,
 >
-> Bedankt voor uw aanvraag. Om u een correcte offerte te kunnen bezorgen, hebben we nog de volgende gegevens nodig:
+> Wij danken u voor de interesse in ons bedrijf.
 >
-> {lijst van ontbrekende gegevens, één per lijn}
+> {inleiding}
+>
+> {vraag of vragen, één per lijn}
 >
 > Alvast bedankt.
 >
 > Uw referentie: {referentie}
 >
 > Met vriendelijke groeten,
-> {handtekening [te bevestigen]}
+> {handtekening}
+
+**{inleiding}**
+
+- Renovatie/verbouwing (Fie, 2026-12-07): "Naar aanleiding van uw offerteaanvraag, komen wij graag ter plaatse om een opmeting uit te voeren. Op basis daarvan maken wij een zo correct mogelijke, vrijblijvende offerte op." Dezelfde zinnen staan in de ontvangstbevestiging.
+- Andere types (nieuwbouw, …): [te bevestigen met Fie]. Tot dan: "Om u een correcte offerte te kunnen bezorgen, hebben we nog de volgende gegevens nodig:"
+
+Gaat het om één vraag, dan schrijft Fie die als gewone zin, zonder lijstje.
+
+**Voorbeeld** (Fie, 2026-12-07, klant gaf maar één naam):
+
+> Beste,
+>
+> Wij danken u voor de interesse in ons bedrijf.
+>
+> Naar aanleiding van uw offerteaanvraag, komen wij graag ter plaatse om een opmeting uit te voeren.
+> Op basis daarvan maken wij een zo correct mogelijke, vrijblijvende offerte op.
+>
+> Is het mogelijk om mij uw achternaam door te sturen zodat ik het klantenbestand correct kan aanmaken?
+>
+> Alvast bedankt.
+>
+> Uw referentie: {referentie}
+>
+> Met vriendelijke groeten,
+> {handtekening}
+
+Daarna krijgt de aanvraag de status "extra info gevraagd" (`regels.md` › Statussen).
 
 ### Formuleringen per ontbrekend gegeven
 
@@ -49,6 +107,7 @@ Onderwerp: Uw offerteaanvraag bij De Clerck Ramen en Deuren [{referentie}]
 | adres | Wat is uw adres? |
 | werfadres | Op welk adres moeten de werken uitgevoerd worden? |
 | afmetingen: dagmaat of buitenmaat | Gaat het bij de opgegeven afmetingen om de maat van de muuropening (dagmaat) of om de buitenmaat van het raam? |
+| achternaam (maar één naam opgegeven) | Is het mogelijk om mij uw achternaam door te sturen zodat ik het klantenbestand correct kan aanmaken? |
 | voornaam | Mogen we ook uw voornaam noteren? |
 | postcode | Wat is de postcode van uw adres? |
 | adres bevestigen (na adrescontrole) | Klopt het dat het om {voorgesteld adres} gaat? |
@@ -74,7 +133,7 @@ Onderwerp: Uw aanvraag bij De Clerck Ramen en Deuren [{referentie}]
 > Uw referentie: {referentie}
 >
 > Met vriendelijke groeten,
-> {handtekening [te bevestigen]}
+> {handtekening}
 
 | Reden | Zin |
 |---|---|

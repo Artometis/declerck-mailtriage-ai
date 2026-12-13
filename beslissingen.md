@@ -2,6 +2,33 @@
 
 ## Beslissingen
 
+### 2026-12-13: Eén app in ontwikkeling, op offertes-test@; de live app wordt niet meer bijgewerkt
+
+Fie gebruikt de app nog niet. Kristien wil de regels eerst voeden met echte mails uit de testmailbox (kopie van offerteaanvragen@) vóór er een eerste versie bij Fie komt.
+- We bouwen verder in **één app**, de test-app "Offertetriage test": leest offertes-test@, Admin2Win in ts2.
+- De live app "Offertetriage live" blijft staan zoals ze is, maar wordt **niet meer bijgewerkt**. Ze leest de nieuwe velden van het websiteformulier niet (werfadres en postcode, sinds ongeveer 2026-12-10).
+- Bij de eerste vrijgave wordt de geteste versie gepubliceerd als de app van Fie, op offerteaanvragen@, met enkel de vrijgegeven functies aan (zie de beslissing "Testfase op de testmailbox" van 2026-12-07).
+**Waarom:** één versie om te onderhouden; zolang Fie de app niet gebruikt, heeft een aparte live app geen nut.
+**Uitgevoerd (2026-12-13):** de test-app "Offertetriage test" staat online (privé), met het nieuwe websiteformulier, de naamregel, het voorstel voor klant en project met een proef in ts2 (niets aanmaken) en de afvinklijst. Zie `app/README.md` › Test-app. Echt aanmaken in ts2 komt pas na akkoord van Kristien.
+
+### 2026-12-13: Volledige aanvraag: de app maakt eerst enkel klant en project aan in Admin2Win; de andere stappen staan als lijst om af te vinken
+
+Fie beschreef op 2026-12-07 hoe ze een volledige aanvraag (particuliere renovatie) verwerkt, in 13 stappen met schermafbeeldingen (geanonimiseerd in testmail 018). Kristien besliste om ons **in eerste instantie te richten op klant en project aanmaken in Admin2Win**. De andere stappen (voorcalculatie, opmetingsdocument, OneNote, link in het project, mail in Bestandsbeheer, ontvangstbevestiging, archiveren) doet Fie voorlopig zelf. De app toont ze na het aanmaken als **lijst om af te vinken**, zodat niets vergeten wordt.
+- Velden van klant- en projectfiche, vaste schrijfwijze (ACHTERNAAM Voornaam, gsm +32 met spaties) en de lijst manuele stappen met wat we later kunnen automatiseren: `mailboxes/offertes/regels.md` › ERP-project aanmaken.
+- Zoekvolgorde van Fie: adres op projectniveau, dan op klantniveau (`regels.md` › Klant).
+- Ontvangstbevestiging bij renovatie: Fie's tekst, als laatste stap na het ERP; bij een vraag om extra info is dat één mail (`sjablonen.md`, `regels.md` › Ontvangstbevestiging).
+- Fie schrijft altijd "Beste," zonder naam, ook als de naam volledig is.
+**Waarom:** klant en project zijn de kern; met de lijst zien we welke manuele stappen het meeste werk zijn en dus eerst geautomatiseerd moeten worden. Elke automatisering wordt een eigen use case (test, dan vrijgave met akkoord van Fie en Frederik).
+**Wijzigt:** de beslissing hieronder over de groet ("Beste," enkel bij een onvolledige naam).
+
+### 2026-12-13: Familienaam verplicht; bij maar één naam vraagt de assistent de achternaam. Handtekening en aanspreking van Fie
+
+Op basis van een voorbeeld dat Fie stuurde op 2026-12-07 (websiteformulier, klant vulde enkel een voornaam in; geanonimiseerd in testmail 003). Fie mailde de klant om de achternaam, "zodat ik het klantenbestand correct kan aanmaken", en zette de mail daarna op "Wachten op feedback/ opvolgen!".
+- **Volledigheid:** een aanvraag zonder familienaam is onvolledig. Staat er maar één naam, dan is niet zeker of het een voor- of familienaam is; de assistent stelt voor om de achternaam te vragen (`mailboxes/offertes/regels.md` › Volledigheid). Of een voornaam ook nodig is, blijft open.
+- **Sjabloon:** aanspreking u; "Beste," zonder naam als de naam onvolledig is (*gewijzigd: altijd "Beste,", zie de beslissing hierboven*); Fie's inleiding bij renovatie ("komen wij graag ter plaatse om een opmeting uit te voeren …") als voorstel; haar handtekening (voor- en familienaam, "Afwezig op woensdag", adresblok, geen functie of rechtstreeks nummer). Zie `mailboxes/offertes/sjablonen.md`.
+**Waarom:** zonder familienaam maakt Fie geen klant aan in het ERP; de tekst en handtekening komen rechtstreeks uit haar eigen mail.
+**Wijzigt:** testmails 003 en 004 waren "compleet: ja"; nu onvolledig.
+
 ### 2026-12-09: Tine (woensdag) werkt niet met de app; telefonische aanvragen via een mailsjabloon
 
 Beslist op de meeting met Frederik. Tine doet op woensdag telefoon, afspraken en opvolging, maar werkt niet in de app en krijgt geen Claude-account. Een telefonische offerteaanvraag stuurt ze met een **mailsjabloon** naar offerteaanvragen@, met in het onderwerp "Offerteaanvraag via telefoon". Zo komt de aanvraag in dezelfde triage en is er geen dubbel werk.
@@ -281,26 +308,32 @@ Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmail
 - [ ] Drempel "degelijk project" (voorstel: 8 ramen en deuren) en tellen rolluiken mee?
 - [ ] Wie volgt aannemers en aanbestedingen op? Op 2026-12-09: Frederik beslist zelf, van maand tot maand, en kan daarvoor de app openen. Hoe dat in de app verschijnt (aparte lijst?) is nog te bekijken; aannemers wachten tot na 1 januari.
 - [x] ~~Is het adres in het offerteformulier het klantadres of het werfadres?~~ Het werfadres telt voor de regio en de projectfiche; ontbreekt het, dan is het werfadres het klantadres (2026-12-09).
-- [ ] Is een voornaam vereist voor een volledige aanvraag?
+- [ ] Is een voornaam vereist voor een volledige aanvraag? (Familienaam wel, zie 2026-12-13.) En vraagt Fie ook iets op als de enige naam duidelijk een familienaam is (testmail 004, "Wouters")?
+- [ ] **Inleiding van Fie** ("komen wij graag ter plaatse om een opmeting uit te voeren …"): staat ook in de ontvangstbevestiging bij renovatie (2026-12-13). Nog open: welke tekst bij nieuwbouw, verbouwing met plannen en toonzaal?
+- [ ] **Admin2Win-koppeling: zoeken op adres** in projecten en klanten, zoals Fie doet (lopend project op hetzelfde adres, bv. op naam van een aannemer). Kan dat nu? Anders aan ETS vragen.
+- [ ] **Manuele stappen later automatiseren** (lijst in `regels.md` › Wat Fie nog zelf doet): kan de koppeling een voorcalculatieregel schrijven, een document opladen in Bestandsbeheer › prijsaanvraag, het opmetingsdocument maken? Kan een koppeling een OneNote aanmaken in SharePoint? Volgorde met Fie bepalen.
+- [ ] **Fie, ERP-velden:** btw als de woning niet ouder is dan 10 jaar (21 %?); taalcode voor Franstalige en Engelstalige klanten; projecttype, omschrijving en status bij nieuwbouw en toonzaal.
+- [ ] **Fie, verwijzing door een aannemer** ("contactgegevens gekregen van aannemer …"): noteert ze dat ergens in het project? Telt het als "via klant"?
 - [x] ~~Google Cloud-sleutel voor adrescontrole~~: vervangen door eigen MCP op het adressenregister (2026-12-05).
+- [x] **Adres-MCP en deelgemeenten (2026-12-13):** Een adres in Sinaai gaf "niet gevonden" en soms een 429 (te veel vragen). Oorzaak: de postnaam heet in het register "Sinaai-Waas". Opgelost in de adres-MCP (repo `mcp-vlaams-adressenregister`): de korte naam van een postnaam wordt herkend, en bij een 429 wacht de MCP en probeert opnieuw. Opnieuw online gezet op 2026-12-13; "Sinaai" geeft nu "gevonden". De test-app wacht bij een 429 ook zelf en probeert het na een minuut opnieuw.
 - [ ] Cloudflare-account voor de adres-MCP (algemeen De Clerck-adres) en eerste keer online zetten.
 - [x] ~~Adres-MCP als eigen connector toevoegen in claude.ai en koppelen aan de live app~~: gedaan op 2026-12-06, connector "De-clerck MCP Vlaams adressenregister".
 - [x] ~~Antwoorden aan anderstalige klanten in hun eigen taal?~~ Ja: Nederlands, Frans en Engels (2026-12-09). Nog te doen: Franse en Engelse versies in `sjablonen.md`.
 - [ ] Bereikt de Outlook-koppeling in claude.ai de gedeelde mailbox offerteaanvragen@? Kan ze categorieën zetten? (eerste test, anders werkt de app niet)
 - [ ] Komen antwoorden die Fie verstuurt in de gedeelde mailbox terecht of enkel in haar eigen Verzonden items? (Fie vragen hoe het nu is; anders IT: Exchange-instelling). Voor de verzendkoppeling: zie repo declerck-mcp-gedeelde-mailbox (`opdracht.md`) › Wat IT moet instellen.
 - [ ] **Verzendkoppeling:** wie bouwt ze (Artometis of IT) en wie onderhoudt ze na de overdracht? Wat IT moet doen en de stand ervan: zie repo declerck-mcp-gedeelde-mailbox (`opdracht.md`). Fie en Frederik: akkoord per use case om vanuit de live mailbox te verzenden of er mails te verplaatsen (zie beslissing "Testfase op de testmailbox"). Fie: welke submappen en hoe ze heten.
-- [ ] **Bart (gevraagd op 2026-12-07):** Exchange-regel met een kopie van elke mail van offerteaanvragen@ naar offertes-test@, en Full Access voor Kristien op offertes-test@. Full Access werkt (2026-12-07). De kopieregel nog niet: op 2026-12-07 kwam er geen enkele kopie binnen. Bart vragen om na te kijken.
+- [x] **Bart (gevraagd op 2026-12-07):** Exchange-regel met een kopie van elke mail van offerteaanvragen@ naar offertes-test@, en Full Access voor Kristien op offertes-test@. Full Access werkt (2026-12-07). De kopieregel werkt sinds 2026-12-10 (op 2026-12-13 stonden er 26 mails in offertes-test@).
 - [ ] **Kristien, test "Verzenden namens" afwerken op offertes-test@:** (1) vanuit Outlook op de pc opnieuw verzenden (vandaag geweigerd); (2) een mail naar een collega van De Clerck en in Outlook op de pc nakijken of "namens" zichtbaar is; (3) vanuit Gmail antwoorden op "test vanuit web" en nakijken of het antwoord in offertes-test@ komt, in hetzelfde gesprek. Werkt het op de pc ook na een dag niet, dan Bart vragen.
 - [ ] **"Verzenden namens" op offerteaanvragen@:** pas laten instellen als het op offertes-test@ werkt, vóór de eerste use case met verzenden voor Fie.
 - [ ] **Bij de go-live:** de Exchange-regel met de kopie naar offertes-test@ uitzetten.
 - [ ] Volgorde van de use cases die we aan Fie vrijgeven (Fie en Frederik).
-- [ ] **Handtekening (Fie):** voornaam of voor- en familienaam, functie, rechtstreeks nummer? U of je, ik- of wij-vorm? Enkele mails van Fie als voorbeeld voor de toon. (Tine werkt niet met de app, zie 2026-12-09.)
+- [x] ~~**Handtekening (Fie):** voornaam of voor- en familienaam, functie, rechtstreeks nummer? U of je, ik- of wij-vorm?~~ Uit Fie's eigen mail: voor- en familienaam, "Afwezig op woensdag", adresblok; aanspreking u; wij voor De Clerck, ik voor Fie zelf (2026-12-13). Meer mails van Fie volgen als voorbeeld voor de toon.
 - [x] ~~Collega die op woensdag triëert: Claude-account en toegang tot de app voorzien~~: niet nodig, Tine werkt niet met de app (2026-12-09).
 - [ ] **Mailsjabloon voor telefonische aanvragen (Tine):** welke velden, en het onderwerp "Offerteaanvraag via telefoon". Met Fie en Tine af te spreken.
 - [ ] Na hoeveel dagen zonder antwoord stelt de app een herinnering voor?
 - [x] ~~Namen van de Outlook-categorieën afspreken met Fie~~: Fie legde ze uit op 2026-12-07; ze worden statussen, bakjes en logboek in de app (zie beslissing van 2026-12-07).
 - [ ] **Vragen aan Fie over haar categorieën:** verschil tussen "Doorgestuurd FDC" en "AFWACHTEN!"; Maldex: e-mailadres van Carlos, tekst van de doorsturing, afgehandeld of opvolgen (na hoeveel dagen?), krijgt de klant bericht?; wat is de accessoires-box en is de aanvraag daarna afgehandeld?; ramen én rolluiken samen: offerte of accessoires?; na hoeveel keer bellen zonder antwoord iets anders voorstellen?
-- [ ] **Ontvangstbevestiging (Fie):** de tekst die ze nu gebruikt (body volgt), voor welke aanvragen, en één of twee mails als er ook extra info gevraagd wordt?
+- [ ] **Ontvangstbevestiging (Fie):** tekst bij renovatie, moment en één mail bij extra info zijn gekend (2026-12-13). Nog open: krijgen aannemers, Maldex-aanvragen en niet-weerhouden aanvragen ook een bevestiging? En stuurt ze na een beantwoorde vraag om extra info nog een tweede mail als alles in het ERP staat?
 - [ ] Vorm van het referentienummer (voorstel OF-26-0042; service SI of SR). Met Fie te bespreken.
 - [x] ~~CRM: A, B, C of D?~~ Geen CRM; de app houdt de triage bij, al de rest zit in het ERP (2026-12-09).
 - [ ] Wie behandelt de service-mails? (Service wacht tot na 1 januari; tot dan enkel doorsturen naar de servicemailbox.)

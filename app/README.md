@@ -8,6 +8,8 @@ Nog niet gebouwd. Wordt een Claude-artifact (een webpagina binnen Claude, te ins
 
 ## Live versie, enkel lezen (december 2026)
 
+**Niet meer bijgewerkt sinds 2026-12-13** (zie `beslissingen.md`). Fie gebruikt ze nog niet. We bouwen verder in de test-app op offertes-test@; bij de eerste vrijgave komt de geteste versie in de plaats van deze. Ze leest de nieuwe velden van het websiteformulier (werfadres, postcode) niet.
+
 `live/index.html` leest de echte mailbox offerteaanvragen@ via de Microsoft 365-koppeling van wie de pagina opent. Gepubliceerd als artifact "Offertetriage live" (privé). De pagina mag enkel twee leesfuncties van Outlook gebruiken (`outlook_email_search`, `read_resource`) en de adrescontrole: ze kan niets versturen, verplaatsen of wijzigen. Er staan geen klantgegevens in de pagina zelf; die worden telkens opnieuw opgehaald.
 
 - Toont de 25 nieuwste mails uit de Postvak IN, met "oudere mails laden".
@@ -35,13 +37,28 @@ Waarom: `beslissingen.md` › 2026-12-07 "Testfase op de testmailbox offertes-te
 - De keuze test of live wijzigt enkel een beheerder, niet Fie.
 - De test-app toont bovenaan een duidelijke balk: "TESTMODUS: mails gaan naar jou, niet naar de klant".
 - Wie de test-app gebruikt, heeft Full Access op offertes-test@ nodig (lezen via de Microsoft 365-koppeling, verplaatsen via de verzendkoppeling).
-- Stand van de app (2026-12-07): de test-app bestaat nog niet, en de schakelaars staan nog niet in de code. De live app hierboven is de app van Fie en leest enkel.
+- Stand van de app (2026-12-13): de kopie van elke mail naar offertes-test@ werkt sinds 2026-12-10. Fie gebruikt nog geen app; eerst voeden we de regels met echte mails uit offertes-test@ in de test-app hieronder.
+
+## Test-app (sinds 2026-12-13)
+
+`test/index.html`, gepubliceerd als artifact **"Offertetriage test"** (privé). Gebouwd op de live versie, met:
+
+- **Instellingen bovenaan in de code:** `BOX` (mailbox, nu offertes-test@), `DOSSIER` (Admin2Win, nu ts2) en `FUNCTIES` (`erpProef` aan, `erpAanmaken` uit). Een gele balk "TESTMODUS" bovenaan.
+- **Het nieuwe websiteformulier:** de app leest de velden uit de opmaak van de mail (elk vetgedrukt label met de waarde eronder), dus ook werfadres, postcode, poorten en "Hoe heeft u De Clerck leren kennen?". Oudere aanvragen zonder werfvelden werken nog.
+- **De hele Postvak IN** wordt geladen (per 25, tot 500 mails), zonder knop "oudere mails laden" en zonder grens in de tijd. De Postvak IN is de werklijst: een mail blijft erin zolang ze niet afgehandeld is (ook als Fie op vakantie is of op de klant wacht), en wordt verplaatst zodra het project in Admin2Win staat. Staan er meer dan 500 mails in, dan toont de app een melding.
+- **Naamregel:** maar één naam = "Ontbreekt: familienaam".
+- **Bakje "Enkel poort"** als het formulier enkel poorten telt.
+- **Klant en project in Admin2Win** (`regels.md` › ERP-project aanmaken): bij een volledige particuliere aanvraag een voorstel om aan te passen (ACHTERNAAM Voornaam met een knop om te wisselen, adres uit het adressenregister, gsm als +32 …, projecttype en projectstatus). Een bestaande klant wordt gebruikt, er komt geen nieuwe. De knop **"Proef in Admin2Win (ts2)"** toont wat Admin2Win zou aanmaken (met het klantnummer), zonder iets aan te maken. Echt aanmaken staat uit.
+- **Afvinklijst "Na het aanmaken: wat je nog zelf doet"** (`regels.md` › Wat Fie nog zelf doet), bewaard per aanvraag in de database van de pagina. Ook btw-% en belastingscode staan erin: die kan de koppeling niet invullen.
+- Connectors: Microsoft 365 (`outlook_email_search`, `read_resource`), het adressenregister (`adres_controleren`) en Admin2Win (`klanten_zoeken`, `klant_aanmaken`, `project_schrijven`). Admin2Win doet bij `klant_aanmaken` en `project_schrijven` standaard een proef; de pagina vraagt nooit iets anders zolang `erpAanmaken` uit staat.
+- Let op: de regels (codes, stappen, Waasland-lijst) staan nog in de code. Wie `regels.md` aanpast, laat ook de app bijwerken.
 
 ## Wat de app moet doen
 
 - **Overzicht:** alle mails gesorteerd op prioriteit, met status (zie `mailboxes/offertes/instructies.md` › Gewenste uitvoer).
 - **Detail:** de originele mail naast de gevonden gegevens, met per veld: gevonden, ontbreekt of voorstel (bv. adrescorrectie).
-- **Acties met knop:** conceptmail bekijken en versturen (namens offerteaanvragen@, met de handtekening van wie de aanvraag behandelt; via de verzendkoppeling), ERP-project aanmaken (testomgeving), doorsturen naar service. Niets gebeurt zonder klik van Fie.
+- **Acties met knop:** conceptmail bekijken en versturen (namens offerteaanvragen@, met de handtekening van wie de aanvraag behandelt; via de verzendkoppeling), klant en project aanmaken in het ERP (testomgeving), doorsturen naar service. Niets gebeurt zonder klik van Fie.
+- **Manuele stappen:** na het aanmaken in het ERP toont de app bij de aanvraag een lijst om af te vinken met wat Fie nog zelf doet (voorcalculatie, opmetingsdocument, OneNote, mail in Bestandsbeheer, …). De lijst komt uit `mailboxes/offertes/regels.md` › Wat Fie nog zelf doet, niet uit de code. Afvinken komt in het logboek.
 - Leest regels en sjablonen uit `mailboxes/<naam>/`; die staan niet in de code.
 - Duidelijke Nederlandstalige foutmeldingen (bv. "De verbinding met het ERP is verlopen").
 

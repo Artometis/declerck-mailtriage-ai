@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offertetriage test</title>
+<meta name="claude:search" content="Testversie van een werkscherm dat offerteaanvragen uit een mailbox sorteert in bakjes, adressen en klanten nakijkt en een voorstel voor klant- en projectfiche in het ERP toont, met een proef zonder iets aan te maken. Lijst met mails links, details rechts, met een lijst van stappen om af te vinken. Ook: mailtriage, offerte-inbox.">
+<style>
+.dc-btn:disabled{opacity:.45;cursor:not-allowed}
+.testbar{background:var(--warnBg);color:var(--warn);font-weight:700;padding:10px max(3vw,16px);font-size:15px}
+.frm{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:6px 10px;align-items:center;font-size:14px}
+.frm label{color:var(--mut)}
+.frm input,.frm select{font:inherit;font-size:16px;padding:8px 10px;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:0;width:100%}
+.frm .wide{display:flex;gap:6px}
+.frm h4{grid-column:1/-1;margin:10px 0 0;font-size:14px}
+.res{margin-top:12px;padding:10px 12px;border:1px solid var(--line);font-size:14px}
+.res.ok{border-color:var(--ok);background:var(--okBg)}
+.res.err{border-color:var(--bad);background:var(--badBg);color:var(--bad)}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.steps label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);cursor:pointer;font-size:15px}
+.steps input{width:20px;height:20px;accent-color:var(--dc-blue);flex:none;margin-top:1px}
+.steps label:has(input:checked){background:var(--okBg);border-color:var(--ok)}
+.steps small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.steps em{font-style:normal;color:var(--blue);font-size:13px}
+@media(max-width:520px){.frm{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+/* VOICE werkscherm voor het onthaal, rustig en duidelijk, huisstijl De Clerck
+   IDEA dezelfde sorteerbak als het ontwerp, nu gevuld met de echte mailbox, enkel lezen
+   PICTURE de lijst met echte mails en labels, detail ernaast
+   COLOUR dominant wit, De Clerck-blauw als accent, zwart; grijs #dde3ea/#ecf0f4
+   TYPE Camber indien geinstalleerd, anders Arial; tracking -0.02em
+   LAYOUT laptop: lijst links, detail rechts; telefoon: lijst, detail eronder */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1530);--panel:light-dark(#ecf0f4,#16214a);--line:light-dark(#dde3ea,#2a3766);--ink:light-dark(#000,#f2f5fb);--mut:light-dark(#4a4f57,#aab4cc);--blue:light-dark(#2e59eb,#7d9bff);--blueBg:light-dark(#e6ecfd,#1d2d66);--ok:light-dark(#17663a,#7fe0a4);--okBg:light-dark(#e3f6ea,#123a26);--warn:light-dark(#8a5200,#ffc46b);--warnBg:light-dark(#fff1d6,#3d2c0c);--bad:light-dark(#a32222,#ff9a9a);--badBg:light-dark(#fde6e6,#421616);--dc-blue:#2e59eb;--dc-blue-dark:#1f44c4;--dc-grey-1:#dde3ea;--dc-grey-2:#ecf0f4;--zone:light-dark(#e8eefc,#1a2654);--water:light-dark(#b7d0f0,#2b4a85);--waterInk:light-dark(#3d6aa8,#9dbcf0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 "Camber",Arial,sans-serif;letter-spacing:-.02em;overflow-x:clip}
+button{font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer}
+a{color:var(--blue)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:16px max(3vw,16px);border-bottom:1px solid var(--line)}
+.logo{font-weight:700;font-size:22px;letter-spacing:-.01em}
+.logo i{display:inline-block;width:.22em;height:.22em;background:var(--dc-blue);margin-left:.05em}
+.top h1{font-size:18px;font-weight:500;margin:0;color:var(--mut)}
+.live{margin-left:auto;font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.note{width:100%;margin:0;font-size:13px;color:var(--mut)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:14px max(3vw,16px) 0}
+.tab{border:1px solid var(--line);background:var(--bg);padding:10px 14px;min-height:44px;font-size:15px;border-radius:0}
+.tab b{font-weight:700;margin-left:6px}
+.tab[aria-selected=true]{background:var(--dc-blue);border-color:var(--dc-blue);color:#fff}
+.msg{margin:14px max(3vw,16px) 0;padding:12px 14px;font-size:15px;background:var(--panel)}
+.msg.err{background:var(--badBg);color:var(--bad)}
+.wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;padding:16px max(3vw,16px) 40px;align-items:start}
+.cards{display:grid;gap:8px}
+.card{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-left:6px solid var(--line);padding:12px 14px;border-radius:0}
+.card.ok{border-left-color:var(--ok)}.card.todo{border-left-color:var(--warn)}.card.na{border-left-color:var(--mut)}
+.card[aria-current=true]{outline:2px solid var(--dc-blue);outline-offset:-1px}
+.card .h{display:flex;gap:8px;justify-content:space-between;align-items:baseline}
+.card .n{font-weight:500;font-size:16px}
+.card .n.new{font-weight:700}
+.card .n.new::before{content:"";display:inline-block;width:9px;height:9px;background:var(--dc-blue);margin-right:7px;vertical-align:1px}
+.card .d{font-size:13px;color:var(--mut);white-space:nowrap}
+.card .s{font-size:14px;color:var(--mut);margin:2px 0 8px;overflow-wrap:anywhere}
+.bs{display:flex;flex-wrap:wrap;gap:4px}
+.b{display:inline-flex;align-items:center;gap:5px;font-size:13px;padding:3px 8px;background:var(--panel);color:var(--mut);line-height:1.3}
+.b::before{content:"";width:8px;height:8px;background:currentColor;flex:none}
+.b.ok{background:var(--okBg);color:var(--ok)}.b.warn{background:var(--warnBg);color:var(--warn)}.b.bad{background:var(--badBg);color:var(--bad)}.b.blue{background:var(--blueBg);color:var(--blue)}
+.b.st{background:var(--ink);color:var(--bg)}.b.st::before{display:none}
+.det{border:1px solid var(--line);background:var(--bg)}
+.det h2{font-size:24px;line-height:1.1;margin:0 0 4px;overflow-wrap:anywhere}
+.sec{padding:16px 18px;border-top:1px solid var(--line)}
+.sec:first-child{border-top:0}
+.sec h3{font-size:15px;margin:0 0 10px;color:var(--blue)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td{padding:6px 8px 6px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+td:first-child{color:var(--mut);width:9.5em}
+td.st{white-space:nowrap;text-align:right;width:6em}
+.mail{font-size:14px;background:var(--panel);padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto}
+.empty{padding:20px;border:1px dashed var(--line);color:var(--mut);font-size:15px}
+.dc-btn{--dc-btn-h:3rem;position:relative;display:inline-flex;align-items:center;height:var(--dc-btn-h);padding:0 calc(var(--dc-btn-h) + 1.25rem) 0 1.25rem;font:700 .9375rem/1 "Camber",Arial,sans-serif;letter-spacing:-.02em;text-transform:uppercase;text-decoration:none;color:#000;background:var(--dc-grey-2);border:1px solid var(--dc-grey-2);border-radius:0;cursor:pointer}
+.dc-btn::after{content:"\2192";position:absolute;top:-1px;right:-1px;bottom:-1px;width:var(--dc-btn-h);display:flex;align-items:center;justify-content:center;font-weight:300;font-size:1.25rem;color:#fff;background:var(--dc-blue)}
+.dc-btn:hover::after{background:var(--dc-blue-dark)}
+.dc-btn--outline{background:#fff;border-color:var(--dc-grey-1)}
+.dc-btn:focus-visible,.tab:focus-visible,.card:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.vh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;margin-bottom:8px}.vh h3{margin:0}
+.uitleg{margin:0 0 12px;font-size:17px;line-height:1.35}
+.okline{margin:-4px 0 12px;font-size:14px;color:var(--ok)}
+.cmp2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--line)}
+.cmp2>div{padding:10px 12px}.cmp2>div+div{border-left:1px solid var(--line)}
+.cmp2 em{display:block;font-style:normal;font-size:13px;color:var(--mut);margin-bottom:2px}
+.cmp2 strong{font-weight:500;font-size:16px;overflow-wrap:anywhere}
+mark{background:var(--blueBg);color:var(--blue);font-weight:700;padding:0 2px}
+.none{color:var(--bad)}
+.kand{border:0;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.kand legend{font-size:14px;color:var(--mut);padding:0;margin-bottom:6px}
+.kand label{display:flex;gap:10px;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);cursor:pointer;font-size:15px}
+.kand input{width:18px;height:18px;accent-color:var(--dc-blue);flex:none}
+.kand label:has(input:checked){border-color:var(--dc-blue);background:var(--blueBg)}
+.fusie{font-size:13px;color:var(--mut);margin:8px 0 0}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.map{margin-top:14px;aspect-ratio:7/5;border:1px solid var(--line);overflow:hidden;background:var(--bg)}
+.map text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin:6px 0 0}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+.links{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:8px}
+.links a{min-height:44px;display:inline-flex;align-items:center;font-weight:700;font-size:15px}
+.small{font-size:13px;color:var(--mut);margin:10px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.more{margin-top:12px}
+.hint{font-size:13px;color:var(--mut);margin:8px 0 0}
+.kl{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.kl li{border:1px solid var(--line);padding:8px 12px;font-size:15px;overflow-wrap:anywhere}
+.kl li.ok{border-color:var(--ok);background:var(--okBg)}
+.kl li span{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.live{margin-left:0}}
+@media(max-width:520px){.cmp2{grid-template-columns:minmax(0,1fr)}.cmp2>div+div{border-left:0;border-top:1px solid var(--line)}td:first-child{width:7em}.dc-btn{width:100%}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">DE CLERCK<i></i></div>
+  <h1>Offerteaanvragen, test</h1>
+  <div class="live"><span id="fresh">Mailbox laden…</span><button class="dc-btn dc-btn--outline" id="reload">Vernieuwen</button></div>
+  <p class="note">Testversie voor de beheerders, op de testmailbox offertes-test@ (kopie van offerteaanvragen@). Verstuurt, verplaatst of wijzigt niets in Outlook. Admin2Win: testdossier ts2; klant en project enkel als proef, er wordt niets aangemaakt. De labels zijn een eenvoudige herkenning (nog geen AI) en altijd een voorstel.</p>
+</header>
+<div class="testbar">TESTMODUS: testmailbox offertes-test@ en Admin2Win-dossier ts2. Niet de app van Fie.</div>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Bakjes"></nav>
+<div id="msg"></div>
+<main class="wrap">
+  <section id="list" aria-label="Mails"><p class="empty">Mails worden geladen uit offertes-test@…</p></section>
+  <aside class="det" id="det" aria-live="polite"><div class="sec"><p class="empty">Kies een mail in de lijst.</p></div></aside>
+</main>
+<script>
+{
+/* ===== INSTELLINGEN (enkel een beheerder past dit aan; zie app/README.md › Testfase) ===== */
+const BOX="offertes-test@de-clerck.be";      // mailbox die gelezen wordt
+const DOSSIER="ts2";                          // Admin2Win-dossier: ts2 = testomgeving
+const FUNCTIES={erpProef:true,erpAanmaken:false}; // erpAanmaken pas aan na akkoord (harde regel 3)
+/* ========================================================================================= */
+const SRV="Microsoft 365",PAGE=25,MAX=500; // MAX: veiligheidsgrens; meer mails in Postvak IN = melding
+const W=["beveren","kallo","melsele","haasdonk","vrasene","verrebroek","kieldrecht","doel","kruibeke","zwijndrecht","sint-gillis-waas","meerdonk","de-klinge","sint-pauwels","stekene","sint-niklaas","belsele","nieuwkerken","sinaai","temse","steendorp","tielrode","waasmunster","lokeren","moerbeke"];
+const BAK=[["part","Offerte particulier"],["poort","Enkel poort"],["aann","Aannemer / aanbesteding"],["serv","Service"],["niet","Mogelijk niet voor ons"],["onz","Nog te bepalen"]];
+const LABELS=["Naam","Email","Telefoonnummer","Straat","Huisnummer","Stad/plaats","Werf straat","Werf huisnummer","Werf postcode","Werf stad/plaats","Type","Gewenste uitvoeringsdatum","Ramen","Schuiframen","Deuren","Poorten","Beschrijf je probleem","Uw bericht","Hoe heeft u De Clerck leren kennen?","Page URL","Form URL","UPLOAD FOTO’S OF DOCUMENTEN","UPLOAD FOTO'S OF DOCUMENTEN"];
+/* Websiteformulier: elke rij met een vetgedrukt label is een veld, de rij eronder de waarde. Zo werken ook nieuwe velden zonder aanpassing. */
+function parseFormHtml(h){const f={};try{const doc=new DOMParser().parseFromString(String(h||""),"text/html");const rows=[...doc.querySelectorAll("tr")].filter(r=>!r.querySelector("table"));
+ for(let i=0;i<rows.length;i++){const s=rows[i].querySelector("strong");if(!s||rows[i].cells.length!==1)continue;const lab=s.textContent.replace(/\s+/g," ").trim().replace(/:$/,"");const nx=rows[i+1];if(!lab||!nx||nx.querySelector("strong"))continue;
+  const td=nx.cells[0];if(!td)continue;const c=td.cloneNode(true);c.querySelectorAll("br").forEach(b=>b.replaceWith("\n"));c.querySelectorAll("li").forEach(li=>li.append("\n"));f[lab]=c.textContent.replace(/ /g," ").replace(/[ \t]+/g," ").replace(/\n\s*\n\s*\n+/g,"\n\n").trim();i++}}catch(e){}
+ return f}
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=iso=>{const d=new Date(iso);return isNaN(d)?"":d.toLocaleDateString("nl-BE",{day:"numeric",month:"numeric"})+" "+d.toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"})};
+let mcp=null,mails=[],nextOffset=0,more=false,cur="part",sel=null,loading=false;
+const msg=(t,err)=>{document.getElementById("msg").innerHTML=t?`<p class="msg${err?" err":""}">${esc(t)}</p>`:""};
+function errText(e){switch(e?.code){
+ case"needs_reauth":return"De verbinding met Microsoft 365 is verlopen. Verbind opnieuw in claude.ai, Instellingen, Connectors.";
+ case"server_not_connected":return"Microsoft 365 is niet gekoppeld aan jouw Claude-account. Voeg het toe in claude.ai, Instellingen, Connectors.";
+ case"selection_required":return"Je hebt meer dan één Microsoft 365-koppeling. Kies er één wanneer Claude het vraagt.";
+ case"not_in_manifest":case"approval_required":case"consent_required":return"Deze pagina heeft nog geen toestemming om je mailbox te lezen. Klik op Vernieuwen en sta het toe.";
+ case"blocked_by_policy":return"Je organisatie laat deze koppeling niet toe voor jou.";
+ case"server_unavailable":return"Microsoft 365 antwoordt even niet. Probeer straks opnieuw met Vernieuwen.";
+ case"tool_error":return"Outlook gaf een fout: "+(e.message||"onbekend")+". Heb je toegang tot de mailbox "+BOX+"?";
+ default:return"Er liep iets mis bij het lezen van de mailbox ("+(e?.code||"onbekend")+"). Probeer opnieuw met Vernieuwen."}}
+const items=r=>(r?.content||[]).filter(c=>c.type==="text").map(c=>{try{return JSON.parse(c.text)}catch{return null}}).filter(Boolean);
+function htmlToText(h){const doc=new DOMParser().parseFromString(String(h||"").replace(/<br\s*\/?>/gi,"\n").replace(/<\/(p|div|tr|li|h\d)>/gi,"\n"),"text/html");return (doc.body.textContent||"").replace(/\u00a0/g," ").replace(/[ \t]+/g," ").replace(/\n\s*\n+/g,"\n").trim()}
+function parseForm(t){const lines=t.split("\n").map(s=>s.trim()).filter(Boolean),f={};let k=null;for(const l of lines){const lab=LABELS.find(x=>x.toLowerCase()===l.toLowerCase());if(lab){k=lab;f[k]=f[k]||"";continue}if(k)f[k]+=(f[k]?"\n":"")+l}return f}
+const normGem=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\b\d{4}\b/g," ").replace(/\(.*?\)/g," ").trim().replace(/[\s'’.]+/g,"-").replace(/-+/g,"-").replace(/^-|-$/g,"").replace(/^st-/,"sint-");
+function analyse(m){const subj=m.subject||"",t=m.text||"",low=(subj+" "+t).toLowerCase();
+ m.bron=/^nieuwe offerteaanvraag/i.test(subj)?"Offerteformulier":/^nieuwe contactaanvraag/i.test(subj)?"Contactformulier":"Vrije mail";
+ let f={};if(m.bron!=="Vrije mail"){f=m.html?parseFormHtml(m.html):{};if(!Object.keys(f).length)f=parseForm(t)}m.f=f;
+ m.naam=(f["Naam"]||(m.bron==="Vrije mail"?m.senderName:"")||"").trim();
+ m.email=(f["Email"]||"").split("\n")[0].trim()||(m.bron==="Vrije mail"?m.sender:"");
+ m.gsm=(f["Telefoonnummer"]||"").trim();
+ /* Nieuw formulier (sinds ± 2026-12-10): werfadres met postcode. Oud formulier: Straat, Huisnummer, Stad/plaats zonder postcode. */
+ m.werfVeld=!!f["Werf straat"];
+ m.straat=(f["Werf straat"]||f["Straat"]||"").trim();m.huisnr=(f["Werf huisnummer"]||f["Huisnummer"]||"").trim();
+ m.postcode=((f["Werf postcode"]||"").match(/\b\d{4}\b/)||(f["Werf stad/plaats"]||f["Stad/plaats"]||"").match(/\b\d{4}\b/)||[])[0]||"";
+ m.plaats=(f["Werf stad/plaats"]||f["Stad/plaats"]||"").replace(/\b\d{4}\b/,"").trim();
+ m.adres=[[m.straat,m.huisnr].filter(Boolean).join(" "),[m.postcode,m.plaats].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+ m.tekst=f["Beschrijf je probleem"]||f["Uw bericht"]||"";
+ m.kennen=(f["Hoe heeft u De Clerck leren kennen?"]||"").trim();
+ const n=k=>parseInt(f[k],10)||0;m.telling={ramen:n("Ramen"),schuiframen:n("Schuiframen"),deuren:n("Deuren"),poorten:n("Poorten")};
+ m.stuks=m.bron==="Offerteformulier"&&(f["Ramen"]||f["Schuiframen"]||f["Deuren"])?n("Ramen")+n("Schuiframen")+n("Deuren"):null;
+ /* Naam (regels.md › Volledigheid): familienaam verplicht; maar één naam = niet zeker welke het is. */
+ m.eenNaam=m.bron!=="Vrije mail"&&m.naam&&m.naam.split(/\s+/).filter(Boolean).length<2;
+ const stad=normGem(m.plaats);
+ m.gemeente=stad||W.find(g=>new RegExp("\\b"+g.replace(/-/g,"[- ]")+"\\b","i").test(m.tekst))||"";
+ m.regioNaam=!m.gemeente?"onb":W.includes(m.gemeente)?"ja":"nee";
+ const service=/herstel|defect|kapot|stuk\b|nazicht|klink|slot\b|fabrieksfout|afspraak|technisch|garantie|sluit niet|klemt|lekt/.test(low);
+ const aann=/aanbesteding|meetstaat|bestek|prijsvraag|prijsaanvraag|gegund|calculatie|offertedienst|bouwbedrijf/.test(low);
+ const glas=/(enkel|alleen)\s+(het\s+)?glas|glas vervangen|beglazing vervangen/.test(low);
+ m.bak=aann&&m.bron==="Vrije mail"?"aann":glas?"niet":m.bron==="Offerteformulier"?(service&&(m.stuks??0)<=1?"onz":"part"):service?"serv":m.bron==="Contactformulier"&&/offerte|prijs/.test(low)?"part":"onz";
+ if(m.bron==="Offerteformulier"&&m.telling.poorten&&!m.stuks)m.bak="poort";
+ m.reden=m.bak==="onz"?(service?"Mogelijk herstelling of service":"Geen duidelijke offertevraag herkend"):m.bak==="niet"?"Lijkt enkel glas vervangen":m.bak==="poort"?"Enkel een poort: doorsturen naar Maldex":"";
+ const o=[];if(!m.naam)o.push("naam");else if(m.eenNaam)o.push("familienaam");if(!m.gsm)o.push("gsm");if(!m.email)o.push("e-mail");if(!m.straat||!m.plaats)o.push("adres");m.ontbreekt=o;}
+function badges(m){const r=[];
+ r.push(adrBadge(m));
+ if(m.bak==="part")r.push(m.ontbreekt.length?`<span class="b warn">Ontbreekt: ${esc(m.ontbreekt.join(", "))}</span>`:`<span class="b ok">Gegevens compleet${m.werfVeld?"":" (werfadres nakijken)"}</span>`);
+ r.push(regioVan(m)==="ja"?`<span class="b ok">Waasland</span>`:regioVan(m)==="nee"?`<span class="b bad">Buiten regio</span>`:`<span class="b">Regio onbekend</span>`);
+ if(m.stuks!=null)r.push(m.stuks>=8?`<span class="b ok">${m.stuks} stuks</span>`:`<span class="b">${m.stuks} ${m.stuks===1?"stuk":"stuks"}: klein</span>`);
+ r.push(klBadge(m));
+ if(m.reden)r.push(`<span class="b warn">${esc(m.reden)}</span>`);
+ if(m.hasAttachments)r.push(`<span class="b blue">Bijlagen</span>`);
+ return r.join("")}
+const kleur=m=>m.bak==="part"?(m.ontbreekt.length?"todo":"ok"):m.bak==="serv"?"na":"todo";
+/* Regio: de officiële gemeente uit het adressenregister, vergeleken met de lijst W (regels.md > Regio). Zonder register: de plaatsnaam uit de mail. */
+const W_OFF=W.concat(["beveren-kruibeke-zwijndrecht"]);
+function regioVan(m){const k=m.adrSt==="klaar"&&kand(m);if(k){const g=normGem(k.g||(k.v.split(", ")[1]||""));if(g)return W_OFF.includes(g)?"ja":"nee"}return m.regioNaam}
+const score=m=>(m.kl?.o==="bestaand"&&/^k/i.test(m.kl.c[0]?.sid||"")?4:0)+(regioVan(m)==="ja"?2:0)+(m.stuks>=8?1:0);
+function tabs(){document.getElementById("tabs").innerHTML=BAK.map(([k,l])=>`<button class="tab" role="tab" id="t-${k}" data-k="${k}" aria-selected="${k===cur}">${l}<b>${mails.filter(m=>m.bak===k).length}</b></button>`).join("")}
+function list(){const el=document.getElementById("list");const ms=mails.filter(m=>m.bak===cur).sort((a,b)=>score(b)-score(a)||String(b.receivedDateTime).localeCompare(String(a.receivedDateTime)));
+ if(!mails.length){el.innerHTML=`<p class="empty">${loading?"Mails worden geladen…":"Geen mails gevonden."}</p>`;return ms}
+ el.innerHTML=`<div class="cards">${ms.length?ms.map(m=>`<button class="card ${kleur(m)}" id="m-${esc(m.key)}" data-k="${esc(m.key)}" aria-current="${m.key===sel}"><div class="h"><span class="n ${m.isRead?"":"new"}">${esc(m.naam||m.senderName||"(onbekend)")}</span><span class="d">${fmt(m.receivedDateTime)}</span></div><div class="s">${esc(m.bron)} · ${esc(String(m.subject||"").replace(/\s*-?\s*\{Postcode:?\d*\}\s*$/i,""))}</div><div class="bs">${(m.categories||[]).map(c=>`<span class="b st">${esc(c)}</span>`).join("")}${badges(m)}</div></button>`).join(""):`<p class="empty">Geen mails in dit bakje.</p>`}</div>`+(more&&!loading?`<p class="msg err">Er staan meer dan ${MAX} mails in de Postvak IN; enkel de nieuwste ${MAX} worden getoond. Verplaats afgehandelde mails uit de Postvak IN.</p>`:"");
+ return ms}
+/* Werkgebied: ligging van de gemeenten uit de Waasland-lijst (bij benadering, voor de schets) */
+const T={beveren:[51.212,4.257],kallo:[51.252,4.276],melsele:[51.222,4.283],haasdonk:[51.183,4.237],vrasene:[51.219,4.196],verrebroek:[51.252,4.187],kieldrecht:[51.290,4.177],doel:[51.311,4.262],kruibeke:[51.170,4.310],zwijndrecht:[51.217,4.330],"sint-gillis-waas":[51.221,4.124],meerdonk:[51.265,4.137],"de-klinge":[51.274,4.094],"sint-pauwels":[51.190,4.096],stekene:[51.209,4.036],"sint-niklaas":[51.165,4.143],belsele:[51.150,4.090],nieuwkerken:[51.183,4.180],sinaai:[51.157,4.040],temse:[51.127,4.212],steendorp:[51.131,4.263],tielrode:[51.110,4.167],waasmunster:[51.105,4.085],lokeren:[51.104,3.993],moerbeke:[51.174,3.933]};
+const REF={antwerpen:[51.219,4.402],deurne:[51.213,4.463]};
+const SCH=[[51.03,4.10],[51.08,4.15],[51.11,4.175],[51.125,4.215],[51.14,4.27],[51.175,4.34],[51.20,4.385],[51.23,4.39],[51.26,4.34],[51.29,4.30],[51.31,4.27],[51.35,4.24]];
+/* De Clerck, Sint-Niklaasstraat 133, 9170 Sint-Gillis-Waas (ligging uit het adressenregister, 2026-12-06). DPATH = de D uit het logo. */
+const DC={la:51.205646,lo:4.144755},DPATH="M183.5,135.08c0,35.97-24.9,60.71-63.65,60.71h-15.91v-25.6h14.01c22.42,0,35.58-12.92,35.46-35.44-.11-19.31-16.19-35.13-35.5-35.13h-13.97s0,70.56,0,70.56h-29.58s0-72.72,0-72.72c0-12.76,10.34-23.1,23.1-23.1h22.39c38.74,0,63.65,24.56,63.65,60.71Z";
+const afst=k=>{const r=Math.PI/180,x=(k.lo-DC.lo)*r*Math.cos((k.la+DC.la)/2*r),y=(k.la-DC.la)*r,d=6371*Math.hypot(x,y);return (d<10?d.toLocaleString("nl-BE",{maximumFractionDigits:1}):Math.round(d))+" km"};
+const DLEG=`<svg width="10" height="11" viewBox="74 74 110 122" aria-hidden="true" style="margin-right:6px;vertical-align:-1px"><path d="${DPATH}" fill="var(--blue)"/></svg>`;
+/* Schets van het Waasland op de kaart: omhullende rond de gemeenten uit de lijst W, 20% ruimer. Enkel om te tonen; de regio zelf komt uit de lijst. */
+const ZONE=(()=>{const p=W.map(g=>T[g.replace(/ /g,"-")]).filter(Boolean),ca=p.reduce((s,q)=>s+q[0],0)/p.length,co=p.reduce((s,q)=>s+q[1],0)/p.length;return p.map(([la,lo])=>[ca+(la-ca)*1.2,co+(lo-co)*1.2])})();
+const BIG=["sint-niklaas","beveren","temse","lokeren","stekene","kruibeke"];
+function hullOf(p){p=p.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
+ for(const q of p){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}
+ for(const q of p.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}
+ return lo.slice(0,-1).concat(up.slice(0,-1))}
+const pth=ps=>"M"+ps.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L");
+function drawMap(){const f=document.getElementById("kaart"),m=mails.find(x=>x.key===sel);if(!f||!m)return;const W=f.clientWidth,H=f.clientHeight;if(!W||!H)return;
+ const L0=3.86,L1=4.50,B0=51.05,B1=51.38,c=.626,sc=Math.min(W/((L1-L0)*c),H/(B1-B0)),ox=(W-(L1-L0)*c*sc)/2,oy=(H-(B1-B0)*sc)/2,sm=W<440;
+ const Q=([la,lo])=>[ox+(lo-L0)*c*sc,oy+(B1-la)*sc];
+ const P=([la,lo])=>[Math.max(10,Math.min(W-10,ox+(lo-L0)*c*sc)),Math.max(10,Math.min(H-10,oy+(B1-la)*sc))];
+ const boxes=[],vrij=b=>!boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
+ const txt=(x,y,anc,t,fs,attr)=>{const w=t.length*fs*.56,x0=anc==="end"?x-w:anc==="middle"?x-w/2:x,b=[x0-2,y-fs,x0+w+2,y+4];if(!vrij(b))return "";boxes.push(b);return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anc}" font-size="${fs}" ${attr}>${esc(t)}</text>`};
+ const g=(m.gemeente||"").toLowerCase(),sch=SCH.map(P),sp=sch[5],a=m.adr.a||[],k=kand(m);
+ let pin="";
+ const top=(p,t,d)=>{const w=t.length*14*.56,x=Math.max(w/2+6,Math.min(W-w/2-6,p[0])),y=p[1]-d<18?p[1]+d+14:p[1]-d,r=txt(x,y,"middle",t,14,'font-weight="700" fill="var(--ink)"');boxes.push([p[0]-d,p[1]-d,p[0]+d,p[1]+d]);return r};
+ if(a.length){a.forEach((x,i)=>{if(i===(m.kand||0))return;const q=P([x.la,x.lo]);pin+=`<rect x="${(q[0]-5).toFixed(1)}" y="${(q[1]-5).toFixed(1)}" width="10" height="10" fill="var(--bg)" stroke="var(--dc-blue)" stroke-width="2"/>`});
+  const q=P([k.la,k.lo]);pin+=`<rect x="${(q[0]-8).toFixed(1)}" y="${(q[1]-8).toFixed(1)}" width="16" height="16" fill="var(--dc-blue)" stroke="var(--bg)" stroke-width="2"/>`+top(q,k.v.split(",")[0],14)}
+ else{const ll=T[g]||REF[g];if(ll){const q=P(ll),r=sm?16:24;pin+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${r}" fill="none" stroke="var(--dc-blue)" stroke-width="2" stroke-dasharray="5 4"/>`+top(q,"ergens in "+cap(m.gemeente),r+6)}}
+ let h=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${pth(hullOf(ZONE.map(Q)))}Z" fill="var(--zone)" stroke="var(--bg)" stroke-width="1.5" stroke-linejoin="round"/>`;
+ h+=`<path d="${pth(sch)}" fill="none" stroke="var(--water)" stroke-width="${sm?5:8}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ let lb="";
+ const pa=P(REF.antwerpen);h+=`<circle cx="${pa[0].toFixed(1)}" cy="${pa[1].toFixed(1)}" r="4" fill="var(--mut)"/>`;
+ for(const ll of Object.values(T)){const q=P(ll);h+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="2.5" fill="var(--mut)"/>`}
+ lb+=txt(pa[0]+4,pa[1]-10,"end","Antwerpen",12,'fill="var(--mut)"');
+ for(const n of BIG){if(n===g)continue;const q=P(T[n]),r=q[0]>W*.62;lb+=txt(q[0]+(r?-8:8),q[1]+4,r?"end":"start",n.replace(/(^|-)./g,s=>s.toUpperCase()),12,'fill="var(--mut)"')}
+
+ lb+=txt(sp[0]+10,sp[1]+16,"start","Schelde",12,'font-style="italic" fill="var(--waterInk)"');
+ const dp=Q([DC.la,DC.lo]);boxes.push([dp[0]-13,dp[1]-14,dp[0]+13,dp[1]+14]);
+ const dmark=`<path d="${DPATH}" transform="translate(${(dp[0]-.19*128.9).toFixed(1)} ${(dp[1]-.19*135.1).toFixed(1)}) scale(.19)" fill="var(--blue)" stroke="var(--bg)" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>`;
+ f.innerHTML=h+pin+dmark+lb+"</svg>"}
+const ro=new ResizeObserver(()=>drawMap());
+function diff(klant,off){const ks=new Set(String(klant).toLowerCase().split(/[\s,]+/));return off.split(/(\s+|,)/).map(t=>/^[\s,]*$/.test(t)||ks.has(t.toLowerCase())?esc(t):`<mark>${esc(t)}</mark>`).join("")}
+const ADR="De-clerck MCP Vlaams adressenregister";
+const cap=t=>String(t||"").replace(/(^|[\s-])\p{L}/gu,x=>x.toUpperCase());
+const OO={gevonden:["ok","Adres gevonden"],voorstel:["warn","Adres: voorstel"],enkel_straat:["warn","Huisnummer niet gevonden"],niet_gevonden:["bad","Adres niet gevonden"],onvoldoende_gegevens:["warn","Adres onvolledig"]};
+const kand=m=>m.adr?.a?.[m.kand||0];
+const https=u=>/^https:\/\//.test(u||"")?u:"";
+let adrUit=null;
+function adrInput(m){const st=m.straat||"";if(!st)return null;
+ let hn=m.huisnr||"",bus="";const b=hn.match(/^(\S+?)\s*(?:bus|b\.|\/)\s*(\S+)$/i);if(b){hn=b[1];bus=b[2]}
+ const x={straat:st};if(hn)x.huisnummer=hn;if(bus)x.busnummer=bus;if(m.postcode)x.postcode=m.postcode;if(m.plaats)x.plaats=m.plaats;return x}
+const wacht=ms=>new Promise(r=>setTimeout(r,ms));
+let adrOk=false;
+/* Het adressenregister weigert tijdelijk (429) als er te veel vragen kort na elkaar komen: wachten en opnieuw proberen. */
+const is429=e=>e?.code==="rate_limited"||/\b429\b|te veel|too many/i.test(String(e?.message||""));
+async function vraagRegister(inp){const pauze=[2500,7000,15000];for(let n=0;;n++){try{return await mcp.callTool(ADR,"adres_controleren",inp)}catch(e){if(n>=pauze.length||!(e?.retryable||is429(e)))throw e;await wacht((e.retryAfterMs||pauze[n])+Math.random()*1000)}}}
+let adrHervat=null;
+async function checkAdres(m,klik){const inp=adrInput(m);if(!inp||m.adrSt==="bezig"||m.adrSt==="klaar"||(adrUit&&!(klik&&adrUit==="toestemming")))return;m.adrSt="bezig";m.adrErr=null;m.adrDetail=null;render();
+ try{const r=await vraagRegister(inp);const p=r.payload&&typeof r.payload==="object"&&r.payload.oordeel?r.payload:items(r)[0]||{};
+  m.adr={o:String(p.oordeel||"niet_gevonden"),u:String(p.uitleg||""),a:(Array.isArray(p.adressen)?p.adressen:[]).filter(x=>x&&x.volledigAdres).map(x=>({v:String(x.volledigAdres),g:String(x.gemeente||""),la:+x.lat,lo:+x.lng,maps:https(x.googleMaps),sv:https(x.streetView)}))};m.adrSt="klaar";
+  if(!adrOk){adrOk=true;if(adrUit==="toestemming"){adrUit=null;mails.forEach(x=>{if(x.adrSt==="fout"&&x.adrErr==="upstream_error")x.adrSt=null});render();checkAll()}}}
+ catch(e){m.adrSt="fout";m.adrErr=is429(e)?"druk":(e?.code||"onbekend");m.adrDetail=[e?.code,e?.message].filter(Boolean).join(" · ").replace(/\/mcp\/[^\s"']+/g,"/mcp/…").slice(0,400);try{console.warn("adrescontrole",e)}catch{}
+  if(["server_not_connected","blocked_by_policy","not_in_manifest"].includes(e?.code))adrUit=e.code;else if(!adrOk&&["upstream_error","approval_required"].includes(e?.code))adrUit="toestemming"}
+ render()}
+/* Eén adres tegelijk, met een korte pauze ertussen. Blijft het register "te druk", dan stopt de app en probeert ze het over een minuut opnieuw. */
+async function checkAll(){if(adrHervat)return;const q=mails.filter(m=>!m.adrSt&&adrInput(m));let i=0;
+ while(i<q.length&&!adrUit){const m=q[i++];await checkAdres(m);if(m.adrErr==="druk"){adrHervat=setTimeout(()=>{adrHervat=null;mails.forEach(x=>{if(x.adrSt==="fout"&&x.adrErr==="druk")x.adrSt=null});render();checkAll()},60000);break}await wacht(700)}
+ if(adrUit)render()}
+function adrErrText(c){switch(c){
+ case"toestemming":return`claude.ai moet eerst jouw toestemming vragen om adressen op te zoeken via de connector "${ADR}". Klik op Adrescontrole toestaan en kies daarna Toestaan in het venster van claude.ai.`;
+ case"server_not_connected":return`De adrescontrole werkt pas als de connector "${ADR}" gekoppeld is aan jouw Claude-account (claude.ai, Instellingen, Connectors).`;
+ case"needs_reauth":return`De verbinding met "${ADR}" is verlopen. Verbind opnieuw in claude.ai, Instellingen, Connectors.`;
+ case"not_in_manifest":case"approval_required":case"consent_required":return"De adrescontrole is niet toegestaan voor deze pagina. Zet ze terug aan bij de connectors van deze pagina in claude.ai en klik op Vernieuwen.";
+ case"blocked_by_policy":return"Je organisatie laat de adrescontrole niet toe voor jou.";
+ case"druk":return"Het adressenregister krijgt even te veel vragen. De app probeert het binnen een minuut vanzelf opnieuw; je kan ook zelf op Opnieuw opzoeken klikken.";
+ case"server_unavailable":case"upstream_error":case"timeout":case"rate_limited":return"Het adressenregister antwoordde niet. Probeer het straks opnieuw.";
+ case"tool_error":return"Het adressenregister gaf een fout bij dit adres. Probeer het straks opnieuw.";
+ default:return"De adrescontrole gaf een fout ("+c+"). Probeer het straks opnieuw."}}
+function adrBadge(m){if(m.adrSt==="klaar"){const s=OO[m.adr.o]||["warn",m.adr.o];return `<span class="b ${s[0]}">${esc(s[1])}</span>`}if(m.adrSt==="bezig")return `<span class="b">Adres wordt opgezocht…</span>`;return ""}
+function adrTd(m){if(m.adrSt!=="klaar")return st(m.adres);const o=m.adr.o,c=(OO[o]||["warn"])[0];return `<span class="b ${c}">${o==="gevonden"?"gevonden":o==="niet_gevonden"?"niet gevonden":"nakijken"}</span>`}
+function adresSec(m){if(!m.adres)return "";const gq=encodeURIComponent(m.adres);
+ const head=(b,body)=>`<div class="sec"><div class="vh"><h3>Adrescontrole</h3>${b}</div>${body}</div>`;
+ if(!adrInput(m))return head("",`<p class="uitleg">${esc(m.adres)}</p><p class="small">Geen straat herkend in de mail. <a href="https://www.google.com/maps/search/?api=1&query=${gq}">Zoek in Google Maps ↗</a></p>`);
+ if(m.adrSt==="fout"||(!m.adrSt&&adrUit))return head(`<span class="b">Niet opgezocht</span>`,`<p class="uitleg">${esc(m.adres)}</p><p class="msg err" style="margin:0">${esc(adrErrText(m.adrErr||adrUit))}</p>${m.adrDetail?`<p class="small">Technische details: ${esc(m.adrDetail)}</p>`:""}${adrUit==="toestemming"?`<div class="row" style="margin-top:10px"><button class="dc-btn" data-do="adrretry">Adrescontrole toestaan</button></div>`:adrUit?"":`<div class="row" style="margin-top:10px"><button class="dc-btn dc-btn--outline" data-do="adrretry">Opnieuw opzoeken</button></div>`}<div class="links"><a href="https://www.google.com/maps/search/?api=1&query=${gq}">Zoek in Google Maps ↗</a></div>`);
+ if(m.adrSt!=="klaar")return head(`<span class="b">Bezig…</span>`,`<p class="uitleg">${esc(m.adres)}</p><p class="small">Het adres wordt opgezocht in het Vlaamse adressenregister.</p>`);
+ const a=m.adr,k=kand(m),s=OO[a.o]||["warn",a.o],off=k&&k.v.split(", ")[1]?.slice(5),fus=off&&m.gemeente&&!off.toLowerCase().includes(m.gemeente.toLowerCase());
+ const lbl=`Schets van het werkgebied. ${k?"Het adres":"De gemeente "+cap(m.gemeente)} ligt ${regioVan(m)==="ja"?"binnen":"buiten"} het werkgebied.`;
+ const kaart=k||T[m.gemeente]||REF[m.gemeente];
+ return head(`<span class="b ${s[0]}">${esc(s[1])}</span>`,`<p class="uitleg">${esc(a.u)}</p>
+ <div class="cmp2"><div><em>Klant schreef</em><strong>${esc(m.adres)}</strong></div><div><em>Adressenregister</em><strong>${k?diff(m.adres,k.v):`<span class="none">${a.o==="enkel_straat"?"Straat bestaat, huisnummer niet":a.o==="onvoldoende_gegevens"?"Te weinig gegevens":"Niet gevonden"}</span>`}</strong></div></div>
+ ${a.a.length>1?`<fieldset class="kand"><legend>Het register kent ${a.a.length} adressen die passen. Kijk na welk het juiste is:</legend>${a.a.map((x,i)=>`<label><input type="radio" name="kand" value="${i}" ${i===(m.kand||0)?"checked":""}><span>${esc(x.v)}</span></label>`).join("")}</fieldset>`:""}
+ ${fus?`<p class="fusie">Officieel heet de gemeente ${esc(off)}.</p>`:""}
+ ${kaart?`<div class="fig map" id="kaart" role="img" aria-label="${esc(lbl)}"></div>
+ <div class="legend"><span>${k?`<i style="background:var(--dc-blue)"></i>adres uit het register`:`<i style="border:2px dashed var(--dc-blue);border-radius:50%"></i>enkel de gemeente is gekend`}</span>${a.a.length>1?`<span><i style="outline:2px solid var(--dc-blue);outline-offset:-2px"></i>ander passend adres</span>`:""}<span><i style="background:var(--zone);outline:1px solid var(--line)"></i>Waasland (schets)</span><span>${DLEG}De Clerck</span></div>${k&&isFinite(k.la)?`<p class="small" style="margin-top:4px">± ${afst(k)} van De Clerck, in vogelvlucht.</p>`:""}`:""}
+ <div class="links"><a href="${k&&k.maps?esc(k.maps):"https://www.google.com/maps/search/?api=1&query="+gq}">Kaart in Google Maps ↗</a>${k&&k.sv?`<a href="${esc(k.sv)}">Street View ↗</a>`:""}</div>
+ <p class="small">Bron: Vlaams adressenregister. De kaart is een schets met de echte ligging; Google-kaart en Street View openen in de browser. Adressen buiten Vlaanderen staan niet in het register.</p>`)}
+/* Klant opzoeken in Admin2Win, enkel lezen. Regels: mailboxes/offertes/regels.md › Klant.
+   Eerst op e-mail (enkel exacte treffers tellen), dan op naam. Admin2Win zoekt niet op straat. */
+const ERP="Admin2Win (ETS Informatics)"; // DOSSIER staat bij de instellingen bovenaan
+let erpUit=null,erpOk=false;
+const nrm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").trim();
+async function vraagErp(zoek){const inp={dossier:DOSSIER,zoek,perPagina:10},go=()=>mcp.callTool(ERP,"klanten_zoeken",inp);let r;
+ try{r=await go()}catch(e){if(!e?.retryable)throw e;await wacht((e.retryAfterMs||1500)+Math.random()*800);r=await go()}
+ const p=r.payload&&typeof r.payload==="object"&&!Array.isArray(r.payload)?r.payload:items(r)[0]||{};
+ const c=(Array.isArray(p.customers)?p.customers:[]).map(x=>({code:String(x.id||""),naam:String(x.fullName||x.name||""),gem:String(x.place||""),pc:String(x.zipCode||"").replace(/^B-/i,""),mail:String(x.eMail||""),sid:String(x.customerStatus?.id||""),status:String(x.customerStatus?.description||x.customerStatus?.id||"").toLowerCase()}));
+ return {total:+p.total||c.length,c}}
+async function checkKlant(m,klik){if(m.klSt==="bezig"||m.klSt==="klaar"||(erpUit&&!(klik&&erpUit==="toestemming")))return;
+ const raw=typeof m.email==="string"?m.email:(m.email?.address||""),intern=/@de-clerck\.be\s*$/i.test(raw);
+ const em=intern?"":nrm(raw),nm=intern&&m.bron==="Vrije mail"?"":String(m.naam||"").trim();
+ if(!/@/.test(em)&&nm.length<2){m.kl={o:"geen",c:[]};m.klSt="klaar";render();return}
+ m.klSt="bezig";m.klErr=null;m.klDetail=null;render();
+ try{let k={o:"nieuw",c:[],via:"",total:0};
+  if(/@/.test(em)){const r=await vraagErp(em),ex=r.c.filter(x=>nrm(x.mail).split(/[;,\s]+/).includes(em));
+   if(ex.length)k={o:ex.length===1?"bestaand":"onzeker",c:ex,via:"e-mail",total:ex.length}}
+  if(k.o==="nieuw"&&nm.length>=2){const r=await vraagErp(nm);if(r.c.length)k={o:"onzeker",c:r.c,via:"naam",total:r.total}}
+  m.kl=k;m.klSt="klaar";
+  if(!erpOk){erpOk=true;if(erpUit==="toestemming"){erpUit=null;mails.forEach(x=>{if(x.klSt==="fout")x.klSt=null});render();klantAll()}}}
+ catch(e){m.klSt="fout";m.klErr=e?.code||"onbekend";m.klDetail=[e?.code,e?.message].filter(Boolean).join(" · ").slice(0,400);try{console.warn("klant opzoeken",e)}catch{}
+  if(["server_not_connected","blocked_by_policy","not_in_manifest"].includes(e?.code))erpUit=e.code;else if(!erpOk&&["upstream_error","approval_required","consent_required"].includes(e?.code))erpUit="toestemming"}
+ render()}
+async function klantAll(){const q=mails.filter(m=>!m.klSt);let i=0;while(i<q.length&&!erpUit)await checkKlant(q[i++]);if(erpUit)render()}
+function erpErrText(c){switch(c){
+ case"toestemming":return`claude.ai moet eerst jouw toestemming vragen om klanten op te zoeken via de connector "${ERP}". Klik op Opzoeken in Admin2Win toestaan en kies daarna Toestaan in het venster van claude.ai.`;
+ case"server_not_connected":return`Het opzoeken van klanten werkt pas als de connector "${ERP}" gekoppeld is aan jouw Claude-account (claude.ai, Instellingen, Connectors).`;
+ case"needs_reauth":return`De verbinding met Admin2Win is verlopen. Verbind opnieuw in claude.ai, Instellingen, Connectors.`;
+ case"not_in_manifest":case"approval_required":case"consent_required":return"Klanten opzoeken is niet toegestaan voor deze pagina. Zet het terug aan bij de connectors van deze pagina in claude.ai en klik op Vernieuwen.";
+ case"blocked_by_policy":return"Je organisatie laat Admin2Win niet toe voor jou.";
+ case"server_unavailable":case"upstream_error":case"timeout":case"rate_limited":return"Admin2Win antwoordde niet. Probeer het straks opnieuw.";
+ case"tool_error":return"Admin2Win gaf een fout bij het opzoeken. Heb je rechten op dossier "+DOSSIER+"? Probeer het straks opnieuw.";
+ default:return"Het opzoeken in Admin2Win gaf een fout ("+c+"). Probeer het straks opnieuw."}}
+function klBadge(m){if(m.klSt==="bezig")return `<span class="b">Klant wordt opgezocht…</span>`;
+ if(m.klSt!=="klaar")return `<span class="b">Klant: nagaan in ERP</span>`;
+ const k=m.kl,n=k.c.length;
+ if(k.o==="bestaand"){const x=k.c[0];return `<span class="b ok">Gekend in ERP: ${esc(x.code)}${x.status?" ("+esc(x.status)+")":""}</span>`}
+ if(k.o==="onzeker")return `<span class="b warn">Klant onzeker: ${k.total} ${k.total===1?"kandidaat":"kandidaten"}${k.via==="naam"?" op naam":""}</span>`;
+ if(k.o==="geen")return `<span class="b">Klant: nagaan in ERP</span>`;
+ return `<span class="b">Niet in ERP: nieuw?</span>`}
+function klantSec(m){const head=(b,body)=>`<div class="sec"><div class="vh"><h3>Klant in Admin2Win</h3>${b}</div>${body}</div>`;
+ const bron=`<p class="small">Bron: Admin2Win, dossier ${DOSSIER} (testomgeving). Enkel gelezen: er wordt niets aangemaakt of gewijzigd. Admin2Win zoekt op e-mail, naam en gemeente, niet op straat.</p>`;
+ if(m.klSt==="fout"||(!m.klSt&&erpUit))return head(`<span class="b">Niet opgezocht</span>`,`<p class="msg err" style="margin:0">${esc(erpErrText(m.klErr||erpUit))}</p>${m.klDetail?`<p class="small">Technische details: ${esc(m.klDetail)}</p>`:""}${erpUit==="toestemming"?`<div class="row" style="margin-top:10px"><button class="dc-btn" data-do="klretry">Opzoeken in Admin2Win toestaan</button></div>`:erpUit?"":`<div class="row" style="margin-top:10px"><button class="dc-btn dc-btn--outline" data-do="klretry">Opnieuw opzoeken</button></div>`}`);
+ if(m.klSt!=="klaar")return head(`<span class="b">Bezig…</span>`,`<p class="small">De klant wordt opgezocht in Admin2Win.</p>`);
+ const k=m.kl,n=k.c.length;let u;
+ if(k.o==="bestaand")u=`Eén fiche in Admin2Win heeft hetzelfde e-mailadres (${esc(m.email)}).`;
+ else if(k.o==="onzeker"&&k.via==="e-mail")u=`${n} fiches in Admin2Win hebben hetzelfde e-mailadres (${esc(m.email)}). Mogelijk een dubbel in het ERP. Kijk na welke de juiste is.`;
+ else if(k.o==="onzeker")u=`Geen fiche met dit e-mailadres. Op de naam "${esc(m.naam)}" vindt Admin2Win ${k.total} ${k.total===1?"fiche":"fiches"}. Een naam alleen is geen bevestiging: kijk na of het dezelfde persoon is.${k.total>n?` Hieronder de eerste ${n}.`:""}`;
+ else if(k.o==="geen")u=`Geen naam of e-mail van de klant gevonden om op te zoeken (bv. een doorgestuurde mail). Zoek zelf op in Admin2Win.`;
+ else u=`Geen fiche gevonden op e-mail of naam. Waarschijnlijk een nieuwe klant.`;
+ const li=k.c.map(x=>`<li class="${k.o==="bestaand"?"ok":""}"><strong>${esc(x.naam||"(geen naam)")}</strong> · klantcode ${esc(x.code)}<span>${esc([[x.pc,x.gem].filter(Boolean).join(" "),x.status,x.mail].filter(Boolean).join(" · "))}</span></li>`).join("");
+ const b={bestaand:["ok","Gekend in ERP"],onzeker:["warn","Onzeker"],nieuw:["","Niet gevonden"],geen:["","Niet opgezocht"]}[k.o];
+ return head(`<span class="b ${b[0]}">${b[1]}</span>`,`<p class="uitleg">${u}</p>${li?`<ul class="kl">${li}</ul>`:""}${bron}`)}
+/* ===== Klant en project aanmaken in Admin2Win. Regels: mailboxes/offertes/regels.md › ERP-project aanmaken =====
+   Codes uit ts2 (keuzelijst_lezen, 2026-12-13): projecttype PR = particuliere renovatie, PVER = particuliere verbouwing,
+   PN = particuliere nieuwbouw; projectstatus 15 = gevalideerd, 5 = offerte opmaken. */
+const PTYPES=[["PR","PARTICULIERE RENOVATIE"],["PVER","PARTICULIERE VERBOUWING"],["PN","PARTICULIERE NIEUWBOUW"]];
+const PSTAT=[[15,"GEVALIDEERD (renovatie: opmeting inplannen)"],[5,"OFFERTE OPMAKEN (nieuwbouw/verbouwing met plannen)"]];
+const PARTIKEL=/^(van|vande|vanden|vander|vd|de|den|der|du|le|la|d'|t'|ter|ten|op|in|el|al|ben)$/i;
+/* Naam: ACHTERNAAM in hoofdletters, dan voornaam. Volgorde in het formulier is niet zeker: Fie kijkt na. */
+/* Lezing A: eerste woord = voornaam ("Lore Maes"). Lezing B: laatste woord = voornaam ("Peeters Marc", "Van Damme Tom").
+   Begint de naam met een tussenvoegsel (Van, De, …), dan eerst lezing B. Met de knop "wisselen" kiest Fie de andere. */
+function naamVoorstel(n,om){const p=String(n||"").trim().split(/\s+/).filter(Boolean);if(p.length<2)return {v:p.join(" ").toUpperCase()};
+ const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1).toLowerCase();const b=PARTIKEL.test(p[0])!==!!om;
+ return b?{v:p.slice(0,-1).join(" ").toUpperCase()+" "+cap1(p[p.length-1])}:{v:p.slice(1).join(" ").toUpperCase()+" "+cap1(p[0])}}
+/* Gsm altijd +32 met spaties: +32 475 92 37 30. */
+function gsmFmt(s){let d=String(s||"").replace(/[^\d+]/g,"");if(d.startsWith("+32"))d="0"+d.slice(3);else if(d.startsWith("0032"))d="0"+d.slice(4);else if(/^32\d{9}$/.test(d))d="0"+d.slice(2);
+ if(/^04\d{8}$/.test(d)){const x=d.slice(1);return {v:`+32 ${x.slice(0,3)} ${x.slice(3,5)} ${x.slice(5,7)} ${x.slice(7)}`,ok:true}}
+ if(/^0[1-9]\d{7}$/.test(d)){const x=d.slice(1);return {v:"2349".includes(x[0])?`+32 ${x[0]} ${x.slice(1,4)} ${x.slice(4,6)} ${x.slice(6)}`:`+32 ${x.slice(0,2)} ${x.slice(2,4)} ${x.slice(4,6)} ${x.slice(6)}`,ok:true}}
+ return {v:String(s||"").trim(),ok:false}}
+const aantalTekst=m=>{const t=m.telling||{},r=[];if(t.ramen)r.push(t.ramen+"R");if(t.schuiframen)r.push(t.schuiframen+"SCHR");if(t.deuren)r.push(t.deuren+(t.deuren===1?" deur":" deuren"));return r.join("/ ")};
+function erpDefault(m){const k=m.adrSt==="klaar"&&["gevonden","voorstel"].includes(m.adr.o)?kand(m):null,off=k?k.v.split(", "):null;
+ const nv=naamVoorstel(m.naam,m.naamOm),g=gsmFmt(m.gsm),typ=String(m.f?.["Type"]||"").toLowerCase();
+ return {naam:nv.v,straat:off?off[0]:cap([m.straat,m.huisnr].filter(Boolean).join(" ").toLowerCase()),postcode:(off&&off[1]?.match(/^\d{4}/)?.[0])||m.postcode||"",gemeente:(m.plaats||"").toUpperCase(),
+  gsm:g.v,email:m.email||"",taal:"Nederlands",status:"klant",oms:/nieuwbouw/.test(typ)?"Nieuwbouw":/renov|verbouw/.test(typ)?(m.telling&&m.telling.schuiframen&&!m.telling.ramen&&!m.telling.deuren?"Renovatie schuifraam":"Renovatie"):"",
+  type:/nieuwbouw/.test(typ)?"PN":"PR",pst:/nieuwbouw/.test(typ)?5:15,_gsmOk:g.ok,_adrReg:!!k}}
+const erpVal=m=>Object.assign(erpDefault(m),m.erpEdit||{});
+const bestaand=m=>m.klSt==="klaar"&&m.kl.o==="bestaand"?m.kl.c[0]:null;
+function erpSec(m){if(m.bak!=="part")return "";
+ const head=(b,body)=>`<div class="sec"><div class="vh"><h3>Klant en project in Admin2Win</h3>${b}</div>${body}</div>`;
+ if(m.ontbreekt.length)return head(`<span class="b warn">Nog niet</span>`,`<p class="uitleg">Eerst ontbrekende gegevens vragen: ${esc(m.ontbreekt.join(", "))}. Daarna stelt de app de klant- en projectfiche voor.</p>`);
+ const v=erpVal(m),b=bestaand(m),inp=(id,lab,val,extra="")=>`<label for="e-${id}">${lab}</label><input id="e-${id}" data-e="${id}" value="${esc(val)}" autocomplete="off"${extra}>`;
+ const selx=(id,lab,opts,val)=>`<label for="e-${id}">${lab}</label><select id="e-${id}" data-e="${id}">${opts.map(([c,t])=>`<option value="${esc(c)}"${String(c)===String(val)?" selected":""}>${esc(t)}</option>`).join("")}</select>`;
+ const bezig=m.adrSt==="bezig"||m.klSt==="bezig"||!m.klSt;
+ const klant=b?`<h4>Klant</h4><p style="grid-column:1/-1;margin:0;font-size:15px">Bestaande klant <strong>${esc(b.code)}</strong> ${esc(b.naam)}: er wordt geen nieuwe klant aangemaakt.</p>`:
+  `<h4>Nieuwe klant</h4>${inp("naam","Naam",v.naam)}<span></span><div class="wide"><button class="dc-btn dc-btn--outline" data-do="swap" type="button">Voor- en achternaam wisselen</button></div>
+  ${inp("straat","Straat en nr",v.straat)}${inp("postcode","Postcode",v.postcode,' inputmode="numeric"')}${inp("gemeente","Woonplaats",v.gemeente)}${inp("gsm","Gsm",v.gsm,' inputmode="tel"')}${inp("email","E-mail",v.email,' inputmode="email"')}
+  ${selx("taal","Taal",[["Nederlands","N (Nederlands)"],["Frans","F (Frans)"],["Engels","E (Engels)"]],v.taal)}<label>Status</label><span>KLANT</span>`;
+ const tips=[!b&&"Naam: ACHTERNAAM in hoofdletters, dan voornaam. De volgorde in het formulier is niet zeker: kijk na.",!b&&!v._gsmOk&&"Gsm niet herkend als Belgisch nummer: schrijf het als +32 475 92 37 30.",!b&&!v._adrReg&&"Adres nog niet bevestigd door het adressenregister: kijk de schrijfwijze na.",m.klSt==="klaar"&&m.kl.o==="onzeker"&&"Klant onzeker in Admin2Win: kijk de kandidaten hierboven na vóór je een nieuwe klant aanmaakt."].filter(Boolean);
+ const res=m.proef?`<div class="res ${m.proef.err?"err":"ok"}">${m.proef.html}</div>`:"";
+ return head(`<span class="b ${bezig?"":"ok"}">${bezig?"Bezig met opzoeken…":"Voorstel"}</span>`,`<p class="uitleg">Voorstel volgens de werkwijze van Fie. Pas aan waar nodig; ${FUNCTIES.erpAanmaken?"aanmaken gebeurt pas na je klik.":"in deze test wordt enkel een proef gedaan: er wordt niets aangemaakt."}</p>
+ <div class="frm">${klant}<h4>Project${b?"":" (vanuit de nieuwe klant)"}</h4>${inp("oms","Omschrijving",v.oms)}${selx("type","Projecttype",PTYPES,v.type)}${selx("pst","Projectstatus",PSTAT,v.pst)}<label>Adres</label><span>werfadres = adres van de klant</span></div>
+ ${tips.length?`<ul class="kl">${tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}
+ <div class="row" style="margin-top:14px">${FUNCTIES.erpProef?`<button class="dc-btn" data-do="proef" type="button"${m.proefBezig?" disabled":""}>${m.proefBezig?"Proef loopt…":"Proef in Admin2Win ("+DOSSIER+")"}</button>`:""}<button class="dc-btn dc-btn--outline" type="button" disabled title="Nog niet vrijgegeven">Aanmaken: nog niet vrijgegeven</button></div>
+ ${res}<p class="small">Btw-% en belastingscode kan de koppeling niet invullen: die staan bij de stappen hieronder. Bron: Admin2Win, dossier ${DOSSIER} (testomgeving).</p>`)}
+function lees(r){return r&&r.payload&&typeof r.payload==="object"?r.payload:items(r)[0]||{}}
+async function doeProef(m){if(m.proefBezig)return;m.proefBezig=true;m.proef=null;detail();const v=erpVal(m),b=bestaand(m);let html="",err=false;
+ try{let code=b?b.code:"";
+  if(!b){const p=lees(await mcp.callTool(ERP,"klant_aanmaken",{dossier:DOSSIER,naam:v.naam,straat:v.straat,postcode:v.postcode,gemeente:v.gemeente,gsm:v.gsm,email:v.email,taal:v.taal,status:v.status,proef:true}));
+   const c=p.customer||{},ci=p.city||{};code=String(p.expectedCustomerId||"");
+   html+=`<p style="margin:0 0 6px"><strong>Klant</strong>: Admin2Win zou klant <strong>${esc(code||"?")}</strong> aanmaken: ${esc(c.name||v.naam)}, ${esc(c.address1||"")}, ${esc([ci.zipCode,ci.place].filter(Boolean).join(" "))}${ci.country?.name?", "+esc(ci.country.name):""}; gsm ${esc(c.mobile||"")}; ${esc(c.email||"")}; status ${esc(p.status?.description||"")}; taal ${esc(c.language||"")}.</p>`;
+   if(p.newCity)html+=`<p style="margin:0 0 6px;color:var(--warn)">Deze woonplaats bestaat nog niet in Admin2Win. Kijk postcode en woonplaats na.</p>`;
+   const w=[p.warning,p.warnings,p.message,p.duplicates&&"Mogelijke dubbele klant"].flat().filter(x=>typeof x==="string"&&x);if(w.length)html+=`<p style="margin:0 0 6px;color:var(--warn)">${w.map(esc).join("<br>")}</p>`}
+  const q=lees(await mcp.callTool(ERP,"project_schrijven",{actie:"aanmaken",dossier:DOSSIER,klant:code,omschrijving:v.oms,type:v.type,projectstatus:+v.pst,proef:true}));const pr=q.project||{};
+  html+=`<p style="margin:0"><strong>Project</strong>: voor klant ${esc(pr.customerId||code)}, omschrijving "${esc(pr.description||v.oms)}", type ${esc(pr.projectTypeId||v.type)}, projectstatus ${esc(String(pr.projectStatusId??v.pst))}.</p><p class="small" style="margin-top:6px">Proef: er is niets aangemaakt in Admin2Win.</p>`}
+ catch(e){err=true;html=`<p style="margin:0">De proef lukte niet: ${esc(e?.code==="tool_error"?(e.message||"fout van Admin2Win"):erpErrText(e?.code||"onbekend"))}</p>`;try{console.warn("proef",e)}catch{}}
+ m.proefBezig=false;m.proef={html,err};detail()}
+/* ===== Wat Fie nog zelf doet (regels.md › Wat Fie nog zelf doet). Bewaard in de database van deze pagina. ===== */
+function stappen(m){const v=erpVal(m),an=v.naam.split(" ").filter(w=>w===w.toUpperCase()).join(" ")||v.naam,a=aantalTekst(m);return [
+ ["btw","Btw-% in het project","6 % als de woning ouder is dan 10 jaar (bij twijfel Google Maps). De koppeling kan dit niet invullen.",""],
+ ["belasting","Belastingscode Particulier op de klantfiche","Nakijken: de koppeling zet de standaardcode.",""],
+ ["voorcalc","Voorcalculatie: voorlopige opmeting",`Uurcode 0008, "VOORLOPIGE OPMETING: ${a||"aantal"}". Zo weet Jessica hoeveel tijd ze moet voorzien.`,"later automatiseren?"],
+ ["opmeting","Opmetingsdocument (Bestandsbeheer, Word naar pdf)",`Aantal in fluo: "${a||"aantal"}".`,"later automatiseren?"],
+ ["onenote","OneNote in SharePoint",`"projectnummer ${an} ${v.gemeente}". Sectie met het projectnummer; pagina's VOORLOPIGE OPMETING (pdf), FOTO'S, DEFINITIEVE OPMETING.`,"later automatiseren?"],
+ ["url","Link van de OneNote in het project (URL)","",""],
+ ["mail","Aanvraagmail in Bestandsbeheer › prijsaanvraag","","later automatiseren?"],
+ ["antwoord","Klant antwoorden: ontvangstbevestiging","Sjabloon voor renovatie (sjablonen.md).","via de app, na vrijgave"],
+ ["archief","Mail archiveren","","via de app, na vrijgave"]]}
+let db=null,dbKlaar=false;
+const hid=s=>{let h=0xcbf29ce484222325n;for(const c of String(s))h=BigInt.asUintN(64,(h^BigInt(c.codePointAt(0)))*0x100000001b3n);return h.toString(16)};
+async function laadStappen(m){if(!db||m.stDone!==undefined)return;m.stDone=null;try{const s=await db.doc("stappen/"+hid(m.imid||m.key)).get();m.stDone=s.exists?{...(s.data().done||{})}:{}}catch(e){m.stDone={};m.stErr=true}if(sel===m.key)detail()}
+async function bewaarStap(m,k,v){m.stDone=m.stDone||{};m.stDone[k]=v;try{await db.doc("stappen/"+hid(m.imid||m.key)).set({done:m.stDone,onderwerp:String(m.subject||"").slice(0,120),gewijzigd:new Date().toISOString()})}catch(e){m.stErr=true;detail()}}
+function stappenSec(m){if(m.bak!=="part"||m.ontbreekt.length)return "";const d=m.stDone||{};
+ const info=!db?(dbKlaar?"Afvinken wordt in deze weergave niet bewaard.":"Bezig met laden…"):m.stErr?"Afvinken kon niet bewaard worden.":m.stDone===null||m.stDone===undefined?"Bezig met laden…":"Wordt bewaard voor deze aanvraag.";
+ return `<div class="sec"><h3>Na het aanmaken: wat je nog zelf doet</h3><ul class="steps">${stappen(m).map(([k,t,s,l])=>`<li><label><input type="checkbox" data-stap="${k}"${d[k]?" checked":""}${db&&m.stDone?"":" disabled"}><span>${esc(t)}${s?`<small>${esc(s)}</small>`:""}${l?` <em>${esc(l)}</em>`:""}</span></label></li>`).join("")}</ul><p class="hint">${esc(info)} Wordt een stap geautomatiseerd, dan verdwijnt hij uit deze lijst.</p></div>`}
+const st=v=>v?`<span class="b ok">gevonden</span>`:`<span class="b bad">ontbreekt</span>`;
+// De webLink van Outlook bevat de gedeelde mailbox niet; zonder die mailbox zoekt Outlook op het web in de eigen mailbox ("mogelijk verplaatst of verwijderd").
+function owaLink(w){try{const u=new URL(w);if(u.protocol!=="https:")return"";if(/^\/owa\/?$/.test(u.pathname))u.pathname="/owa/"+BOX+"/";return u.toString()}catch(e){return""}}
+function detail(){const d=document.getElementById("det"),m=mails.find(x=>x.key===sel);
+ if(!m){d.innerHTML=`<div class="sec"><p class="empty">Kies een mail in de lijst.</p></div>`;return}
+ const href=owaLink(m.webLink||""),link=href?`<a class="dc-btn" href="${esc(href)}" target="_blank" rel="noopener">Openen in Outlook</a>`:"";
+ d.innerHTML=`<div class="sec"><h2>${esc(m.naam||m.senderName||"(onbekend)")}</h2><div style="font-size:14px;color:var(--mut)">${esc(m.bron)} · ${fmt(m.receivedDateTime)} · ${m.isRead?"gelezen in Outlook":"ongelezen in Outlook"}</div><div class="bs" style="margin-top:10px">${(m.categories||[]).map(c=>`<span class="b st">Outlook: ${esc(c)}</span>`).join("")}${badges(m)}</div><div style="margin-top:12px">${link}</div></div>
+ ${m.bron!=="Vrije mail"?`<div class="sec"><h3>Gegevens uit het formulier</h3><table><tr><td>Naam</td><td>${esc(m.naam||"-")}${m.eenNaam?`<br><span style="font-size:13px;color:var(--warn)">Maar één naam: niet zeker of het een voor- of familienaam is. Vraag de achternaam (sjabloon "vraag om extra info").</span>`:""}</td><td class="st">${m.eenNaam?`<span class="b warn">onvolledig</span>`:st(m.naam)}</td></tr><tr><td>Gsm</td><td>${esc(m.gsm||"-")}</td><td class="st">${st(m.gsm)}</td></tr><tr><td>E-mail</td><td>${esc(m.email||"-")}</td><td class="st">${st(m.email)}</td></tr><tr><td>${m.werfVeld?"Werfadres":"Adres"}</td><td>${esc(m.adres||"-")}</td><td class="st">${adrTd(m)}</td></tr>${m.werfVeld?"":`<tr><td>Werfadres</td><td>niet gevraagd in het (oude) formulier</td><td class="st"><span class="b warn">nakijken</span></td></tr>`}${m.f["Type"]?`<tr><td>Type</td><td>${esc(m.f["Type"])}</td><td></td></tr>`:""}${m.f["Gewenste uitvoeringsdatum"]?`<tr><td>Uitvoering</td><td>${esc(m.f["Gewenste uitvoeringsdatum"])}</td><td></td></tr>`:""}${m.stuks!=null||m.telling.poorten?`<tr><td>Aantal</td><td>${esc(["Ramen","Schuiframen","Deuren","Poorten"].filter(k=>m.f[k]).map(k=>m.f[k]+" "+k.toLowerCase()).join(", "))}</td><td></td></tr>`:""}${m.kennen?`<tr><td>Leerde ons kennen</td><td>${esc(m.kennen)}</td><td></td></tr>`:""}</table></div>`:""}
+ ${adresSec(m)}
+ ${klantSec(m)}
+ ${erpSec(m)}
+ ${stappenSec(m)}
+ <div class="sec"><h3>${m.bron==="Vrije mail"?"Mail":"Bericht van de klant"}</h3><div class="mail">${esc(m.bron==="Vrije mail"?m.text:(m.tekst||m.text))}</div>${m.bron!=="Vrije mail"?`<details style="margin-top:10px"><summary style="cursor:pointer;font-size:14px;color:var(--blue)">Volledige mail</summary><div class="mail" style="margin-top:8px">${esc(m.text)}</div></details>`:""}<p class="hint">Bijlagen en downloadlinks open je via Outlook.</p></div>
+ <div class="sec"><h3>Acties</h3><p style="margin:0;font-size:14px;color:var(--mut)">Conceptmails, doorsturen en niet weerhouden komen in een volgende stap, telkens pas na een klik.</p></div>`;
+ ro.disconnect();const kf=document.getElementById("kaart");if(kf)ro.observe(kf);laadStappen(m)}
+function render(){tabs();const ms=list();if(sel&&!mails.find(m=>m.key===sel&&m.bak===cur))sel=null;if(!sel&&ms[0])sel=ms[0].key;document.querySelectorAll(".card").forEach(c=>c.setAttribute("aria-current",c.dataset.k===sel));detail()}
+async function readBodies(batch){let i=0;const work=async()=>{while(i<batch.length){const m=batch[i++];try{const r=await mcp.callTool(SRV,"read_resource",{uri:m.uri});const p=r.payload&&typeof r.payload==="object"?r.payload:items(r)[0]||{};const b=p.body||{};m.html=b.contentType==="html"?String(b.content||""):"";m.text=m.html?htmlToText(m.html):String(b.content||p.bodyPreview||m.summary||"");m.imid=p.internetMessageId||"";m.categories=p.categories||[];m.conversationId=p.conversationId}catch(e){m.text=m.summary||"";m.readErr=e?.code}analyse(m);render()}};await Promise.all([work(),work(),work()])}
+async function load(reset){if(!mcp||loading)return;loading=true;if(reset){mails=[];nextOffset=0;sel=null;if(adrUit!=="toestemming")adrUit=null;if(erpUit!=="toestemming")erpUit=null}render();msg("");
+ /* De hele Postvak IN is de werklijst: alle mails worden geladen, per 25, tot MAX. Afgehandelde mails worden uit de Postvak IN verplaatst. */
+ try{const lezen=[];do{const r=await mcp.callTool(SRV,"outlook_email_search",{mailboxOwnerEmail:BOX,folderName:"Inbox",order:"newest",limit:PAGE,offset:nextOffset},{cache:{refresh:!!reset}});
+  let it=items(r);if(!it.some(x=>x.uri)){const p=r.payload;it=Array.isArray(p)?p:Array.isArray(p?.value)?p.value:Array.isArray(p?.results)?p.results:it}
+  const tail=it.find(x=>"moreResults"in x||"nextOffset"in x),got=it.filter(x=>x.uri);
+  more=!!tail?.moreResults&&got.length>0;nextOffset=tail?.nextOffset??nextOffset+got.length;
+  const batch=got.filter(g=>!mails.some(m=>m.key===g.id)).map(g=>({key:g.id,uri:g.uri,subject:g.subject,sender:g.sender,senderName:g.senderName,receivedDateTime:g.receivedDateTime,isRead:g.isRead,hasAttachments:g.hasAttachments,webLink:g.webLink,summary:g.summary,text:g.summary||""}));
+  batch.forEach(analyse);mails.push(...batch);document.getElementById("fresh").textContent=(more?"Laden… ":"Bijgewerkt om "+new Date().toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"})+" · ")+mails.length+" mails in Postvak IN";render();lezen.push(readBodies(batch))}while(more&&mails.length<MAX);
+  loading=false;render();await Promise.all(lezen);checkAll();klantAll()}
+ catch(e){loading=false;msg(errText(e),true);document.getElementById("fresh").textContent="Niet geladen";render()}}
+document.getElementById("tabs").addEventListener("click",e=>{const t=e.target.closest(".tab");if(!t)return;cur=t.dataset.k;sel=null;render()});
+document.getElementById("list").addEventListener("click",e=>{const c=e.target.closest(".card");if(!c)return;sel=c.dataset.k;render();if(innerWidth<860)document.getElementById("det").scrollIntoView({behavior:"smooth"})});
+document.getElementById("det").addEventListener("change",e=>{if(e.target.name!=="kand")return;const m=mails.find(x=>x.key===sel);if(!m)return;m.kand=+e.target.value;detail();document.querySelector(`#det input[name=kand][value="${m.kand}"]`)?.focus()});
+document.getElementById("det").addEventListener("click",e=>{if(e.target.closest("[data-do=klretry]")){const m=mails.find(x=>x.key===sel);if(!m)return;if(m.klSt==="fout")m.klSt=null;checkKlant(m,true);return}if(!e.target.closest("[data-do=adrretry]"))return;const m=mails.find(x=>x.key===sel);if(!m)return;if(m.adrSt==="fout")m.adrSt=null;checkAdres(m,true)});
+const det=document.getElementById("det"),huidig=()=>mails.find(x=>x.key===sel);
+det.addEventListener("input",e=>{const k=e.target.dataset?.e;if(!k)return;const m=huidig();if(!m)return;m.erpEdit=m.erpEdit||{};m.erpEdit[k]=e.target.value;m.proef=null;const r=det.querySelector(".res");if(r)r.remove()});
+det.addEventListener("change",e=>{const s=e.target.dataset?.stap;if(!s)return;const m=huidig();if(m)bewaarStap(m,s,e.target.checked)});
+det.addEventListener("click",e=>{const m=huidig();if(!m)return;if(e.target.closest("[data-do=swap]")){m.naamOm=!m.naamOm;if(m.erpEdit)delete m.erpEdit.naam;m.proef=null;detail();det.querySelector("[data-do=swap]")?.focus();return}
+ if(e.target.closest("[data-do=proef]")){if(!mcp)return;doeProef(m)}});
+(window.claude?.use?window.claude.use("db"):Promise.resolve(null)).then(x=>{db=x;dbKlaar=true;if(sel)detail()}).catch(()=>{dbKlaar=true;if(sel)detail()});
+document.getElementById("reload").addEventListener("click",()=>{if(!mcp){msg("Deze pagina kan je mailbox niet lezen in deze weergave. Open ze in claude.ai, aangemeld met je De Clerck-account.",true);return}load(true)});
+tabs();
+const boot=window.claude?.use?window.claude.use("mcp"):Promise.resolve(null);
+boot.then(x=>{mcp=x;if(!mcp){document.getElementById("fresh").textContent="Niet verbonden";msg("Deze pagina kan je mailbox niet lezen in deze weergave. Open ze in claude.ai, aangemeld met je De Clerck-account, met de Microsoft 365-koppeling.",true);document.getElementById("list").innerHTML=`<p class="empty">Geen verbinding met Outlook.</p>`;return}load(true)}).catch(()=>{msg("De koppeling met Outlook kon niet starten.",true)});
+}
+</script>
+</body>
+</html>

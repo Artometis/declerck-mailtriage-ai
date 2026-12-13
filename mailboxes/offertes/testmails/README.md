@@ -39,4 +39,6 @@ Voorgestelde actie: ...
 017: verzonnen voorbeeld (niet van Frederik) voor het bakje "enkel poort" (Maldex), toegevoegd op 2026-12-07. Contactformulier website.
 - 009, 014 tot 016: doorgestuurde vrije mails (particulier en aannemers)
 
+018: geanonimiseerde volledige aanvraag die Fie volledig verwerkte (werkwijze van 2026-12-07), offerteformulier website. Het verwachte resultaat bevat ook het **ERP-voorstel** (klant- en projectfiche) en de manuele stappen daarna.
+
 Waar het verwachte resultaat afhangt van een beslissing die nog niet genomen is, staat [te bevestigen].
