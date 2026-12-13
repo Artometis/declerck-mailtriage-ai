@@ -136,6 +136,29 @@ Tekst van Fie (2026-12-08):
 
 `{gemeente}` is de plaats zoals de klant ze schreef (bv. "Deurne"), niet de fusiegemeente uit het register.
 
+## Zelfde aanvraag?
+
+Als er op het werfadres al een offerte van De Clerck is (zie `regels.md` › Klant › Eerdere projecten op het werfadres). Fie vraagt eerst of het om dezelfde aanvraag gaat, om geen dubbel project te maken.
+
+Onderwerp: Uw offerteaanvraag bij De Clerck Ramen en Deuren [{referentie}]
+
+Tekst van Fie (2026-12-04):
+
+> Beste,
+>
+> Ik zie dat mijn collega {voornaam vertegenwoordiger} in {maand} een offerte aangeboden heeft voor {omschrijving}.
+> Betreft dit dezelfde aanvraag?
+> Geef me gerust een seintje.
+>
+> Uw referentie: {referentie}
+>
+> Met vriendelijke groeten,
+> {handtekening}
+
+- `{voornaam vertegenwoordiger}`, `{maand}` en `{omschrijving}` komen uit het project in Admin2Win. "Lev. en pl." wordt "het leveren en plaatsen van". Is het project van een vorig jaar, dan komt het jaar bij de maand. Zonder vertegenwoordiger: "Ik zie dat wij in {maand} …".
+- Fie schreef "Betreft dit dezelfde rolluik?". Het sjabloon zegt "aanvraag", zodat het voor elk product past; Fie mag het aanpassen.
+- Nooit een bedrag van de vorige offerte vermelden.
+
 ## Niet weerhouden
 
 Voorstel; Fie beslist of het verstuurd wordt. Geen uitleg over interne criteria (zoals "te klein"), wel kort en vriendelijk.

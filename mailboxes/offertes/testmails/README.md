@@ -40,5 +40,6 @@ Voorgestelde actie: ...
 - 009, 014 tot 016: doorgestuurde vrije mails (particulier en aannemers)
 
 018: geanonimiseerde volledige aanvraag die Fie volledig verwerkte (werkwijze van 2026-12-07), offerteformulier website. Het verwachte resultaat bevat ook het **ERP-voorstel** (klant- en projectfiche) en de manuele stappen daarna.
+019: geanonimiseerde aanvraag van een bestaande klant met al een offerte op hetzelfde adres (voorbeeld van Fie, 2026-12-04). Test de melding van eerdere projecten en het concept "Zelfde aanvraag?". Het bakje is nog [te bevestigen met Frederik].
 
 Waar het verwachte resultaat afhangt van een beslissing die nog niet genomen is, staat [te bevestigen].

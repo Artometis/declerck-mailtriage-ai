@@ -112,6 +112,7 @@ textarea.concept{width:100%;box-sizing:border-box;margin-top:10px;font:inherit;f
 .kl{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
 .kl li{border:1px solid var(--line);padding:8px 12px;font-size:15px;overflow-wrap:anywhere}
 .kl li.ok{border-color:var(--ok);background:var(--okBg)}
+.kl li.warn{border-color:var(--warn);background:var(--warnBg,#fff7e6)}
 .kl li span{display:block;font-size:13px;color:var(--mut);margin-top:2px}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.live{margin-left:0}}
 @media(max-width:520px){.cmp2{grid-template-columns:minmax(0,1fr)}.cmp2>div+div{border-left:0;border-top:1px solid var(--line)}td:first-child{width:7em}.dc-btn{width:100%}}
@@ -326,11 +327,38 @@ async function checkKlant(m,klik){if(m.klSt==="bezig"||m.klSt==="klaar"||(erpUit
   if(/@/.test(em)){const r=await vraagErp(em),ex=r.c.filter(x=>nrm(x.mail).split(/[;,\s]+/).includes(em));
    if(ex.length)k={o:ex.length===1?"bestaand":"onzeker",c:ex,via:"e-mail",total:ex.length}}
   if(k.o==="nieuw"&&nm.length>=2){const r=await vraagErp(nm);if(r.c.length)k={o:"onzeker",c:r.c,via:"naam",total:r.total}}
-  m.kl=k;m.klSt="klaar";
+  m.kl=k;m.klSt="klaar";if(k.o==="bestaand")checkProjecten(m);
   if(!erpOk){erpOk=true;if(erpUit==="toestemming"){erpUit=null;mails.forEach(x=>{if(x.klSt==="fout")x.klSt=null});render();klantAll()}}}
  catch(e){m.klSt="fout";m.klErr=e?.code||"onbekend";m.klDetail=[e?.code,e?.message].filter(Boolean).join(" · ").slice(0,400);try{console.warn("klant opzoeken",e)}catch{}
   if(["server_not_connected","blocked_by_policy","not_in_manifest"].includes(e?.code))erpUit=e.code;else if(!erpOk&&["upstream_error","approval_required","consent_required"].includes(e?.code))erpUit="toestemming"}
  render()}
+/* ===== Eerdere projecten van de klant (regels.md › Klant › Eerdere projecten op het werfadres).
+   Admin2Win zoekt projecten niet op adres: we halen de projecten van de gevonden klant op en vergelijken het adres. Geen bedragen. */
+const adrSleutel=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ij/g,"y").replace(/[^a-z0-9]/g,"");
+const MAANDEN=["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"];
+function werfSleutels(m){const s=new Set(),pc=new Set(),pl=new Set();if(m.straat)s.add(adrSleutel(m.straat+(m.huisnr||"")));if(m.postcode)pc.add(m.postcode);if(m.plaats)pl.add(adrSleutel(m.plaats));
+ const k=m.adrSt==="klaar"&&kand(m);if(k){const [st,rest]=k.v.split(", ");if(st)s.add(adrSleutel(st));const p=(rest||"").match(/\b\d{4}\b/);if(p)pc.add(p[0])}return {s,pc,pl}}
+function zelfdeAdres(m,p){const w=werfSleutels(m);if(!w.s.has(adrSleutel(p.adres)))return false;const ppc=(p.pc.match(/\d{4}/)||[])[0];
+ if(ppc&&w.pc.size)return w.pc.has(ppc);if(w.pl.size)return w.pl.has(adrSleutel(p.plaats));return true}
+async function erpCall(tool,inp){const go=()=>mcp.callTool(ERP,tool,inp);let r;try{r=await go()}catch(e){if(!e?.retryable)throw e;await wacht((e.retryAfterMs||1500)+Math.random()*800);r=await go()}
+ return r.payload&&typeof r.payload==="object"&&!Array.isArray(r.payload)?r.payload:items(r)[0]||{}}
+async function checkProjecten(m){const code=m.kl?.c?.[0]?.code;if(!code||m.proj)return;m.proj={st:"bezig",lijst:[]};
+ try{const p=await erpCall("projecten_zoeken",{dossier:DOSSIER,klant:code,perPagina:20});
+  const lijst=(Array.isArray(p.projects)?p.projects:[]).map(x=>({id:String(x.id||""),oms:String(x.description||""),adres:String(x.address||""),pc:String(x.zipCode||""),plaats:String(x.city||""),st:String(x.status||""),stOms:String(x.statusDescription||""),pst:String(x.projectStatus||""),start:String(x.startDate||"")}));
+  for(const x of lijst.filter(x=>zelfdeAdres(m,x)).slice(0,3)){try{const d=await erpCall("project_lezen",{dossier:DOSSIER,nummer:x.id});x.vt=String(d.project?.representative?.description||"");x.type=String(d.project?.projectType?.description||"")}catch(e){}}
+  m.proj={st:"klaar",lijst}}
+ catch(e){m.proj={st:"fout",lijst:[],err:e?.code||"onbekend"};try{console.warn("projecten",e)}catch{}}
+ if(sel===m.key)detail();else render()}
+const zelfdeProj=m=>m.proj?.st==="klaar"?m.proj.lijst.filter(x=>zelfdeAdres(m,x)):[];
+function maandVan(d){const t=new Date(d);if(isNaN(t))return "";return MAANDEN[t.getMonth()]+(t.getFullYear()!==new Date().getFullYear()?" "+t.getFullYear():"")}
+function omsTekst(o){let t=String(o||"").trim();const lp=/^lev\.?\s*(en|\+|&)\s*pl(aatsen|\.)?\s*/i;if(!lp.test(t))return t?`"${t}"`:"een eerdere aanvraag";t=t.replace(lp,"").toLowerCase();
+ return "het leveren en plaatsen van "+(/^\S+$/.test(t)&&!/(en|s)$/.test(t)?"een ":"")+t}
+function projSec(m){if(m.kl?.o!=="bestaand"||!m.proj)return "";
+ if(m.proj.st==="bezig")return `<p class="small">Projecten van deze klant worden opgezocht…</p>`;
+ if(m.proj.st==="fout")return `<p class="small">De projecten van deze klant konden niet opgezocht worden (${esc(m.proj.err)}). Kijk zelf na in Admin2Win of er al een project op dit adres is.</p>`;
+ const z=zelfdeProj(m),rest=m.proj.lijst.filter(x=>!z.includes(x));
+ const rij=x=>`<li class="${z.includes(x)?"warn":""}"><strong>${esc(x.id)} · ${esc(x.oms||"(geen omschrijving)")}</strong><span>${esc([[x.stOms,x.pst].filter(Boolean).join(", "),x.type,maandVan(x.start)+(x.start?" "+new Date(x.start).getFullYear():""),x.vt,[x.adres,x.plaats].filter(Boolean).join(", ")].filter(Boolean).join(" · "))}</span></li>`;
+ return `<h4 style="margin:14px 0 6px">Projecten van deze klant</h4>${z.length?`<p class="uitleg"><span class="b warn">Al ${z.length===1?"een project":z.length+" projecten"} op dit werfadres</span> Kijk na of het om dezelfde aanvraag gaat.${z.some(x=>x.st==="O")?" Fie vraagt het eerst aan de klant: zie de conceptmail.":""}</p>`:`<p class="small">Geen project van deze klant op dit werfadres.</p>`}${m.proj.lijst.length?`<ul class="kl">${[...z,...rest].slice(0,6).map(rij).join("")}</ul>`:""}${m.proj.lijst.length>6?`<p class="small">En nog ${m.proj.lijst.length-6} andere.</p>`:""}`}
 async function klantAll(){const q=mails.filter(m=>!m.klSt);let i=0;while(i<q.length&&!erpUit)await checkKlant(q[i++]);if(erpUit)render()}
 function erpErrText(c){switch(c){
  case"toestemming":return`claude.ai moet eerst jouw toestemming vragen om klanten op te zoeken via de connector "${ERP}". Klik op Opzoeken in Admin2Win toestaan en kies daarna Toestaan in het venster van claude.ai.`;
@@ -344,7 +372,7 @@ function erpErrText(c){switch(c){
 function klBadge(m){if(m.klSt==="bezig")return `<span class="b">Klant wordt opgezocht…</span>`;
  if(m.klSt!=="klaar")return `<span class="b">Klant: nagaan in ERP</span>`;
  const k=m.kl,n=k.c.length;
- if(k.o==="bestaand"){const x=k.c[0];return `<span class="b ok">Gekend in ERP: ${esc(x.code)}${x.status?" ("+esc(x.status)+")":""}</span>`}
+ if(k.o==="bestaand"){const x=k.c[0];return `<span class="b ok">Gekend in ERP: ${esc(x.code)}${x.status?" ("+esc(x.status)+")":""}</span>`+(zelfdeProj(m).length?`<span class="b warn">Al een project op dit adres</span>`:"")}
  if(k.o==="onzeker")return `<span class="b warn">Klant onzeker: ${k.total} ${k.total===1?"kandidaat":"kandidaten"}${k.via==="naam"?" op naam":""}</span>`;
  if(k.o==="geen")return `<span class="b">Klant: nagaan in ERP</span>`;
  return `<span class="b">Niet in ERP: nieuw?</span>`}
@@ -360,7 +388,7 @@ function klantSec(m){const head=(b,body)=>`<div class="sec"><div class="vh"><h3>
  else u=`Geen fiche gevonden op e-mail of naam. Waarschijnlijk een nieuwe klant.`;
  const li=k.c.map(x=>`<li class="${k.o==="bestaand"?"ok":""}"><strong>${esc(x.naam||"(geen naam)")}</strong> · klantcode ${esc(x.code)}<span>${esc([[x.pc,x.gem].filter(Boolean).join(" "),x.status,x.mail].filter(Boolean).join(" · "))}</span></li>`).join("");
  const b={bestaand:["ok","Gekend in ERP"],onzeker:["warn","Onzeker"],nieuw:["","Niet gevonden"],geen:["","Niet opgezocht"]}[k.o];
- return head(`<span class="b ${b[0]}">${b[1]}</span>`,`<p class="uitleg">${u}</p>${li?`<ul class="kl">${li}</ul>`:""}${bron}`)}
+ return head(`<span class="b ${b[0]}">${b[1]}</span>`,`<p class="uitleg">${u}</p>${li?`<ul class="kl">${li}</ul>`:""}${projSec(m)}${bron}`)}
 /* ===== Klant en project aanmaken in Admin2Win. Regels: mailboxes/offertes/regels.md › ERP-project aanmaken =====
    Codes uit ts2 (keuzelijst_lezen, 2026-12-13): projecttype PR = particuliere renovatie, PVER = particuliere verbouwing,
    PN = particuliere nieuwbouw; projectstatus 15 = gevalideerd, 5 = offerte opmaken. */
@@ -443,6 +471,11 @@ const VRAGEN={familienaam:"Is het mogelijk om mij uw achternaam door te sturen z
 const isRenovatie=m=>/renovatie|verbouw/i.test(m.f?.["Type"]||"");
 function conceptVan(m){
  /* Buiten regio: eerst vragen hoe de klant bij ons kwam (regels.md › Regio, sjablonen.md › Buiten radius). Fie beslist daarna. */
+ /* Al een offerte op het werfadres: eerst vragen of het dezelfde aanvraag is (sjablonen.md › Zelfde aanvraag?). */
+ const off=zelfdeProj(m).find(x=>x.st==="O");
+ if(off&&regioVan(m)!=="nee"){const vn=(off.vt||"").trim().split(/\s+/)[0]||"",mnd=maandVan(off.start)||"het verleden";
+  return{soort:"Zelfde aanvraag?",k:"zelfde",nota:`Op dit werfadres staat al een offerte: project ${off.id} (${off.oms}). Fie vraagt eerst of het om dezelfde aanvraag gaat, om geen dubbel project te maken.`,
+   tekst:`Beste,\n\nIk zie dat ${vn?"mijn collega "+vn:"wij"} in ${mnd} een offerte aangeboden ${vn?"heeft":"hebben"} voor ${omsTekst(off.oms)}.\nBetreft dit dezelfde aanvraag?\nGeef me gerust een seintje.\n\n${HANDTEKENING}`}}
  if(regioVan(m)==="nee"){const g=cap(m.plaats)||m.gemeente||"uw gemeente";
   return{soort:"Buiten radius",k:"radius",nota:`Het werfadres ligt buiten de regio. Fie vraagt eerst hoe de klant bij ons terechtkwam, en beslist daarna.${m.kennen?` In het formulier schreef de klant bij "Hoe heeft u De Clerck leren kennen?": "${m.kennen}".`:""}`,
    tekst:`Beste,\n\n${DANK} Normaliter valt ${g} voor ons buiten radius.\nOp welke manier bent u bij ons terechtgekomen?\n\n${HANDTEKENING}`}}
@@ -452,7 +485,7 @@ function conceptVan(m){
    tekst:`Beste,\n\n${DANK}\n\n${inl}\n\n${vr.join("\n")}\n\nAlvast bedankt.\n\n${HANDTEKENING}`}}
  if(!isRenovatie(m))return{soort:"Ontvangstbevestiging",nota:`De tekst voor het type "${m.f?.["Type"]||"onbekend"}" is nog niet beslist met Fie. Enkel renovatie en verbouwing hebben een tekst.`,tekst:""};
  return{soort:"Ontvangstbevestiging",nota:"Verstuur ze als laatste stap, nadat klant en project in Admin2Win staan.",tekst:`Beste,\n\n${DANK}\n\n${OPMETING}\n\nMijn collega Jessica neemt zo spoedig mogelijk contact op met een voorstel van opmetingsdatum.\n\n${HANDTEKENING}`}}
-function conceptSec(m){if(m.bak!=="part")return "";const c=conceptVan(m);if(!c)return "";const k=c.k||(c.soort==="Vraag om extra info"?"info":"bevestiging");
+function conceptSec(m){if(m.bak!=="part"&&!(m.bron==="Offerteformulier"&&zelfdeProj(m).some(x=>x.st==="O")))return "";const c=conceptVan(m);if(!c)return "";const k=c.k||(c.soort==="Vraag om extra info"?"info":"bevestiging");
  const tekst=m.conceptEdit?.[k]??c.tekst;
  return `<div class="sec"><h3>Conceptmail: ${esc(c.soort.toLowerCase())}</h3><p class="hint" style="margin:0 0 10px">${esc(c.nota)}</p>
  ${c.tekst?`<table><tr><td>Aan</td><td>${esc(m.email||"-")}</td></tr><tr><td>Onderwerp</td><td>${esc(ONDERWERP)}</td></tr></table>
@@ -469,10 +502,10 @@ function detail(){const d=document.getElementById("det"),m=mails.find(x=>x.key==
  ${m.bron!=="Vrije mail"?`<div class="sec"><h3>Gegevens uit het formulier</h3><table><tr><td>Naam</td><td>${esc(m.naam||"-")}${m.eenNaam?`<br><span style="font-size:13px;color:var(--warn)">Maar één naam: niet zeker of het een voor- of familienaam is. Vraag de achternaam (sjabloon "vraag om extra info").</span>`:""}</td><td class="st">${m.eenNaam?`<span class="b warn">onvolledig</span>`:st(m.naam)}</td></tr><tr><td>Gsm</td><td>${esc(m.gsm||"-")}</td><td class="st">${st(m.gsm)}</td></tr><tr><td>E-mail</td><td>${esc(m.email||"-")}</td><td class="st">${st(m.email)}</td></tr><tr><td>Werfadres</td><td>${esc(m.adres||"-")}</td><td class="st">${adrTd(m)}</td></tr>${m.f["Type"]?`<tr><td>Type</td><td>${esc(m.f["Type"])}</td><td></td></tr>`:""}${m.f["Gewenste uitvoeringsdatum"]?`<tr><td>Uitvoering</td><td>${esc(m.f["Gewenste uitvoeringsdatum"])}</td><td></td></tr>`:""}${m.stuks!=null||m.telling.poorten?`<tr><td>Aantal</td><td>${esc(["Ramen","Schuiframen","Deuren","Poorten"].filter(k=>m.f[k]).map(k=>m.f[k]+" "+k.toLowerCase()).join(", "))}</td><td></td></tr>`:""}${m.kennen?`<tr><td>Leerde ons kennen</td><td>${esc(m.kennen)}</td><td></td></tr>`:""}</table></div>`:""}
  ${adresSec(m)}
  ${klantSec(m)}
- ${m.ontbreekt.length||regioVan(m)==="nee"?conceptSec(m):""}
+ ${m.ontbreekt.length||regioVan(m)==="nee"||zelfdeProj(m).length?conceptSec(m):""}
  ${erpSec(m)}
  ${stappenSec(m)}
- ${m.ontbreekt.length||regioVan(m)==="nee"?"":conceptSec(m)}
+ ${m.ontbreekt.length||regioVan(m)==="nee"||zelfdeProj(m).length?"":conceptSec(m)}
  <div class="sec"><h3>${m.bron==="Vrije mail"?"Mail":"Bericht van de klant"}</h3><div class="mail">${esc(m.bron==="Vrije mail"?m.text:(m.tekst||m.text))}</div>${m.bron!=="Vrije mail"?`<details style="margin-top:10px"><summary style="cursor:pointer;font-size:14px;color:var(--blue)">Volledige mail</summary><div class="mail" style="margin-top:8px">${esc(m.text)}</div></details>`:""}<p class="hint">Bijlagen en downloadlinks open je via Outlook.</p></div>
  <div class="sec"><h3>Acties</h3><p style="margin:0;font-size:14px;color:var(--mut)">Doorsturen en niet weerhouden komen in een volgende stap, telkens pas na een klik.</p></div>`;
  ro.disconnect();const kf=document.getElementById("kaart");if(kf)ro.observe(kf);laadStappen(m)}

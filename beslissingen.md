@@ -2,6 +2,15 @@
 
 ## Beslissingen
 
+### 2026-12-13: Eerdere projecten op het werfadres tonen; eerst vragen of het dezelfde aanvraag is
+
+Uit een voorbeeld van Fie (2026-12-04): een bestaande klant vroeg via de website een offerte, en op hetzelfde adres stond al een offerte van maart. Fie vroeg de klant eerst of het om dezelfde aanvraag ging. De klant belde terug dat het iets anders was, en Fie maakte een nieuw project aan.
+- Is de klant gevonden, dan toont de app zijn projecten uit Admin2Win (nummer, omschrijving, status, type, datum, vertegenwoordiger, adres; **geen bedragen**). Projecten op hetzelfde werfadres krijgen een melding.
+- Staat er op dat adres al een **offerte**, dan stelt de app de conceptmail **Zelfde aanvraag?** voor met Fie's tekst (`sjablonen.md`).
+
+**Waarom via de klant:** Admin2Win zoekt projecten niet op adres (nagegaan op 2026-12-13: op straat 0 resultaten). Via de klantcode komen de projecten wel terug, met hun adres. Een project op naam van iemand anders (bv. een aannemer) vindt de app dus nog niet; Fie kijkt dat zelf na.
+**Gevolg:** de test-app mag nu ook `projecten_zoeken` en `project_lezen` van Admin2Win gebruiken. Beide lezen enkel.
+
 ### 2026-12-13: Buiten regio eerst vragen hoe de klant bij ons kwam; deelgemeenten aangevuld
 
 Uit de mail van Fie van 2026-12-08 ("Radius De Clerck"), doorgevoerd op vraag van de beheerder:
@@ -311,6 +320,10 @@ Fie krijgt een eenvoudige app met overzicht, detail en knoppen, geen chat. **Waa
 Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmails. **Waarom:** de service-mailbox volgt, en de beheerders moeten die zelf kunnen opzetten.
 
 ## Open punten
+
+- [ ] **Rolluik vervangen via het offerteformulier** (vraag aan Frederik, verstuurd op 2026-12-13): offerte (gewoon project, Particuliere renovatie), accessoires (Particuliere accessoires) of service? Hangt het af van één of meerdere rolluiken, voorzet- of ingebouwd rolluik? Nu komt zo'n mail in "onzeker (mogelijk service)" door het woord "stuk" (testmail 019).
+- [ ] **Telefonisch antwoord van een klant** (vraag van Fie, 2026-12-04): hoe duidt Fie in de app aan dat de klant telefonisch antwoordde (bv. knop "Antwoord ontvangen (telefoon)" met een notitie)? Hoort bij de statussen, die nog gebouwd moeten worden. Een nieuwe telefonische aanvraag loopt via het mailsjabloon van Tine (zie hieronder).
+- [ ] **Zelfde aanvraag:** antwoordt de klant dat het om dezelfde aanvraag gaat, wat gebeurt er dan met de bestaande offerte? (Fie)
 
 - [ ] **Radius, met Fie en Frederik** (uit de mail van Fie van 2026-12-08, één dag vóór de lijst met Frederik bevestigd werd):
   - Horen deze plaatsen erbij? **Bornem** (provincie Antwerpen); **Linkeroever** (stad Antwerpen, postcode 2050: kan enkel via de postcode, want het register geeft "Antwerpen", en Deurne of Berchem horen er niet bij); **Hulst, Sint-Jansteen, Koewacht** (Nederland, of deels in Moerbeke/Stekene: niet in het Vlaamse register, enkel op plaatsnaam).

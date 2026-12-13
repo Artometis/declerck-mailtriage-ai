@@ -135,6 +135,15 @@ Het ERP wordt enkel **gelezen**. Opzoeken maakt of wijzigt nooit een klantfiche.
 
 Loopt er al een project op het werfadres: meld het aan Fie met projectnummer, klant en status. Maak geen nieuw project voor, en laat Fie beslissen.
 
+**Eerdere projecten op het werfadres** (werkwijze van Fie, voorbeeld van 2026-12-04):
+
+- Is de klant gevonden (één fiche), dan haalt de assistent de projecten van die klant op en vergelijkt hun adres met het werfadres. Kleine verschillen in schrijfwijze tellen niet (bv. "Vijverstraat" en "Vyverstraat", hoofdletters, "B-9160" en "9160"). Admin2Win zoekt projecten niet op adres (nagegaan op 2026-12-13); een project op naam van iemand anders (bv. een aannemer) vindt de assistent dus niet.
+- Toon per project op hetzelfde adres: projectnummer, omschrijving, status, type, startdatum en vertegenwoordiger. **Geen bedragen.**
+- Is er op dat adres al een **offerte** (status offerte), dan vraagt Fie eerst aan de klant of het om dezelfde aanvraag gaat: conceptmail **Zelfde aanvraag?** (`sjablonen.md`). Status daarna: "extra info gevraagd".
+- Antwoordt de klant dat het om iets anders gaat, dan maakt Fie een nieuw project aan zoals gewoonlijk (› ERP-project aanmaken). Gaat het om dezelfde aanvraag, dan beslist Fie wat er met de offerte gebeurt [te bevestigen met Fie].
+- Een lopend of afgewerkt project op hetzelfde adres wordt enkel gemeld; de assistent stelt geen mail voor.
+- Antwoordt de klant telefonisch, dan duidt Fie dat aan in de app [hoe: te bevestigen met Fie; hoort bij de statussen].
+
 Uitkomst:
 
 - **één fiche** gevonden op e-mail of op adres (straat, huisnummer en gemeente kloppen): bestaande klant, met klantcode en naam;
