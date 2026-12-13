@@ -10,7 +10,7 @@ Offerteaanvragen komen op drie manieren binnen:
 
 | Bron | Herkenning | Wat erin staat |
 |---|---|---|
-| Offerteformulier website | onderwerp "Nieuwe offerteaanvraag van … - {postcode}" | **Sinds ± 2026-12-10:** naam, e-mail, telefoon, werf straat, werf huisnummer, werf postcode, werf stad/plaats, type, gewenste uitvoeringsdatum, aantal ramen / schuiframen / deuren / poorten, vrije tekst, "Hoe heeft u De Clerck leren kennen?", bijlagen als downloadlink. Het adres is dus het **werfadres**, met postcode. Velden voor een afwijkend facturatieadres: [nog niet gezien in een mail]. **Oudere aanvragen:** straat, huisnummer, stad/plaats zonder postcode (het onderwerp toont `{Postcode:9}`), geen apart werfadres |
+| Offerteformulier website | onderwerp "Nieuwe offerteaanvraag van … - {postcode}" | **Sinds ± 2026-12-10:** naam, e-mail, telefoon, werf straat, werf huisnummer, werf postcode, werf stad/plaats, type, gewenste uitvoeringsdatum, aantal ramen / schuiframen / deuren / poorten, vrije tekst, "Hoe heeft u De Clerck leren kennen?", bijlagen als downloadlink. Het adres is dus het **werfadres**, met postcode. Velden voor een afwijkend facturatieadres: [nog niet gezien in een mail]. **Oudere aanvragen:** straat, huisnummer, stad/plaats zonder postcode (het onderwerp toont `{Postcode:9}`). Ook dat adres was het **werfadres** (bevestigd door de beheerder, 2026-12-13) |
 | Contactformulier website | onderwerp "Nieuwe contactaanvraag van …" | naam, e-mail, telefoon, vrije tekst. Geen adresveld: een adres staat soms in de tekst |
 | Vrije mail | al de rest, vaak doorgestuurd via info@ | alles mogelijk, ook in een andere taal |
 
@@ -38,7 +38,7 @@ Te extraheren uit elke offerteaanvraag:
 | gsm | |
 | e-mail | |
 | adres | adres van de klant |
-| werfadres | adres van de werken; vaak anders dan het adres van de klant. Bij het offerteformulier: is het ingevulde adres het klantadres of het werfadres? [te bevestigen] |
+| werfadres | adres van de werken; vaak anders dan het adres van de klant. Bij het offerteformulier is het ingevulde adres het werfadres, zowel in het nieuwe als in het oude formulier (2026-12-13). Een apart adres van de klant is nog niet gezien in een mail. |
 | postcode | ontbreekt altijd in het offerteformulier: als voorstel aanvullen via de adrescontrole |
 | type project | uit het formulier (bv. Renovatie/verbouwing). [lijst van types te bevestigen] |
 | aantal | ramen, schuiframen, deuren, rolluiken: uit de tellers of uit de tekst |

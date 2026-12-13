@@ -50,6 +50,11 @@ Waarom: `beslissingen.md` › 2026-12-07 "Testfase op de testmailbox offertes-te
 - **Bakje "Enkel poort"** als het formulier enkel poorten telt.
 - **Klant en project in Admin2Win** (`regels.md` › ERP-project aanmaken): bij een volledige particuliere aanvraag een voorstel om aan te passen (ACHTERNAAM Voornaam met een knop om te wisselen, adres uit het adressenregister, gsm als +32 …, projecttype en projectstatus). Een bestaande klant wordt gebruikt, er komt geen nieuwe. De knop **"Proef in Admin2Win (ts2)"** toont wat Admin2Win zou aanmaken (met het klantnummer), zonder iets aan te maken. Echt aanmaken staat uit.
 - **Afvinklijst "Na het aanmaken: wat je nog zelf doet"** (`regels.md` › Wat Fie nog zelf doet), bewaard per aanvraag in de database van de pagina. Ook btw-% en belastingscode staan erin: die kan de koppeling niet invullen.
+- **Conceptmail** (`sjablonen.md`) bij een particuliere aanvraag:
+  - Ontbreekt er iets (familienaam, gsm, adres), dan staat de **vraag om extra info** bovenaan, met Fie's inleiding bij renovatie/verbouwing en haar handtekening.
+  - Is alles compleet, dan staat de **ontvangstbevestiging** onderaan, na de afvinklijst. Er is enkel een tekst voor renovatie/verbouwing; voor andere types meldt de app dat de tekst nog niet beslist is.
+  - Fie kan de tekst aanpassen. Versturen gebeurt altijd vanuit de app, via de verzendkoppeling (namens offerteaanvragen@, met de handtekening in de huisstijl). Zolang die niet online staat, is de knop Versturen uitgeschakeld. Er zijn bewust geen knoppen om te kopiëren.
+  - Het referentienummer staat er nog niet in, want de vorm is nog niet beslist.
 - Connectors: Microsoft 365 (`outlook_email_search`, `read_resource`), het adressenregister (`adres_controleren`) en Admin2Win (`klanten_zoeken`, `klant_aanmaken`, `project_schrijven`). Admin2Win doet bij `klant_aanmaken` en `project_schrijven` standaard een proef; de pagina vraagt nooit iets anders zolang `erpAanmaken` uit staat.
 - Let op: de regels (codes, stappen, Waasland-lijst) staan nog in de code. Wie `regels.md` aanpast, laat ook de app bijwerken.
 

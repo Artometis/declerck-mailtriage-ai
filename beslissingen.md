@@ -2,6 +2,21 @@
 
 ## Beslissingen
 
+### 2026-12-13: De test-app toont de conceptmail; versturen altijd vanuit de app, dus eerst de verzendkoppeling
+
+Op vraag van de beheerder: wat Fie in haar voorbeeldmails doet, moet ze bij een gelijkaardige mail meteen in de app kunnen afhandelen.
+- Ontbreekt er iets, dan toont de app de **vraag om extra info** (`sjablonen.md`). Bij één naam is dat Fie's tekst om de achternaam te vragen.
+- Is de aanvraag compleet, dan toont de app na de afvinklijst de **ontvangstbevestiging** (tekst renovatie).
+- Fie kan de tekst aanpassen. **Versturen gebeurt altijd vanuit de app** (beheerder): geen kopieer- of Outlook-omweg. Daarom komt de verzendkoppeling nu eerst.
+
+**Waarom de knop Versturen nog uit staat:** de verzendkoppeling staat nog niet online. Een concept in Outlook laten aanmaken via de Microsoft 365-koppeling is niet gedaan. Op de testmailbox staan kopieën van echte aanvragen, dus zo'n concept zou naar de echte klant gericht zijn. Dat strookt niet met de stand test, waarin mails enkel naar wie klikt gaan.
+
+**Nog niet in het concept:** het referentienummer, want de vorm is nog niet beslist (zie open punten).
+
+### 2026-12-13: Het adres in het oude websiteformulier was ook het werfadres
+
+Bevestigd door de beheerder. Het formulier vóór ± 2026-12-10 vroeg straat, huisnummer en plaats zonder postcode; dat was het adres van de werken. De app vraagt bij die aanvragen niet langer om het werfadres na te kijken.
+
 ### 2026-12-13: Eén app in ontwikkeling, op offertes-test@; de live app wordt niet meer bijgewerkt
 
 Fie gebruikt de app nog niet. Kristien wil de regels eerst voeden met echte mails uit de testmailbox (kopie van offerteaanvragen@) vóór er een eerste versie bij Fie komt.
@@ -321,6 +336,7 @@ Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmail
 - [x] ~~Antwoorden aan anderstalige klanten in hun eigen taal?~~ Ja: Nederlands, Frans en Engels (2026-12-09). Nog te doen: Franse en Engelse versies in `sjablonen.md`.
 - [ ] Bereikt de Outlook-koppeling in claude.ai de gedeelde mailbox offerteaanvragen@? Kan ze categorieën zetten? (eerste test, anders werkt de app niet)
 - [ ] Komen antwoorden die Fie verstuurt in de gedeelde mailbox terecht of enkel in haar eigen Verzonden items? (Fie vragen hoe het nu is; anders IT: Exchange-instelling). Voor de verzendkoppeling: zie repo declerck-mcp-gedeelde-mailbox (`opdracht.md`) › Wat IT moet instellen.
+- [ ] **Verzendkoppeling, app-registratie in Entra:** op 2026-12-13 aan Bart gevraagd (de koppeling zelf is klaar). Tot die er is, kan de app niet versturen; de knop Versturen staat uit. Daarna: koppeling online zetten, als connector toevoegen in claude.ai en de knop Versturen in de test-app aansluiten (eerst proef, dan klik).
 - [ ] **Verzendkoppeling:** wie bouwt ze (Artometis of IT) en wie onderhoudt ze na de overdracht? Wat IT moet doen en de stand ervan: zie repo declerck-mcp-gedeelde-mailbox (`opdracht.md`). Fie en Frederik: akkoord per use case om vanuit de live mailbox te verzenden of er mails te verplaatsen (zie beslissing "Testfase op de testmailbox"). Fie: welke submappen en hoe ze heten.
 - [x] **Bart (gevraagd op 2026-12-07):** Exchange-regel met een kopie van elke mail van offerteaanvragen@ naar offertes-test@, en Full Access voor Kristien op offertes-test@. Full Access werkt (2026-12-07). De kopieregel werkt sinds 2026-12-10 (op 2026-12-13 stonden er 26 mails in offertes-test@).
 - [ ] **Kristien, test "Verzenden namens" afwerken op offertes-test@:** (1) vanuit Outlook op de pc opnieuw verzenden (vandaag geweigerd); (2) een mail naar een collega van De Clerck en in Outlook op de pc nakijken of "namens" zichtbaar is; (3) vanuit Gmail antwoorden op "test vanuit web" en nakijken of het antwoord in offertes-test@ komt, in hetzelfde gesprek. Werkt het op de pc ook na een dag niet, dan Bart vragen.
