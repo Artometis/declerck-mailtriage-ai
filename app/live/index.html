@@ -112,7 +112,8 @@ mark{background:var(--blueBg);color:var(--blue);font-weight:700;padding:0 2px}
 <script>
 {
 const SRV="Microsoft 365",BOX="offerteaanvragen@de-clerck.be",PAGE=25;
-const W=["beveren","kallo","melsele","haasdonk","vrasene","verrebroek","kieldrecht","doel","kruibeke","zwijndrecht","sint-gillis-waas","meerdonk","de-klinge","sint-pauwels","stekene","sint-niklaas","belsele","nieuwkerken","sinaai","temse","steendorp","tielrode","waasmunster","lokeren","moerbeke"];
+const W=["beveren","kallo","melsele","haasdonk","vrasene","verrebroek","kieldrecht","doel","kruibeke","bazel","rupelmonde","zwijndrecht","burcht","sint-gillis-waas","meerdonk","de-klinge","sint-pauwels","stekene","kemzeke","sint-niklaas","belsele","nieuwkerken","sinaai","temse","steendorp","tielrode","elversele","waasmunster","lokeren","moerbeke","daknam","eksaarde","bornem","hingene","mariekerke","weert","linkeroever","hulst","sint-jansteen","koewacht"];
+const PC_OK=["2050"]; // postcodes die altijd regio zijn (regels.md › Regio): 2050 = Linkeroever; de rest van Antwerpen niet
 const BAK=[["part","Offerte particulier"],["aann","Aannemer / aanbesteding"],["serv","Service"],["niet","Mogelijk niet voor ons"],["onz","Nog te bepalen"]];
 const LABELS=["Naam","Email","Telefoonnummer","Straat","Huisnummer","Stad/plaats","Type","Gewenste uitvoeringsdatum","Ramen","Schuiframen","Deuren","Beschrijf je probleem","Uw bericht","Page URL","Form URL","UPLOAD FOTO’S OF DOCUMENTEN","UPLOAD FOTO'S OF DOCUMENTEN"];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -143,7 +144,7 @@ function analyse(m){const subj=m.subject||"",t=m.text||"",low=(subj+" "+t).toLow
  const n=k=>parseInt(f[k],10)||0;m.stuks=m.bron==="Offerteformulier"&&(f["Ramen"]||f["Schuiframen"]||f["Deuren"])?n("Ramen")+n("Schuiframen")+n("Deuren"):null;
  const stad=normGem(f["Stad/plaats"]);
  m.gemeente=stad||W.find(g=>new RegExp("\\b"+g.replace(/-/g,"[- ]")+"\\b","i").test(m.tekst))||"";
- m.regioNaam=!m.gemeente?"onb":W.includes(m.gemeente)?"ja":"nee";
+ m.regioNaam=PC_OK.includes(((f["Stad/plaats"]||"").match(/\b\d{4}\b/)||[])[0])?"ja":!m.gemeente?"onb":W.includes(m.gemeente)?"ja":"nee";
  const service=/herstel|defect|kapot|stuk\b|nazicht|klink|slot\b|fabrieksfout|afspraak|technisch|garantie|sluit niet|klemt|lekt/.test(low);
  const aann=/aanbesteding|meetstaat|bestek|prijsvraag|prijsaanvraag|gegund|calculatie|offertedienst|bouwbedrijf/.test(low);
  const glas=/(enkel|alleen)\s+(het\s+)?glas|glas vervangen|beglazing vervangen/.test(low);
@@ -162,7 +163,7 @@ function badges(m){const r=[];
 const kleur=m=>m.bak==="part"?(m.ontbreekt.length?"todo":"ok"):m.bak==="serv"?"na":"todo";
 /* Regio: de officiële gemeente uit het adressenregister, vergeleken met de lijst W (regels.md > Regio). Zonder register: de plaatsnaam uit de mail. */
 const W_OFF=W.concat(["beveren-kruibeke-zwijndrecht"]);
-function regioVan(m){const k=m.adrSt==="klaar"&&kand(m);if(k){const g=normGem(k.g||(k.v.split(", ")[1]||""));if(g)return W_OFF.includes(g)?"ja":"nee"}return m.regioNaam}
+function regioVan(m){const k=m.adrSt==="klaar"&&kand(m);if(k){if(PC_OK.includes(((k.v.split(", ")[1]||"").match(/\b\d{4}\b/)||[])[0]))return"ja";const g=normGem(k.g||(k.v.split(", ")[1]||""));if(g)return W_OFF.includes(g)?"ja":"nee"}return m.regioNaam}
 const score=m=>(m.kl?.o==="bestaand"&&/^k/i.test(m.kl.c[0]?.sid||"")?4:0)+(regioVan(m)==="ja"?2:0)+(m.stuks>=8?1:0);
 function tabs(){document.getElementById("tabs").innerHTML=BAK.map(([k,l])=>`<button class="tab" role="tab" id="t-${k}" data-k="${k}" aria-selected="${k===cur}">${l}<b>${mails.filter(m=>m.bak===k).length}</b></button>`).join("")}
 function list(){const el=document.getElementById("list");const ms=mails.filter(m=>m.bak===cur).sort((a,b)=>score(b)-score(a)||String(b.receivedDateTime).localeCompare(String(a.receivedDateTime)));
