@@ -107,7 +107,7 @@ Daarna krijgt de aanvraag de status "extra info gevraagd" (`regels.md` › Statu
 | adres | Wat is uw adres? |
 | werfadres | Op welk adres moeten de werken uitgevoerd worden? |
 | afmetingen: dagmaat of buitenmaat | Gaat het bij de opgegeven afmetingen om de maat van de muuropening (dagmaat) of om de buitenmaat van het raam? |
-| achternaam (maar één naam opgegeven) | Is het mogelijk om mij uw achternaam door te sturen zodat ik het klantenbestand correct kan aanmaken? |
+| achternaam (enkel een voornaam opgegeven) | Is het mogelijk om mij uw achternaam door te sturen zodat ik het klantenbestand correct kan aanmaken? |
 | voornaam | Mogen we ook uw voornaam noteren? |
 | postcode | Wat is de postcode van uw adres? |
 | adres bevestigen (na adrescontrole) | Klopt het dat het om {voorgesteld adres} gaat? |

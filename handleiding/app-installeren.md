@@ -45,7 +45,8 @@ Voordeel: niets te installeren. Nadeel: de app opent als tabblad in claude.ai en
 - Fie hoeft niets opnieuw te installeren. Bij de volgende start, of op een rustig moment terwijl de app open staat, krijgt ze de nieuwe versie.
 - Een `git commit`/`push` alleen verandert niets voor Fie. Pas wanneer de artifact opnieuw **gepubliceerd** wordt, ziet ze de wijziging.
 - Gebruikt een nieuwe versie een extra koppeling (bv. het ERP), dan moet Fie de eerste keer opnieuw op "Toestaan" klikken.
-- Nog te testen: ziet wie de app gedeeld kreeg automatisch de nieuwste versie, zonder opnieuw te delen?
+- Is de app met Fie gedeeld op een vaste versie, dan blijft ze op die versie tot een beheerder in claude.ai › Delen de gedeelde versie vooruitzet. Nog te testen in de praktijk.
+- Fie krijgt enkel geteste versies; uitproberen gebeurt in de testversie. Zie [werkwijze.md](werkwijze.md) › Testversie en versie van Fie.
 
 ## Problemen
 

@@ -1,10 +1,10 @@
 Bakje: offerte particulier
-Compleet: nee (maar één naam: "Wouters" lijkt een familienaam, maar zeker is dat niet)
-Ontbreekt: familienaam te bevestigen [te bevestigen met Fie: vraagt ze ook iets op als de enige naam duidelijk een familienaam is?]; werfadres te bevestigen
+Compleet: ja (maar één naam, en "Wouters" is duidelijk een familienaam: Fie gebruikt die als achternaam, een voornaam is niet nodig)
+Ontbreekt: geen (het adres uit het formulier is het werfadres, zie 2026-12-13)
 Adres: zoeken
 Regio: Waasland (Beveren)
 Bestaande klant: onzeker: nagaan in ERP
 Grootte: 4 stuks: klein
 Let op: geen
 Reden prioriteit: Waasland, maar klein project
-Voorgestelde actie: conceptmail "vraag om extra info" (achternaam), aanspreking "Beste," zonder naam. Fie beslist of ze die verstuurt.
+Voorgestelde actie: klaar voor ERP na bevestiging adres; klant als WOUTERS zonder voornaam. Hint uit het e-mailadres (fam.wouters@…) bevestigt de familienaam.

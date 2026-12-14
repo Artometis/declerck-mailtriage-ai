@@ -2,6 +2,74 @@
 
 ## Beslissingen
 
+### 2026-12-14: Radius aangevuld met Bornem, Linkeroever, Hulst, Sint-Jansteen en Koewacht
+
+Antwoord van Frederik (mail "RE: Radius De Clerck", 2026-12-14) op de vragen uit de lijst van Fie:
+- **Toegelaten:** Bornem (met Hingene, Mariekerke, Weert), Linkeroever, Hulst, Sint-Jansteen en Koewacht.
+- **Linkeroever** kan enkel via de **postcode 2050**: het adressenregister geeft daar "Antwerpen", en de rest van Antwerpen (Deurne, Berchem …) blijft buiten regio.
+- **Hulst, Sint-Jansteen, Koewacht** liggen (grotendeels) in Nederland en staan niet in het Vlaamse register: de app gaat af op de plaatsnaam.
+- **Lokeren (met Moerbeke) en Waasmunster** blijven in de lijst (bevestigd).
+- **Werkwijze buiten de radius** (eerst vragen hoe de klant bij ons kwam, Fie beslist daarna): akkoord.
+
+Aangepast in `mailboxes/offertes/regels.md` › Regio en in de test-app.
+**Waarom:** zo volgt de lijst wat Fie vandaag al als radius gebruikt.
+
+### 2026-12-14: Woonplaats kiezen uit de lijst van Admin2Win (voorlopig)
+
+In Admin2Win is de woonplaats een aparte tabel; een klant verwijst naar een rij. Voor 9120 staan er o.a. BEVEREN-WAAS (819 klanten) en de afgekapte fusienaam BEVEREN-KRUIBEKE-ZWIJND (6 klanten). De test-app toont daarom een keuzelijst met de woonplaatsen voor de postcode en duidt een voorstel aan (de naam die de klant schreef, anders de kortste die ermee begint). Zonder gekozen woonplaats geen proef. De app kreeg daarvoor leesrecht op de keuzelijsten van Admin2Win (enkel lezen).
+**Waarom:** de klant schreef "Beveren", wat niet bestaat in Admin2Win; zo komt er geen nieuwe of verkeerde woonplaats bij.
+**Nog te bevestigen met Frederik:** postnaam (BEVEREN-WAAS) of officiële fusiegemeente. Tot dan is de postnaam het voorstel.
+
+### 2026-12-14: De app stelt de familienaam uit het antwoord van de klant voor
+
+Op vraag van Kristien: antwoordt de klant met zijn familienaam ("Mijn familienaam is de Bock"), dan zet de app "De Bock" als voorstel in het veld. Fie bevestigt met de knop; zonder klik verandert er niets. Zie `mailboxes/offertes/regels.md` › Volledigheid.
+**Waarom:** minder overtypen, en de familienaam komt toch niet zonder controle in de klantfiche (harde regel 4: niets verzinnen; het voorstel komt letterlijk uit het antwoord).
+**Nog niet:** een AI die vrije antwoorden begrijpt. Nu herkent de app vaste zinnen (familienaam/achternaam is …, mijn naam is …, Naam: …) en een antwoord van één korte regel.
+
+### 2026-12-14: Stand "wacht op klant" en een rustiger scherm in de test-app
+
+Op vraag van Kristien na een test:
+- Een verstuurde vraag aan de klant zet de aanvraag op **wacht op klant** (met het aantal dagen); de conceptmail is dan ingeklapt ("Al verstuurd op …") en kan opnieuw verstuurd worden als herinnering. Een antwoord maakt er **antwoord ontvangen** van.
+- De lijst toont per aanvraag de laatste actie (wat, wanneer, wie) en blijft staan bij het scrollen.
+- Detail: adrescontrole onder het werfadres, schets van het werkgebied enkel op vraag, historiek meteen onder de gegevens (enkel als er iets gebeurde), compactere knoppen.
+- Een verstuurde mail wordt getoond met haar witregels en opmaak; bij hergebruik blijven de witregels behouden.
+
+**Waarom:** Fie moet 's morgens meteen zien wat al gebeurd is en waarop ze wacht, zonder te zoeken.
+**Nog te bevestigen met Fie:** na hoeveel dagen de app een herinnering voorstelt (gevraagd op 2026-12-14; om te testen voorlopig 5 dagen, instelling `HERINNERING_DAGEN` bovenaan de test-app), en of een herinnering een eigen tekst krijgt (nu: dezelfde mail opnieuw).
+
+### 2026-12-14: Referentienummer OF-26-0042, historiek per aanvraag, antwoorden koppelen
+
+Na een test van Kristien in de test-app (vraag om extra info verstuurd, zelf geantwoord met de familienaam) bleek: de keuze "achternaam vragen" was na herladen weg, het antwoord stond los in de Postvak IN, en niemand kon zien wie wat gedaan had. Kristien besliste:
+- **Referentienummer:** de vorm **OF-26-0042** is bevestigd (OF, jaar, volgnummer van vier cijfers per jaar). Toegekend bij de eerste mail die we sturen; achteraan in het onderwerp tussen haken en in de tekst ("Uw referentie: …"). Ook in het antwoord bij niet weerhouden. Zie `mailboxes/offertes/regels.md` › Referentienummer.
+- **Historiek per aanvraag:** wie wat deed en wanneer (naamkeuze, adresvoorstel gekozen, mail verstuurd, proef in Admin2Win, stap afgevinkt, niet weerhouden, toch weerhouden, antwoord ontvangen). Keuzes worden bewaard en blijven na herladen, ook voor collega's. Van personen bewaart de app enkel een id; de naam komt bij het tonen uit claude.ai.
+- **Verstuurde mail bekijken:** de tekst wordt **niet** in de database bewaard (klantgegevens). De knop "Bekijk mail" zoekt de mail op in Verzonden items van de mailbox; "Deze tekst opnieuw gebruiken" zet ze terug in de conceptmail, waar je opnieuw verstuurt (eerst een proef).
+- **Antwoorden koppelen:** een binnenkomende mail met het referentienummer van een aanvraag hangt onder die aanvraag ("Antwoord van de klant") en komt bovenaan de lijst. Ontbrak de familienaam, dan typt Fie die over uit het antwoord; de app vult niets zelf in.
+
+**Waarom:** Fie en haar collega's moeten zien waar een aanvraag staat zonder het te vragen, en een antwoord van de klant mag niet los in de mailbox blijven hangen.
+**Nog niet:** koppelen via dezelfde Outlook-conversatie, en het e-mailadres van de afzender als voorstel (stap 1 en 3 in `regels.md` › Referentienummer). Twee mensen die op hetzelfde moment een eerste mail versturen, kunnen in zeldzame gevallen hetzelfde nummer krijgen; dat bekijken we als het voorkomt.
+**Wijzigt:** de beslissing van 2026-12-07 (Referentienummer: vorm nog te bevestigen) en het antwoord bij niet weerhouden van 2026-12-14 (was zonder referentie).
+
+### 2026-12-14: Eén naam die duidelijk een familienaam is, volstaat; geen voornaam nodig
+
+Antwoord van Fie (mail van 2026-12-14) op de vraag van Kristien of ze ook mailt als de enige naam duidelijk een familienaam is (bv. "Wouters"): nee, dan gebruikt ze gewoon die achternaam. Soms haalt ze de achternaam uit het e-mailadres.
+- **Volledigheid** (`mailboxes/offertes/regels.md`): een voornaam is niet nodig. Eén naam die duidelijk een familienaam is = volledig; duidelijk een voornaam = achternaam vragen; twijfel = Fie kiest.
+- **E-mailadres:** een mogelijke familienaam uit het e-mailadres is enkel een **hint**. Fie bevestigt of verwerpt; de assistent vult nooit zelf in (harde regel 4).
+- **Test-app:** bij één naam twee knoppen ("Dit is de familienaam", "Achternaam vragen") en, als er een hint is, "Gebruik … als familienaam". De app kan een voor- en familienaam niet zelf betrouwbaar onderscheiden, dus Fie kiest. Zonder keuze blijft de vraag om extra info klaarstaan. De keuze wordt nog niet bewaard.
+- **Testmails:** 003 kreeg een duidelijke voornaam ("Youssef"), zoals in Fie's echte voorbeeld; de anonieme naam "Amrani" leek eerder een familienaam. 004 ("Wouters") is nu compleet.
+
+**Waarom:** zo werkt Fie vandaag; een overbodige mail om de achternaam vertraagt de klant.
+**Wijzigt:** de beslissing van 2026-12-13 (Familienaam verplicht): "maar één naam = altijd onvolledig" geldt niet meer.
+
+### 2026-12-14: Verzendkoppeling aangesloten in de test-app: Versturen en Niet weerhouden
+
+De verzendkoppeling staat online als connector **"De-clerck MCP Gedeelde mailbox"** en is getest op offertes-test@ (stand test). De test-app gebruikt ze nu, volgens `app/verzendkoppeling.md`:
+- **Versturen** van de conceptmails: eerst een proef (met de melding over de stand), pas na de klik echt, met de bevestigingscode uit de proef. De app stuurt enkel de tekst; groet en handtekening zet de koppeling eronder (de handtekening van wie klikt).
+- **Websiteformulier:** zou een antwoord niet bij het e-mailadres van de klant aankomen, dan stuurt de app een nieuwe mail aan het adres uit het formulier, buiten het gesprek. De proef toont dat.
+- **Niet weerhouden:** reden kiezen, optioneel het antwoord uit `sjablonen.md` › Niet weerhouden (zonder referentie), dan de mail verplaatsen naar **Inbox/Niet weerhouden**. Nieuw mail-ID, internetMessageId en reden worden bewaard in de database van de pagina, zodat **Toch weerhouden** de mail kan terugzetten naar de Inbox.
+
+**Waarom:** versturen gebeurt altijd vanuit de app (beslissing van 2026-12-13); nu de koppeling er is, kan dat getest worden op offertes-test@.
+**Geldt enkel voor de test-app.** In de live mailbox pas per use case, na een geslaagde test en het akkoord van Fie en Frederik (harde regel 2). De mapnaam "Niet weerhouden" en de lijst met redenen blijven te bevestigen met Fie (`regels.md` › Niet weerhouden).
+
 ### 2026-12-13: Eerdere projecten op het werfadres tonen; eerst vragen of het dezelfde aanvraag is
 
 Uit een voorbeeld van Fie (2026-12-04): een bestaande klant vroeg via de website een offerte, en op hetzelfde adres stond al een offerte van maart. Fie vroeg de klant eerst of het om dezelfde aanvraag ging. De klant belde terug dat het iets anders was, en Fie maakte een nieuw project aan.
@@ -29,7 +97,7 @@ Op vraag van de beheerder: wat Fie in haar voorbeeldmails doet, moet ze bij een 
 
 **Waarom de knop Versturen nog uit staat:** de verzendkoppeling staat nog niet online. Een concept in Outlook laten aanmaken via de Microsoft 365-koppeling is niet gedaan. Op de testmailbox staan kopieën van echte aanvragen, dus zo'n concept zou naar de echte klant gericht zijn. Dat strookt niet met de stand test, waarin mails enkel naar wie klikt gaan.
 
-**Nog niet in het concept:** het referentienummer, want de vorm is nog niet beslist (zie open punten).
+**Nog niet in het concept:** het referentienummer, want de vorm is nog niet beslist (zie open punten). *Gewijzigd: sinds 2026-12-14 staat het erin, zie hierboven.*
 
 ### 2026-12-13: Het adres in het oude websiteformulier was ook het werfadres
 
@@ -325,9 +393,8 @@ Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmail
 - [ ] **Telefonisch antwoord van een klant** (vraag van Fie, 2026-12-04): hoe duidt Fie in de app aan dat de klant telefonisch antwoordde (bv. knop "Antwoord ontvangen (telefoon)" met een notitie)? Hoort bij de statussen, die nog gebouwd moeten worden. Een nieuwe telefonische aanvraag loopt via het mailsjabloon van Tine (zie hieronder).
 - [ ] **Zelfde aanvraag:** antwoordt de klant dat het om dezelfde aanvraag gaat, wat gebeurt er dan met de bestaande offerte? (Fie)
 
-- [ ] **Radius, met Fie en Frederik** (uit de mail van Fie van 2026-12-08, één dag vóór de lijst met Frederik bevestigd werd):
-  - Horen deze plaatsen erbij? **Bornem** (provincie Antwerpen); **Linkeroever** (stad Antwerpen, postcode 2050: kan enkel via de postcode, want het register geeft "Antwerpen", en Deurne of Berchem horen er niet bij); **Hulst, Sint-Jansteen, Koewacht** (Nederland, of deels in Moerbeke/Stekene: niet in het Vlaamse register, enkel op plaatsnaam).
-  - Fie noemde **Lokeren, Moerbeke en Waasmunster** niet. Horen ze erbij zoals in de lijst van 2026-12-09?
+- [ ] **Radius, met Fie en Frederik** (uit de mail van Fie van 2026-12-08):
+  - [x] ~~Horen Bornem, Linkeroever, Hulst, Sint-Jansteen en Koewacht erbij? En Lokeren, Moerbeke en Waasmunster?~~ Ja, allemaal (Frederik, 2026-12-14).
   - Is de vraag "Op welke manier bent u bij ons terechtgekomen?" nog nodig als de klant in het websiteformulier al invulde hoe hij De Clerck leerde kennen?
   - Welke "vaste architecten en aannemers" zijn een uitzondering? Kan de app ze herkennen (bv. aan het e-maildomein)?
 
@@ -351,7 +418,7 @@ Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmail
 - [ ] Drempel "degelijk project" (voorstel: 8 ramen en deuren) en tellen rolluiken mee?
 - [ ] Wie volgt aannemers en aanbestedingen op? Op 2026-12-09: Frederik beslist zelf, van maand tot maand, en kan daarvoor de app openen. Hoe dat in de app verschijnt (aparte lijst?) is nog te bekijken; aannemers wachten tot na 1 januari.
 - [x] ~~Is het adres in het offerteformulier het klantadres of het werfadres?~~ Het werfadres telt voor de regio en de projectfiche; ontbreekt het, dan is het werfadres het klantadres (2026-12-09).
-- [ ] Is een voornaam vereist voor een volledige aanvraag? (Familienaam wel, zie 2026-12-13.) En vraagt Fie ook iets op als de enige naam duidelijk een familienaam is (testmail 004, "Wouters")?
+- [x] ~~Is een voornaam vereist voor een volledige aanvraag? En vraagt Fie ook iets op als de enige naam duidelijk een familienaam is (testmail 004, "Wouters")?~~ Nee en nee: een duidelijke familienaam volstaat (Fie, 2026-12-14).
 - [ ] **Inleiding van Fie** ("komen wij graag ter plaatse om een opmeting uit te voeren …"): staat ook in de ontvangstbevestiging bij renovatie (2026-12-13). Nog open: welke tekst bij nieuwbouw, verbouwing met plannen en toonzaal?
 - [ ] **Admin2Win-koppeling: zoeken op adres** in projecten en klanten, zoals Fie doet (lopend project op hetzelfde adres, bv. op naam van een aannemer). Kan dat nu? Anders aan ETS vragen.
 - [ ] **Manuele stappen later automatiseren** (lijst in `regels.md` › Wat Fie nog zelf doet): kan de koppeling een voorcalculatieregel schrijven, een document opladen in Bestandsbeheer › prijsaanvraag, het opmetingsdocument maken? Kan een koppeling een OneNote aanmaken in SharePoint? Volgorde met Fie bepalen.
@@ -364,7 +431,9 @@ Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmail
 - [x] ~~Antwoorden aan anderstalige klanten in hun eigen taal?~~ Ja: Nederlands, Frans en Engels (2026-12-09). Nog te doen: Franse en Engelse versies in `sjablonen.md`.
 - [ ] Bereikt de Outlook-koppeling in claude.ai de gedeelde mailbox offerteaanvragen@? Kan ze categorieën zetten? (eerste test, anders werkt de app niet)
 - [ ] Komen antwoorden die Fie verstuurt in de gedeelde mailbox terecht of enkel in haar eigen Verzonden items? (Fie vragen hoe het nu is; anders IT: Exchange-instelling). Voor de verzendkoppeling: zie repo declerck-mcp-gedeelde-mailbox (`opdracht.md`) › Wat IT moet instellen.
-- [ ] **Verzendkoppeling, app-registratie in Entra:** op 2026-12-13 aan Bart gevraagd (de koppeling zelf is klaar). Tot die er is, kan de app niet versturen; de knop Versturen staat uit. Daarna: koppeling online zetten, als connector toevoegen in claude.ai en de knop Versturen in de test-app aansluiten (eerst proef, dan klik).
+- [x] ~~**Verzendkoppeling, app-registratie in Entra:** op 2026-12-13 aan Bart gevraagd.~~ Koppeling online, getest op offertes-test@ en aangesloten in de test-app (2026-12-14).
+- [ ] **Afzender toont "als" in plaats van "namens"** bij mails via de verzendkoppeling: open bij IT (Bart, 2026-12-15). Tot dan niet vrijgeven voor de live mailbox.
+- [ ] **Test-app, verzenden en niet weerhouden echt testen (beheerder):** op offertes-test@ een conceptmail versturen (komt bij jou toe met "[TEST → …]"), een mail naar Niet weerhouden verplaatsen en met Toch weerhouden terugzetten. Nakijken: handtekening, hetzelfde gesprek, kopie in Verzonden items, mail in de juiste map.
 - [ ] **Verzendkoppeling:** wie bouwt ze (Artometis of IT) en wie onderhoudt ze na de overdracht? Wat IT moet doen en de stand ervan: zie repo declerck-mcp-gedeelde-mailbox (`opdracht.md`). Fie en Frederik: akkoord per use case om vanuit de live mailbox te verzenden of er mails te verplaatsen (zie beslissing "Testfase op de testmailbox"). Fie: welke submappen en hoe ze heten.
 - [x] **Bart (gevraagd op 2026-12-07):** Exchange-regel met een kopie van elke mail van offerteaanvragen@ naar offertes-test@, en Full Access voor Kristien op offertes-test@. Full Access werkt (2026-12-07). De kopieregel werkt sinds 2026-12-10 (op 2026-12-13 stonden er 26 mails in offertes-test@).
 - [ ] **Kristien, test "Verzenden namens" afwerken op offertes-test@:** (1) vanuit Outlook op de pc opnieuw verzenden (vandaag geweigerd); (2) een mail naar een collega van De Clerck en in Outlook op de pc nakijken of "namens" zichtbaar is; (3) vanuit Gmail antwoorden op "test vanuit web" en nakijken of het antwoord in offertes-test@ komt, in hetzelfde gesprek. Werkt het op de pc ook na een dag niet, dan Bart vragen.
@@ -374,11 +443,12 @@ Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmail
 - [x] ~~**Handtekening (Fie):** voornaam of voor- en familienaam, functie, rechtstreeks nummer? U of je, ik- of wij-vorm?~~ Uit Fie's eigen mail: voor- en familienaam, "Afwezig op woensdag", adresblok; aanspreking u; wij voor De Clerck, ik voor Fie zelf (2026-12-13). Meer mails van Fie volgen als voorbeeld voor de toon.
 - [x] ~~Collega die op woensdag triëert: Claude-account en toegang tot de app voorzien~~: niet nodig, Tine werkt niet met de app (2026-12-09).
 - [ ] **Mailsjabloon voor telefonische aanvragen (Tine):** welke velden, en het onderwerp "Offerteaanvraag via telefoon". Met Fie en Tine af te spreken.
-- [ ] Na hoeveel dagen zonder antwoord stelt de app een herinnering voor?
+- [ ] Na hoeveel dagen zonder antwoord stelt de app een herinnering voor? Gevraagd aan Fie (2026-12-14); voorlopig 5 dagen in de test-app.
+- [ ] Woonplaats in Admin2Win (aparte tabel, de klant verwijst naar een rij): bij een nieuwe klant de postnaam/deelgemeente (bv. BEVEREN-WAAS, 819 klanten) of de officiële fusiegemeente uit het adressenregister (BEVEREN-KRUIBEKE-ZWIJND, afgekapt, 6 klanten)? Te vragen aan Frederik (2026-12-14). Daarna: adres uit het register laten bevestigen en de woonplaats kiezen uit de lijst van Admin2Win voor die postcode.
 - [x] ~~Namen van de Outlook-categorieën afspreken met Fie~~: Fie legde ze uit op 2026-12-07; ze worden statussen, bakjes en logboek in de app (zie beslissing van 2026-12-07).
 - [ ] **Vragen aan Fie over haar categorieën:** verschil tussen "Doorgestuurd FDC" en "AFWACHTEN!"; Maldex: e-mailadres van Carlos, tekst van de doorsturing, afgehandeld of opvolgen (na hoeveel dagen?), krijgt de klant bericht?; wat is de accessoires-box en is de aanvraag daarna afgehandeld?; ramen én rolluiken samen: offerte of accessoires?; na hoeveel keer bellen zonder antwoord iets anders voorstellen?
 - [ ] **Ontvangstbevestiging (Fie):** tekst bij renovatie, moment en één mail bij extra info zijn gekend (2026-12-13). Nog open: krijgen aannemers, Maldex-aanvragen en niet-weerhouden aanvragen ook een bevestiging? En stuurt ze na een beantwoorde vraag om extra info nog een tweede mail als alles in het ERP staat?
-- [ ] Vorm van het referentienummer (voorstel OF-26-0042; service SI of SR). Met Fie te bespreken.
+- [x] ~~Vorm van het referentienummer~~: OF-26-0042, bevestigd door de beheerder (2026-12-14). Nog open: de letters voor service.
 - [x] ~~CRM: A, B, C of D?~~ Geen CRM; de app houdt de triage bij, al de rest zit in het ERP (2026-12-09).
 - [ ] Wie behandelt de service-mails? (Service wacht tot na 1 januari; tot dan enkel doorsturen naar de servicemailbox.)
 - [ ] **Regels van Fie verwerken:** Fie leverde haar regels en schermafbeeldingen uit het ERP aan. Voorbeeld per voorbeeld verwerken in `mailboxes/offertes/regels.md` en `sjablonen.md`, samen met de drie flows en de regel over het werfadres (2026-12-09).

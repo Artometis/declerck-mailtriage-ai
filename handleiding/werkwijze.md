@@ -23,6 +23,33 @@ Claude toont per testmail of het resultaat klopt. Wijkt iets af:
 - is de nieuwe uitkomst juist, laat dan `-verwacht.md` aanpassen;
 - is ze fout, laat de wijziging terugdraaien of de regel verduidelijken.
 
+## Testversie en versie van Fie
+
+Er zijn twee aparte artifacts (zie ook `app/README.md` › Testfase en vrijgeven per use case):
+
+| | Testversie | Versie van Fie |
+|---|---|---|
+| Artifact | "Offertetriage test" | de app van Fie |
+| Wie | de beheerders | Fie (en wie haar vervangt) |
+| Mailbox | offertes-test@ | offerteaanvragen@ |
+| Bijgewerkt | bij elke wijziging | enkel na een geslaagde test en akkoord |
+
+Zo kan je iets uitproberen zonder dat Fie het merkt.
+
+**Een wijziging tot bij Fie brengen:**
+
+1. Laat het juiste MD-bestand of de app aanpassen.
+2. Laat alle testmails opnieuw lopen (zie Testen hierboven).
+3. Vraag: *"Publiceer de testversie."* Probeer de wijziging uit in de testversie, op offertes-test@.
+4. Vraag akkoord aan Fie en Frederik.
+5. Vraag: *"Zet de geteste versie over naar de app van Fie."* Enkel de vrijgegeven functies staan daar aan.
+6. Laat de vrijgave noteren in `beslissingen.md` en bewaar als nieuwe versie.
+
+**Goed om te weten:**
+
+- Een wijziging in deze map verandert niets in de app. Pas wanneer het artifact opnieuw **gepubliceerd** wordt, krijgt wie de app opent de nieuwe versie (bij de volgende start, of op een rustig moment terwijl de app openstaat). Fie hoeft niets opnieuw te installeren.
+- Is het artifact met Fie gedeeld **op een vaste versie**, dan blijft zij op die versie tot een beheerder in claude.ai › Delen de gedeelde versie vooruitzet. Kijk dat na bij elke vrijgave.
+
 ## Terugdraaien
 
 Vraag: *"Toon de laatste versies"* en daarna *"Zet `regels.md` terug zoals het was vóór [datum of beschrijving]."*

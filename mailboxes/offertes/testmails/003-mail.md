@@ -1,8 +1,8 @@
 Bron: offerteformulier website
-Onderwerp: Nieuwe offerteaanvraag van Amrani - {Postcode:9}
+Onderwerp: Nieuwe offerteaanvraag van Youssef - {Postcode:9}
 
-Naam: Amrani
-Email: amrani@voorbeeld.be
+Naam: Youssef
+Email: youssef@voorbeeld.be
 Telefoonnummer: 0470 11 22 03
 Straat: Kallobaan
 Huisnummer: 10

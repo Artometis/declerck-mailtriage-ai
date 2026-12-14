@@ -1,6 +1,6 @@
 Bakje: offerte particulier
-Compleet: nee (maar één naam: niet zeker of "Amrani" een voor- of familienaam is)
-Ontbreekt: familienaam
+Compleet: nee (maar één naam, en "Youssef" is duidelijk een voornaam)
+Ontbreekt: familienaam (e-mailadres geeft geen hint)
 Adres: zoeken; postcode aanvullen als voorstel (Beveren heeft meerdere postcodes)
 Regio: Waasland (Beveren)
 Bestaande klant: onzeker: nagaan in ERP

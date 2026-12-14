@@ -56,7 +56,14 @@ Te extraheren uit elke offerteaanvraag:
 
 Een aanvraag is volledig als ze minstens bevat:
 
-- naam met **familienaam**: zonder familienaam kan Fie de klant niet correct aanmaken in het ERP. Staat er maar één naam (bv. enkel "Amrani"), dan is niet zeker dat het een familienaam is: de aanvraag is onvolledig en de assistent stelt voor om de achternaam te vragen (voorbeeld van Fie, 2026-12-07). Is een voornaam ook nodig? [te bevestigen]
+- naam met **familienaam**: zonder familienaam kan Fie de klant niet correct aanmaken in het ERP. Een voornaam is **niet** nodig (Fie, 2026-12-14). Staat er maar één naam:
+  - **duidelijk een familienaam** (bv. "Wouters"): de naam is volledig. Fie gebruikt die naam als achternaam en vraagt niets;
+  - **duidelijk een voornaam** (bv. "Youssef"): de aanvraag is onvolledig en de assistent stelt voor om de achternaam te vragen (voorbeeld van Fie, 2026-12-07);
+  - **twijfel**: de assistent zegt dat het niet zeker is en Fie kiest: familienaam, of achternaam vragen.
+
+  **Hint uit het e-mailadres:** soms haalt Fie de achternaam uit het e-mailadres (bv. jan.wouters@…). Staat er in het e-mailadres een woord dat de familienaam kan zijn, dan toont de assistent dat als hint ("mogelijk familienaam uit het e-mailadres: Wouters"). Fie bevestigt of verwerpt. De assistent vult de naam nooit zelf in.
+
+  **Familienaam uit het antwoord van de klant:** antwoordt de klant op de vraag om de achternaam, dan zoekt de assistent de familienaam in dat antwoord (bv. "Mijn familienaam is de Bock" → De Bock; een voornaam die al gekend is, valt weg) en stelt ze voor, met een hoofdletter vooraan. Het blijft een voorstel: Fie kijkt na en bevestigt. Herkent de assistent niets, dan zegt ze dat en typt Fie de naam over (beheerder, 2026-12-14).
 - gsm
 - e-mail
 - adres
@@ -84,22 +91,25 @@ Fie zoekt elk adres op in Google Maps om typfouten te vinden. De assistent doet 
 
 Het **werfadres** bepaalt de regio, niet het klantadres. Staat er geen apart werfadres in de aanvraag, dan is het werfadres het klantadres. Werfadres in het **Waasland** = belangrijk voor de prioriteit.
 
-Lijst van gemeenten die tot het Waasland gerekend worden (bevestigd op 2026-12-09; Frederik past de lijst aan wanneer nodig):
+Lijst van gemeenten die tot de regio gerekend worden (bevestigd op 2026-12-09, aangevuld door Frederik op 2026-12-14; Frederik past de lijst aan wanneer nodig):
 
-> Beveren (met Kallo, Melsele, Haasdonk, Vrasene, Verrebroek, Kieldrecht, Doel), Kruibeke (met Bazel, Rupelmonde), Zwijndrecht (met Burcht), Sint-Gillis-Waas (met Meerdonk, De Klinge, Sint-Pauwels), Stekene (met Kemzeke), Sint-Niklaas (met Belsele, Nieuwkerken, Sinaai), Temse (met Steendorp, Tielrode, Elversele), Waasmunster, Lokeren (met Moerbeke, Daknam, Eksaarde).
+> Beveren (met Kallo, Melsele, Haasdonk, Vrasene, Verrebroek, Kieldrecht, Doel), Kruibeke (met Bazel, Rupelmonde), Zwijndrecht (met Burcht), Sint-Gillis-Waas (met Meerdonk, De Klinge, Sint-Pauwels), Stekene (met Kemzeke), Sint-Niklaas (met Belsele, Nieuwkerken, Sinaai), Temse (met Steendorp, Tielrode, Elversele), Waasmunster, Lokeren (met Moerbeke, Daknam, Eksaarde), Bornem (met Hingene, Mariekerke, Weert).
 
-De deelgemeenten tussen haakjes horen bij hun gemeente; ze staan er zodat de plaatsnaam van de klant ook herkend wordt als het adressenregister het adres niet vindt (aangevuld op 2026-12-13 na de lijst van Fie, geen nieuwe gemeenten).
+Plaatsen in Nederland (bevestigd door Frederik op 2026-12-14): Hulst, Sint-Jansteen, Koewacht. Ze staan niet in het Vlaamse adressenregister; de app gaat enkel af op de plaatsnaam die de klant schreef.
 
-Volgens Fie (mail van 2026-12-08) zitten ook deze plaatsen in haar radius: Bornem, Linkeroever (Antwerpen, 2050), Hulst, Sint-Jansteen en Koewacht. [te bevestigen met Fie en Frederik] Tot dan blijven ze "buiten regio".
+Postcodes (bevestigd door Frederik op 2026-12-14): **2050** (Linkeroever, stad Antwerpen). Het register geeft daar "Antwerpen" als gemeente. Antwerpen zelf staat niet in de lijst (Deurne, Berchem, Merksem … horen er niet bij); enkel deze postcode telt.
+
+De deelgemeenten tussen haakjes horen bij hun gemeente; ze staan er zodat de plaatsnaam van de klant ook herkend wordt als het adressenregister het adres niet vindt.
 
 Hamme hoort er niet bij.
 
 **Hoe de regio bepaald wordt:**
 
-1. Vond de adrescontrole het adres in het adressenregister, dan telt de **officiële gemeente** uit het register, vergeleken met de lijst hierboven. Het register geeft de naam na de fusies: "Beveren-Kruibeke-Zwijndrecht" telt dus als Waasland.
-2. Anders telt de **plaatsnaam** die de klant schreef, vergeleken met dezelfde lijst. Schrijfwijze maakt niet uit (spaties of streepjes, hoofdletters, "St." voor "Sint", postcode erbij).
+1. Staat de **postcode** van het werfadres in de lijst postcodes hierboven, dan is het regio.
+2. Vond de adrescontrole het adres in het adressenregister, dan telt de **officiële gemeente** uit het register, vergeleken met de lijst hierboven. Het register geeft de naam na de fusies: "Beveren-Kruibeke-Zwijndrecht" telt dus als regio.
+3. Anders telt de **plaatsnaam** die de klant schreef, vergeleken met dezelfde lijst (ook de plaatsen in Nederland). Schrijfwijze maakt niet uit (spaties of streepjes, hoofdletters, "St." voor "Sint", postcode erbij).
 
-Een gemeente toevoegen of weglaten: pas de lijst hierboven aan.
+Een gemeente of postcode toevoegen of weglaten: pas de lijsten hierboven aan.
 
 Uitkomst: Waasland | buiten regio | onbekend (geen adres).
 
@@ -232,7 +242,7 @@ Elke aanvraag heeft altijd precies **één** status. Die staat in de database va
 | wacht op Fie | de assistent twijfelt of Fie moet beslissen | te behandelen | |
 | klaar voor ERP | volledig, wacht op aanmaak project | te behandelen | |
 | extra info gevraagd | vraag om extra info verstuurd, wacht op de klant | wacht, ingeklapt | Wachten op feedback/ opvolgen! |
-| herinnering gestuurd | geen antwoord na [aantal dagen te bevestigen], herinnering verstuurd | wacht, ingeklapt | |
+| herinnering gestuurd | geen antwoord na [aantal dagen te bevestigen met Fie; voorlopig 5 dagen in de test-app], herinnering verstuurd | wacht, ingeklapt | |
 | uitgenodigd in toonzaal | klant uitgenodigd in de toonzaal, nog geen datum afgesproken | wacht, ingeklapt | TZ |
 | navraag bij Frederik | vraag aan Frederik gesteld, nog geen antwoord | wacht, ingeklapt | Doorgestuurd FDC |
 | geparkeerd na navraag | Frederik antwoordde: voorlopig geen actie. Blijft staan, zodat Fie het opnieuw bekijkt als de klant terugkomt | wacht, ingeklapt | AFWACHTEN! |
@@ -277,7 +287,7 @@ Contactmomenten met de klant gaan later naar het CRM, zodra dat gekozen is (zie 
 
 ## Referentienummer
 
-Elke aanvraag krijgt een **referentienummer** zodra ze in de database van de app komt, bv. **OF-26-0042**: OF = mailbox offertes, 26 = jaar, daarna een volgnummer. De service-mailbox krijgt later SV-…. [Vorm te bevestigen.]
+Elke aanvraag krijgt een **referentienummer**, in de vorm **OF-26-0042**: OF = mailbox offertes, 26 = jaar, daarna een volgnummer van vier cijfers dat elk jaar opnieuw bij 0001 begint (vorm bevestigd door de beheerder, 2026-12-14). Het nummer wordt toegekend bij de eerste mail die we over de aanvraag sturen (de proef). De service-mailbox krijgt later een eigen letters [te bevestigen].
 
 - Een nummer wordt nooit hergebruikt, ook niet als de aanvraag niet weerhouden wordt.
 - Het nummer staat in **elke mail die we naar de klant sturen**:
@@ -322,7 +332,7 @@ De app doet in eerste instantie enkel **klant en project aanmaken**. Ze toont ee
 |---|---|---|
 | Naam en Volledige naam | ACHTERNAAM in hoofdletters, dan voornaam | PEETERS An |
 | Adres | straat en huisnummer in de officiële schrijfwijze uit de adrescontrole, ook als de klant alles in hoofdletters typte | Kerkstraat 12 |
-| Woonplaats | postcode en gemeente uit de lijst van Admin2Win | B-9160 - LOKEREN |
+| Woonplaats | postcode en gemeente uit de lijst van Admin2Win (een aparte tabel: kies een bestaande rij, maak geen nieuwe aan). De assistent toont de woonplaatsen voor de postcode en duidt een voorstel aan: de naam die de klant schreef, anders de kortste naam die ermee begint (Beveren → BEVEREN-WAAS), of de enige woonplaats voor die postcode. Fie bevestigt of kiest een andere. Postnaam of officiële fusiegemeente (BEVEREN-KRUIBEKE-ZWIJND): [te bevestigen met Frederik; voorlopig de postnaam] | B-9160 - LOKEREN |
 | Land | | BELGIE |
 | Gsm | derde telefoonveld, altijd `+32` en spaties op dezelfde manier | +32 470 12 34 56 |
 | E-mail | zoals in de aanvraag | |
