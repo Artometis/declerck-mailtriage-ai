@@ -6,7 +6,7 @@ Waarom er een koppeling is: `beslissingen.md` › 2026-12-07 "Mails naar klanten
 
 ## Wat de app gebruikt
 
-- Connector in claude.ai: "Gedeelde mailbox" [naam te bevestigen].
+- Connector in claude.ai: **"De-clerck MCP Gedeelde mailbox"** (sinds 2026-12-14). De naam moet exact zo blijven, anders vindt de app hem niet.
 - `antwoord_versturen`: antwoord op een mail van de klant, in hetzelfde gesprek, namens wie klikt.
 - `mail_versturen`: nieuwe mail vanuit de gedeelde mailbox, bv. doorsturen naar Maldex.
 - `mail_verplaatsen`: een behandelde mail naar een afgesproken submap, of terug naar de inbox ("Toch weerhouden"). Wanneer: zie `mailboxes/offertes/regels.md` › Niet weerhouden.
