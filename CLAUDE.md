@@ -19,6 +19,7 @@ Taal: alles in het **Nederlands (Vlaams)**, ook je antwoorden aan wie deze map b
 | `mailboxes/<naam>/sjablonen.md` | Conceptmails (bv. vraag om extra info) |
 | `mailboxes/<naam>/testmails/` | Voorbeeldmails met het verwachte resultaat, om wijzigingen te testen |
 | `app/` | De app voor Fie (Claude-artifact). Nog niet gebouwd |
+| `koppelingen/` | Externe koppelingen van De Clerck (bv. de adres-MCP): waar de code staat, de deployment van De Clerck, open punten |
 | `handleiding/` | Werkwijze voor de beheerders: regel aanpassen, testen, terugdraaien, problemen |
 | `beslissingen.md` | Logboek van genomen beslissingen en waarom |
 
