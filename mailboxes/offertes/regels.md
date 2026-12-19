@@ -49,7 +49,7 @@ Te extraheren uit elke offerteaanvraag:
 | adres | adres van de klant |
 | werfadres | adres van de werken; vaak anders dan het adres van de klant. Bij het offerteformulier is het ingevulde adres het werfadres, zowel in het nieuwe als in het oude formulier (2026-12-13). Een apart adres van de klant is nog niet gezien in een mail. |
 | postcode | ontbreekt altijd in het offerteformulier: als voorstel aanvullen via de adrescontrole |
-| type project | uit het formulier (bv. Renovatie/verbouwing). [lijst van types te bevestigen] |
+| type project | uit het formulier (bv. Renovatie/verbouwing). [lijst van types te bevestigen]. Geen veld "Type" (contactformulier, vrije mail) of geen herkenbaar type: zie › Soort werk uit de omschrijving |
 | aantal | ramen, schuiframen, deuren, rolluiken: uit de tellers of uit de tekst |
 | producten | |
 | afmetingen | met vermelding dagmaat of buitenmaat |
@@ -60,6 +60,18 @@ Te extraheren uit elke offerteaanvraag:
 | opmerkingen | |
 
 [Fie schrijft haar volledige lijst op; die vervangt of vult deze lijst aan.]
+
+### Soort werk uit de omschrijving
+
+Beslist door Kristien, 2026-12-19. Het veld "Type" komt enkel uit het offerteformulier. Bij het contactformulier of een vrije mail, of als het type niets zegt, kijkt de assistent naar wat de klant zelf schrijft ("Uw bericht", "Beschrijf je probleem" of de tekst van de mail):
+
+1. Staat er in het type "nieuwbouw" of "renovatie/verbouwing", dan geldt dat.
+2. Anders, in de omschrijving:
+   - **nieuwbouw** bij "nieuwbouw", "nieuw te bouwen", "in aanbouw";
+   - **renovatie** bij werk aan een bestaande woning: "renovatie", "verbouwing", "vervangen", "bestaande", "oude ramen/deur", of een nieuwe deur, raam of poort plaatsen (bv. "het plaatsen van een nieuwe achterdeur").
+3. Niets herkend: soort werk onbekend. Fie kiest.
+
+Afgeleid uit de omschrijving is een **voorstel**: de assistent zegt erbij waarop het steunt, Fie kijkt het na. Het soort werk bepaalt de ontvangstbevestiging, de omschrijving, het projecttype en de projectstatus (› ERP-project aanmaken).
 
 ## Volledigheid
 
@@ -77,6 +89,8 @@ Een aanvraag is volledig als ze minstens bevat:
 - e-mail
 - adres
 - werfadres
+
+  **Adres uit het antwoord van de klant:** ontbrak het adres (of was het onvolledig of niet te vinden in het adressenregister) en antwoordt de klant met een adres, dan zoekt de assistent straat, huisnummer, postcode en gemeente in dat antwoord (bv. "Mijn adres is kerkstraat 50 vrasene" → Kerkstraat 50, Vrasene) en stelt dat voor. Het blijft een voorstel: Fie kijkt na en neemt het over. Daarna wordt het adres gecontroleerd in het adressenregister en bevestigt Fie het, zoals een adres uit het formulier. Herkent de assistent niets, dan zegt ze dat en typt Fie het adres over (beheerder, 2026-12-19).
 
 [Voorlopige lijst. Fie levert haar volledige lijst (week van 7 december).]
 

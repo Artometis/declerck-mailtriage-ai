@@ -293,7 +293,12 @@ const kleur=m=>stand(m)?.s==="wacht"?(stand(m).her?"todo":"na"):m.bak==="part"?(
 const W_OFF=W.concat(["beveren-kruibeke-zwijndrecht"]);
 function regioVan(m){const k=m.adrSt==="klaar"&&kand(m);if(k){if(PC_OK.includes(((k.v.split(", ")[1]||"").match(/\b\d{4}\b/)||[])[0]))return"ja";const g=normGem(k.g||(k.v.split(", ")[1]||""));if(g)return W_OFF.includes(g)?"ja":"nee"}return m.regioNaam}
 const score=m=>(stand(m)?.s==="antw"?8:stand(m)?.s==="wacht"?(stand(m).her?6:-8):0)+(m.kl?.o==="bestaand"&&/^k/i.test(m.kl.c[0]?.sid||"")||doorverwezen(m)?4:0)+(regioVan(m)==="ja"?2:0)+(m.stuks>=8?1:0);
-function tabs(){document.getElementById("tabs").innerHTML=BAK.map(([k,l])=>`<button class="tab" role="tab" id="t-${k}" data-k="${k}" aria-selected="${k===cur}">${l}<b>${mails.filter(m=>m.bak===k&&!m.antwoordOp).length}</b></button>`).join("")+(FUNCTIES.nietWeerhouden?`<button class="tab" role="tab" id="t-nw" data-k="nw" aria-selected="${cur==="nw"}">Niet weerhouden<b>${nwLijst?nwOpen().length:"…"}</b></button>`:"")}
+/* Bakjes met 0 mails worden niet getoond (beslissing 2026-12-19). Het bakje dat open staat, blijft zichtbaar.
+   Is het open bakje leeg na het laden, dan gaat de app naar het eerste bakje met mails. */
+function tabs(){const tel=k=>mails.filter(m=>m.bak===k&&!m.antwoordOp).length;
+ if(!loading&&!zoekt()&&BAK.some(([k])=>k===cur)&&!tel(cur)){const eerste=BAK.find(([k])=>tel(k));if(eerste){cur=eerste[0];sel=null}}
+ const nw=nwLijst?nwOpen().length:0;
+ document.getElementById("tabs").innerHTML=BAK.filter(([k])=>tel(k)||k===cur).map(([k,l])=>`<button class="tab" role="tab" id="t-${k}" data-k="${k}" aria-selected="${k===cur}">${l}<b>${tel(k)}</b></button>`).join("")+(FUNCTIES.nietWeerhouden&&(nw||cur==="nw")?`<button class="tab" role="tab" id="t-nw" data-k="nw" aria-selected="${cur==="nw"}">Niet weerhouden<b>${nw}</b></button>`:"")}
 function list(){const el=document.getElementById("list");if(cur==="nw"&&!zoekt()){nwList();return []}const ms=(zoekt()?mails.filter(m=>!m.antwoordOp&&past(m)):mails.filter(m=>m.bak===cur&&!m.antwoordOp)).sort((a,b)=>score(b)-score(a)||String(b.receivedDateTime).localeCompare(String(a.receivedDateTime)));
  if(!mails.length){el.innerHTML=`<p class="empty">${loading?"Mails worden geladen…":"Geen mails gevonden."}</p>`;return ms}
  el.innerHTML=(zoekt()?`<p class="small" style="margin:0 0 8px">${ms.length} ${ms.length===1?"mail":"mails"} gevonden in alle bakjes${loading?" (nog niet alle mails geladen)":""}</p>`:"")+`<div class="cards">${ms.length?ms.map(m=>`<button class="card ${kleur(m)}" id="m-${esc(m.key)}" data-k="${esc(m.key)}" aria-current="${m.key===sel}"><div class="h"><span class="n ${m.isRead?"":"new"}">${esc(m.naam||m.senderName||"(onbekend)")}</span><span class="d">${fmt(m.receivedDateTime)}</span></div><div class="s">${zoekt()?esc(bakNaam(m.bak))+" · ":""}${esc(m.bron)} · ${esc(String(m.subject||"").replace(/\s*-?\s*\{Postcode:?\d*\}\s*$/i,""))}</div><div class="bs">${(m.categories||[]).map(c=>`<span class="b st">${esc(c)}</span>`).join("")}${badges(m)}</div>${m.laatste?`<p class="l">${esc(laatsteTekst(m))}</p>`:""}</button>`).join(""):`<p class="empty">${zoekt()?"Geen mails gevonden voor deze zoekterm.":"Geen mails in dit bakje."}</p>`}</div>`+(more&&!loading?`<p class="msg err">Er staan meer dan ${MAX} mails in de Postvak IN; enkel de nieuwste ${MAX} worden getoond. Verplaats afgehandelde mails uit de Postvak IN.</p>`:"");
@@ -543,10 +548,16 @@ function gsmFmt(s){let d=String(s||"").replace(/[^\d+]/g,"");if(d.startsWith("+3
  if(/^0[1-9]\d{7}$/.test(d)){const x=d.slice(1);return {v:"2349".includes(x[0])?`+32 ${x[0]} ${x.slice(1,4)} ${x.slice(4,6)} ${x.slice(6)}`:`+32 ${x.slice(0,2)} ${x.slice(2,4)} ${x.slice(4,6)} ${x.slice(6)}`,ok:true}}
  return {v:String(s||"").trim(),ok:false}}
 const aantalTekst=m=>{const t=m.telling||{},r=[];if(t.ramen)r.push(t.ramen+"R");if(t.schuiframen)r.push(t.schuiframen+"SCHR");if(t.deuren)r.push(t.deuren+(t.deuren===1?" deur":" deuren"));return r.join("/ ")};
+/* Soort werk (regels.md › Soort werk uit de omschrijving, 2026-12-19): eerst het veld "Type", anders wat de klant schrijft. Uit de omschrijving is het een voorstel. */
+const SW_NIEUW=/nieuwbouw|nieuw te bouwen|in aanbouw/i,SW_RENO=/renov|verbouw|vervang|bestaand|\boude?\b|nieuwe? (achter|voor|zij|terras|garage|buiten)?(deur|raam|ramen|poort|schuifraam)|(achter|voor|zij|terras|garage)(deur|poort)/i;
+function soortWerk(m){const t=String(m.f?.["Type"]||"");if(SW_NIEUW.test(t))return{s:"nieuwbouw",bron:"type"};if(/renov|verbouw/i.test(t))return{s:"renovatie",bron:"type"};
+ const o=String((m.bron==="Vrije mail"?m.text:m.tekst)||""),n=o.match(SW_NIEUW),r=o.match(SW_RENO);
+ if(n)return{s:"nieuwbouw",bron:"omschrijving",woord:n[0]};if(r)return{s:"renovatie",bron:"omschrijving",woord:r[0]};return{s:"",bron:""}}
+const swNota=m=>{const w=soortWerk(m);return w.bron==="omschrijving"?`Soort werk "${w.s}" afgeleid uit de omschrijving ("${w.woord}"): kijk na.`:""};
 function erpDefault(m){const k=m.adrSt==="klaar"&&["gevonden","voorstel"].includes(m.adr.o)?kand(m):null,off=k?k.v.split(", "):null;
- const nv=naamVoorstel(m.famAntw?m.naam+" "+m.famAntw:m.naamKeuze==="hint"&&m.mailHint?.w?m.naam+" "+capW(m.mailHint.w):m.naam,m.naamOm),g=gsmFmt(m.gsm),typ=String(m.f?.["Type"]||"").toLowerCase();
+ const nv=naamVoorstel(m.famAntw?m.naam+" "+m.famAntw:m.naamKeuze==="hint"&&m.mailHint?.w?m.naam+" "+capW(m.mailHint.w):m.naam,m.naamOm),g=gsmFmt(m.gsm),typ=soortWerk(m).s;
  return {naam:nv.v,straat:off?off[0]:cap([m.straat,m.huisnr].filter(Boolean).join(" ").toLowerCase()),postcode:(off&&off[1]?.match(/^\d{4}/)?.[0])||m.postcode||"",gemeente:(m.plaats||"").toUpperCase(),
-  gsm:g.v,email:m.email||"",taal:"Nederlands",status:"klant",oms:/nieuwbouw/.test(typ)?"Nieuwbouw":/renov|verbouw/.test(typ)?(m.telling&&m.telling.schuiframen&&!m.telling.ramen&&!m.telling.deuren?"Renovatie schuifraam":"Renovatie"):"",
+  gsm:g.v,email:m.email||"",taal:"Nederlands",status:"klant",oms:/nieuwbouw/.test(typ)?"Nieuwbouw":typ==="renovatie"?(m.telling&&m.telling.schuiframen&&!m.telling.ramen&&!m.telling.deuren?"Renovatie schuifraam":"Renovatie"):"",
   type:/nieuwbouw/.test(typ)?"PN":"PR",pst:/nieuwbouw/.test(typ)?5:15,_gsmOk:g.ok,_adrReg:!!k}}
 /* Woonplaats: in Admin2Win een aparte tabel (keuzelijst "woonplaatsen"). De app toont de rijen voor de postcode en duidt een voorstel aan.
    Voorlopige regel (beheerder, 2026-12-14; keuze postnaam of fusiegemeente nog te bevestigen met Frederik): de naam die de klant schreef;
@@ -583,7 +594,7 @@ function erpSec(m){if(m.bak!=="part")return "";
   `<h4>Nieuwe klant</h4>${inp("naam","Naam",v.naam)}<span></span><div class="wide"><button class="dc-btn dc-btn--outline" data-do="swap" type="button">Voor- en achternaam wisselen</button></div>
   ${inp("straat","Straat en nr",v.straat)}${inp("postcode","Postcode",v.postcode,' inputmode="numeric"')}<span data-wp style="display:contents">${wpVeld(m,v)}</span>${inp("gsm","Gsm",v.gsm,' inputmode="tel"')}${inp("email","E-mail",v.email,' inputmode="email"')}
   ${selx("taal","Taal",[["Nederlands","N (Nederlands)"],["Frans","F (Frans)"],["Engels","E (Engels)"]],v.taal)}<label>Status</label><span>KLANT</span><label>Belastingscode</label><span>Particulier (zelf in te stellen)</span>${belTekst()}`;
- const tips=[!b&&"Naam: ACHTERNAAM in hoofdletters, dan voornaam. De volgorde in het formulier is niet zeker: kijk na.",!b&&!v._gsmOk&&"Gsm niet herkend als Belgisch nummer: schrijf het als +32 475 92 37 30.",!b&&!v._adrReg&&"Adres nog niet bevestigd door het adressenregister: kijk de schrijfwijze na.",m.klSt==="klaar"&&m.kl.o==="onzeker"&&"Klant onzeker in Admin2Win: kijk de kandidaten hierboven na vóór je een nieuwe klant aanmaakt."].filter(Boolean);
+ const tips=[swNota(m)&&swNota(m)+" Dit bepaalt omschrijving, projecttype en projectstatus.",!soortWerk(m).s&&"Soort werk onbekend (geen type in het formulier, niets herkend in de omschrijving): kies omschrijving, projecttype en projectstatus zelf.",!b&&"Naam: ACHTERNAAM in hoofdletters, dan voornaam. De volgorde in het formulier is niet zeker: kijk na.",!b&&!v._gsmOk&&"Gsm niet herkend als Belgisch nummer: schrijf het als +32 475 92 37 30.",!b&&!v._adrReg&&"Adres nog niet bevestigd door het adressenregister: kijk de schrijfwijze na.",m.klSt==="klaar"&&m.kl.o==="onzeker"&&"Klant onzeker in Admin2Win: kijk de kandidaten hierboven na vóór je een nieuwe klant aanmaakt."].filter(Boolean);
  const res=m.proef?`<div class="res ${m.proef.err?"err":"ok"}">${m.proef.html}</div>`:"";
  return head(`<span class="b ${bezig?"":"ok"}">${bezig?"Bezig met opzoeken…":"Voorstel"}</span>`,`<p class="uitleg">Voorstel volgens de werkwijze van Fie. Pas aan waar nodig; ${FUNCTIES.erpAanmaken?"aanmaken gebeurt pas na je klik.":"in deze test wordt enkel een proef gedaan: er wordt niets aangemaakt."}</p>
  <div class="frm">${klant}<h4>Project${b?"":" (vanuit de nieuwe klant)"}</h4>${inp("oms","Omschrijving",v.oms)}${selx("type","Projecttype",PTYPES,v.type)}${selx("pst","Projectstatus",PSTAT,v.pst)}<label>Adres</label><span>werfadres = adres van de klant</span>${memoTekst(m)?`<label>Memo</label><span>${esc(memoTekst(m))}<br><small>De koppeling kan het memo niet invullen: zelf intikken (staat in de lijst na het aanmaken).</small></span>`:""}</div>
@@ -670,7 +681,7 @@ const OPMETING_INFO="Naar aanleiding van uw offerteaanvraag, komen wij graag ter
 const JESSICA_INFO="Mijn collega Jessica neemt daarna zo spoedig mogelijk contact op met een voorstel van opmetingsdatum.";
 const VRAGEN={familienaam:"uw achternaam",gsm:"uw gsm-nummer",adres:"uw adresgegevens"};
 const opsom=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" en "+a[a.length-1];
-const isRenovatie=m=>/renovatie|verbouw/i.test(m.f?.["Type"]||"");
+const isRenovatie=m=>soortWerk(m).s==="renovatie";
 function conceptVan(m){
  /* Buiten regio: eerst vragen hoe de klant bij ons kwam (regels.md › Regio, sjablonen.md › Buiten radius). Fie beslist daarna. */
  /* Al een offerte op het werfadres: eerst vragen of het dezelfde aanvraag is (sjablonen.md › Zelfde aanvraag?). */
@@ -684,8 +695,8 @@ function conceptVan(m){
  if(m.ontbreekt.length){const vr=m.ontbreekt.map(k=>VRAGEN[k]).filter(Boolean);if(!vr.length)return null;
   return{soort:"Vraag om extra info",nota:`Ontbreekt: ${m.ontbreekt.join(", ")}.${m.ontbreekt.some(k=>!VRAGEN[k])?" Voor "+m.ontbreekt.filter(k=>!VRAGEN[k]).join(", ")+" is er nog geen vaste vraag: vul zelf aan.":""}`,
    tekst:`Beste,\n\n${DANK}\n\n${OPMETING_INFO}\n\nIs het mogelijk om mij ${opsom(vr)} door te sturen zodat ik de klantenfiche correct kan aanmaken?\n\n${JESSICA_INFO}${refRegel(m)}`}}
- if(!isRenovatie(m))return{soort:"Ontvangstbevestiging",nota:`De tekst voor het type "${m.f?.["Type"]||"onbekend"}" is nog niet beslist met Fie. Enkel renovatie en verbouwing hebben een tekst.`,tekst:""};
- return{soort:"Ontvangstbevestiging",nota:"Verstuur ze als laatste stap, nadat klant en project in Admin2Win staan.",tekst:`Beste,\n\n${DANK}\n\n${OPMETING}\n\nMijn collega Jessica neemt zo spoedig mogelijk contact op met een voorstel van opmetingsdatum.${refRegel(m)}`}}
+ if(!isRenovatie(m))return{soort:"Ontvangstbevestiging",nota:soortWerk(m).s?`De tekst voor ${soortWerk(m).s} is nog niet beslist met Fie. Enkel renovatie en verbouwing hebben een tekst.`:"Uit het formulier en de omschrijving blijkt niet of het om renovatie of nieuwbouw gaat. Kies zelf; enkel renovatie en verbouwing hebben een tekst.",tekst:""};
+ return{soort:"Ontvangstbevestiging",nota:"Verstuur ze als laatste stap, nadat klant en project in Admin2Win staan."+(swNota(m)?" "+swNota(m):""),tekst:`Beste,\n\n${DANK}\n\n${OPMETING}\n\nMijn collega Jessica neemt zo spoedig mogelijk contact op met een voorstel van opmetingsdatum.${refRegel(m)}`}}
 function conceptSec(m){if(m.bak!=="part"&&!(m.bron==="Offerteformulier"&&zelfdeProj(m).some(x=>x.st==="O")))return "";const c=conceptVan(m);if(!c)return "";const k=c.k||(c.soort==="Vraag om extra info"?"info":"bevestiging");
  const tekst=m.conceptEdit?.[k]??c.tekst,wacht=m.wacht?.k===k&&!m.vz?.[k];
  const inhoud=`<p class="hint" style="margin:0 0 10px">${esc(c.nota)}</p>
@@ -767,7 +778,7 @@ let user=null,mijnId="",dossiers=null;const namen={};
 const did=m=>hid(m.imid||m.key);
 const metRef=(ond,m)=>ond+(m.ref?` [${m.ref}]`:"");
 const refRegel=m=>`\n\nUw referentie: ${m.ref||REF_PH}`;
-function pasDossierToe(m){const d=dossiers?.[did(m)];if(!d)return;m.laatste=d.laatste||null;m.wacht=d.wacht||null;if(d.ref)m.ref=d.ref;if(m.naamKeuze===undefined)m.naamKeuze=d.naamKeuze||"";if(m.famAntw===undefined)m.famAntw=d.familienaam||"";if(d.adresKeuze&&m.kand===undefined)m.adresKeuze=d.adresKeuze;if(d.erp&&!m.erp)m.erp=d.erp;
+function pasDossierToe(m){const d=dossiers?.[did(m)];if(!d)return;if(d.adresAntw&&m.adresAntw!==d.adresAntw){const a=ontleedAdres(d.adresAntw,true);if(a){m.adresAntw=d.adresAntw;zetAdres(m,a)}}m.laatste=d.laatste||null;m.wacht=d.wacht||null;if(d.ref)m.ref=d.ref;if(m.naamKeuze===undefined)m.naamKeuze=d.naamKeuze||"";if(m.famAntw===undefined)m.famAntw=d.familienaam||"";if(d.adresKeuze&&m.kand===undefined)m.adresKeuze=d.adresKeuze;if(d.erp&&!m.erp)m.erp=d.erp;
  /* Stap 4 en 5 (plan-snelheid.md): bevestigd adres en uitkomst van het opzoeken in Admin2Win, zodat die niet opnieuw opgevraagd worden. */
  if(d.adres?.a){m.adrBev=d.adres;if(m.adrSt!=="klaar"&&m.adrSt!=="bezig"){m.adr={o:"gevonden",u:"",a:[d.adres.a]};m.kand=0;m.adrSt="klaar";m.adrVanBev=true}}
  if(d.klant&&!m.klSt){const {wanneer,...k}=d.klant;m.kl=k;m.klSt="klaar";m.klWanneer=wanneer}}
@@ -827,10 +838,39 @@ function famVoorstel(m){const vn=String(m.naam||"").trim().toLowerCase();
  for(const a of [...(m.antwoorden||[])].reverse()){const t=zonderCitaat(a.text||a.summary||"");for(const re of FAMRE){const r=t.match(re);const v=r&&schoon(r[1]);if(v)return v}
   const l=t.split("\n").map(x=>x.trim()).filter(Boolean);if(l.length===1||(l[1]&&/^(met|mvg|groet)/i.test(l[1]))){const v=schoon(l[0]);if(v&&v.split(" ").length<=3)return v}}
  return ""}
+/* Adres herkennen in het antwoord van de klant (eenvoudige herkenning, nog geen AI). Enkel een voorstel in het veld: Fie kijkt na en klikt,
+   daarna gaat het adres naar het adressenregister zoals een adres uit het formulier (regels.md › Volledigheid › Adres uit het antwoord). */
+const STRAATW=/(straat|str\.|laan|weg|plein|dreef|steenweg|lei|kaai|dijk|baan|hof|park|markt|wijk|veld|ring|singel|pad|kouter|gracht|berg|dorp|hoek|akker|meers|weide|beek|bos|rue|avenue|chauss[ée]e)\b/i;
+function ontleedAdres(s,vrij){let t=String(s||"").replace(/\s+(?:met\s+vriendelijke|vriendelijke\s+groet|groet(?:en|jes)?|mvg|alvast|bedankt|dank\s+(?:je|u))\b.*$/i,"").replace(/^(?:de|het|in\s+de|op\s+de|op|in|te)\s+/i,"").replace(/[.!;:]+\s*$/,"").trim();
+ const r=t.match(/^(.+?\D)\s+(\d+\s*[a-z]?(?:\s*(?:bus\s*(?=\d)|bus\s+|b\.\s*|\/\s*)[\w]+)?)(?![\p{L}\d])\s*,?\s*(?:(\d{4})(?!\d)\s*)?,?\s*([\p{L}][\p{L}'’ .-]*)?$/iu);if(!r)return null;
+ const straat=r[1].replace(/[,\s]+$/,"").trim(),plaats=(r[4]||"").replace(/[\s.]+$/,"").trim();
+ if(straat.split(/\s+/).length>6||plaats.split(/\s+/).length>4||!/\p{L}/u.test(straat))return null;
+ if(!vrij&&!STRAATW.test(straat)&&!r[3])return null;
+ return {straat:straat.charAt(0).toUpperCase()+straat.slice(1),huisnr:r[2].replace(/\s+/g," ").trim(),postcode:r[3]||"",plaats:cap(plaats.toLowerCase())}}
+const adrTekst=a=>[[a.straat,a.huisnr].filter(Boolean).join(" "),[a.postcode,a.plaats].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+function adrVoorstel(m){
+ for(const a of [...(m.antwoorden||[])].reverse()){const t=zonderCitaat(a.text||a.summary||"");
+  const x=t.match(/(?:(?:werf|post|woon)?adres|werf)\s*(?:is|=|:|bevindt\s+zich|ligt)\s*(?:in\s+de\s+|op\s+de\s+|op\s+|in\s+|te\s+)?([^\n]+)/i)||t.match(/(?:ik\s+woon|wij\s+wonen|we\s+wonen|gelegen)\s+(?:in\s+de\s+|op\s+de\s+|op\s+|in\s+|te\s+)?([^\n]+)/i);
+  const v=x&&ontleedAdres(x[1],true);if(v)return v;
+  const l=t.split("\n").map(y=>y.trim()).filter(Boolean);
+  for(let i=0;i<l.length;i++){let v=ontleedAdres(l[i]);if(!v)continue;
+   if(!v.plaats&&!v.postcode&&/^\d{4}\s+\p{L}/u.test(l[i+1]||"")){const w=ontleedAdres(l[i]+", "+l[i+1]);if(w)v=w}
+   return v}}
+ return null}
+/* Overgenomen adres toepassen: werfadres, gemeente en regio opnieuw bepalen, en de adrescontrole opnieuw laten lopen. */
+function zetAdres(m,a){m.straat=a.straat;m.huisnr=a.huisnr||"";m.postcode=a.postcode||"";m.plaats=a.plaats||"";m.adres=adrTekst(a);
+ const stad=normGem(m.plaats);if(stad)m.gemeente=stad;m.regioNaam=PC_OK.includes(m.postcode)?"ja":!m.gemeente?"onb":W.includes(m.gemeente)?"ja":"nee";
+ if(m.adrSt!=="bezig"){m.adrSt=null;m.adr=undefined;m.kand=undefined;m.adrVanBev=false}}
+function adrAntwHtml(m){
+ if(m.adresAntw&&!m.adrAntwEdit)return `<p class="hint" style="margin-top:10px">Adres uit het antwoord overgenomen als werfadres: <strong>${esc(m.adresAntw)}</strong>. Kijk de adrescontrole na bij het werfadres en bevestig het adres daar.</p><div class="row" style="margin-top:6px"><button class="dc-btn dc-btn--outline" data-do="adrAntwWijzig" type="button">Ander adres overnemen</button></div>`;
+ const mist=!m.straat||!m.plaats,nietOk=m.adrSt==="klaar"&&m.adr&&m.adr.o!=="gevonden"&&!m.adrBev;
+ const a=mist||nietOk||m.adrAntwEdit?adrVoorstel(m):null;if(!mist&&!a&&!m.adrAntwEdit)return "";
+ const v=m.adrAntwEdit&&m.adresAntw?m.adresAntw:a?adrTekst(a):"";
+ return `<div class="frm" style="margin-top:10px"><label for="adrantw">Adres uit het antwoord</label><input id="adrantw" autocomplete="off" value="${esc(v)}" placeholder="Straat huisnummer, postcode gemeente"></div><div class="row" style="margin-top:8px"><button class="dc-btn" data-do="adrAntwOk" type="button">Overnemen als werfadres</button></div><p class="hint">${a?`Voorstel van de app uit het antwoord: <strong>${esc(adrTekst(a))}</strong>. Kijk na en pas aan waar nodig; pas na je klik wordt het het werfadres en wordt het opgezocht in het adressenregister.`:"De app herkende geen adres in het antwoord. Typ het over zoals de klant het schreef: straat huisnummer, postcode gemeente."}</p>`}
 function antwSec(m){if(!m.antwoorden?.length)return "";
  const kan=m.eenNaam&&!m.famAntw&&m.naamKeuze!=="fam"&&m.naamKeuze!=="hint",fv=kan?famVoorstel(m):"";
  return `<div class="sec"><div class="vh"><h3>Antwoord van de klant</h3><span class="b blue">${m.antwoorden.length===1?"1 antwoord":m.antwoorden.length+" antwoorden"}</span></div>${m.antwoorden.map(a=>{const h=owaLink(a.webLink||"");return `<div style="margin-bottom:14px"><p class="small" style="margin:0 0 6px">${esc(uur(a.receivedDateTime))} · van ${esc(a.senderName||a.sender||"?")} · ${esc(a.subject||"")}</p><div class="mail">${esc(zonderCitaat(a.text)||a.summary||"")}</div><details style="margin-top:6px"><summary style="cursor:pointer;font-size:14px;color:var(--blue)">Volledige mail</summary><div class="mail" style="margin-top:8px">${esc(a.text)}</div></details>${h?`<div class="links"><a href="${esc(h)}" target="_blank" rel="noopener">Openen in Outlook ↗</a></div>`:""}</div>`}).join("")}
- ${kan?`<div class="frm" style="margin-top:6px"><label for="famantw">Familienaam uit het antwoord</label><input id="famantw" autocomplete="off" value="${esc(fv)}"></div><div class="row" style="margin-top:8px"><button class="dc-btn" data-do="famOk" type="button">Overnemen als familienaam</button></div><p class="hint">${fv?`Voorstel van de app uit het antwoord: <strong>${esc(fv)}</strong>. Kijk na en pas aan waar nodig; pas na je klik wordt het de familienaam.`:"De app herkende geen familienaam in het antwoord. Typ ze over zoals de klant ze schreef."}</p>`:""}</div>`}
+ ${kan?`<div class="frm" style="margin-top:6px"><label for="famantw">Familienaam uit het antwoord</label><input id="famantw" autocomplete="off" value="${esc(fv)}"></div><div class="row" style="margin-top:8px"><button class="dc-btn" data-do="famOk" type="button">Overnemen als familienaam</button></div><p class="hint">${fv?`Voorstel van de app uit het antwoord: <strong>${esc(fv)}</strong>. Kijk na en pas aan waar nodig; pas na je klik wordt het de familienaam.`:"De app herkende geen familienaam in het antwoord. Typ ze over zoals de klant ze schreef."}</p>`:""}${adrAntwHtml(m)}</div>`}
 function histRijen(m){const r=(m.hist||[]).map(x=>({...x}));
  (m.log||[]).filter(x=>!x.h).forEach(x=>r.push({tijd:x.tijd,wie:"",oud:true,soort:"verstuurd",k:x.soort,onderwerp:x.onderwerp,tekst:`${SOORT[x.soort]||x.soort} verstuurd${x.stand?" (stand "+x.stand+")":""}`}));
  (m.antwoorden||[]).forEach(a=>r.push({tijd:a.receivedDateTime,afz:a.senderName||a.sender||"",soort:"antwoord",tekst:"Antwoord ontvangen"}));
@@ -1022,7 +1062,7 @@ function detail(){const d=document.getElementById("det"),m=mails.find(x=>x.key==
  if(!m){d.innerHTML=`<div class="sec"><p class="empty">Kies een mail in de lijst.</p></div>`;return}
  const href=owaLink(m.webLink||""),link=href?`<a class="dc-btn" href="${esc(href)}" target="_blank" rel="noopener">Openen in Outlook</a>`:"";
  d.innerHTML=`<div class="sec"><h2>${esc(m.naam||m.senderName||"(onbekend)")}</h2><div style="font-size:14px;color:var(--mut)">${esc(m.bron)} · ${fmt(m.receivedDateTime)} · ${m.isRead?"gelezen in Outlook":"ongelezen in Outlook"}</div><div class="bs" style="margin-top:10px">${(m.categories||[]).map(c=>`<span class="b st">Outlook: ${esc(c)}</span>`).join("")}${badges(m)}</div><div style="margin-top:12px">${link}</div><div data-stand style="margin-top:12px">${standHtml(m)}</div></div>
- ${m.bron!=="Vrije mail"?`<div class="sec"><h3>Gegevens uit het formulier</h3><table><tr><td>Naam</td><td>${esc(m.naam||"-")}${m.eenNaam?naamKeuzeHtml(m):""}</td><td class="st">${m.eenNaam?(m.ontbreekt.includes("familienaam")?`<span class="b warn">${m.naamKeuze?"onvolledig":"kies"}</span>`:`<span class="b ok">gevonden</span>`):st(m.naam)}</td></tr><tr><td>Gsm</td><td>${esc(m.gsm||"-")}</td><td class="st">${st(m.gsm)}</td></tr><tr><td>E-mail</td><td>${esc(m.email||"-")}</td><td class="st">${st(m.email)}</td></tr><tr><td>Werfadres</td><td>${esc(m.adres||"-")}</td><td class="st">${adrTd(m)}</td></tr>${m.f["Type"]?`<tr><td>Type</td><td>${esc(m.f["Type"])}</td><td></td></tr>`:""}${m.f["Gewenste uitvoeringsdatum"]?`<tr><td>Uitvoering</td><td>${esc(m.f["Gewenste uitvoeringsdatum"])}</td><td></td></tr>`:""}${m.stuks!=null||m.telling.poorten?`<tr><td>Aantal</td><td>${esc(["Ramen","Schuiframen","Deuren","Poorten"].filter(k=>m.f[k]).map(k=>m.f[k]+" "+k.toLowerCase()).join(", "))}</td><td></td></tr>`:""}${m.kennen?`<tr><td>Leerde ons kennen</td><td>${esc(m.kennen)}</td><td></td></tr>`:""}</table>${adresSec(m)}</div>`:""}
+ ${m.bron!=="Vrije mail"?`<div class="sec"><h3>Gegevens uit het formulier</h3><table><tr><td>Naam</td><td>${esc(m.naam||"-")}${m.eenNaam?naamKeuzeHtml(m):""}</td><td class="st">${m.eenNaam?(m.ontbreekt.includes("familienaam")?`<span class="b warn">${m.naamKeuze?"onvolledig":"kies"}</span>`:`<span class="b ok">gevonden</span>`):st(m.naam)}</td></tr><tr><td>Gsm</td><td>${esc(m.gsm||"-")}</td><td class="st">${st(m.gsm)}</td></tr><tr><td>E-mail</td><td>${esc(m.email||"-")}</td><td class="st">${st(m.email)}</td></tr><tr><td>Werfadres</td><td>${esc(m.adres||"-")}${m.adresAntw?" <small>(uit het antwoord van de klant)</small>":""}</td><td class="st">${adrTd(m)}</td></tr>${m.f["Type"]?`<tr><td>Type</td><td>${esc(m.f["Type"])}</td><td></td></tr>`:soortWerk(m).s?`<tr><td>Soort werk</td><td>${esc(soortWerk(m).s)} <small>(afgeleid uit de omschrijving: "${esc(soortWerk(m).woord)}")</small></td><td class="st"><span class="b warn">nakijken</span></td></tr>`:""}${m.f["Gewenste uitvoeringsdatum"]?`<tr><td>Uitvoering</td><td>${esc(m.f["Gewenste uitvoeringsdatum"])}</td><td></td></tr>`:""}${m.stuks!=null||m.telling.poorten?`<tr><td>Aantal</td><td>${esc(["Ramen","Schuiframen","Deuren","Poorten"].filter(k=>m.f[k]).map(k=>m.f[k]+" "+k.toLowerCase()).join(", "))}</td><td></td></tr>`:""}${m.kennen?`<tr><td>Leerde ons kennen</td><td>${esc(m.kennen)}</td><td></td></tr>`:""}</table>${adresSec(m)}</div>`:""}
  ${m.bron==="Vrije mail"?adresSec(m):""}
  ${herSec(m)}
  ${garantieSec(m)}
@@ -1103,6 +1143,11 @@ det.addEventListener("click",e=>{const m=huidig();if(!m)return;const nk=e.target
   logH(m,"naam",kz==="fam"?`Naam: "${m.naam}" is de familienaam`:kz==="hint"?`Naam: familienaam ${capW(m.mailHint?.w||"")} uit het e-mailadres`:kz==="vraag"?"Naam: achternaam vragen":"Naamkeuze ongedaan gemaakt");return}
  if(e.target.closest("[data-do=famOk]")){const v=(det.querySelector("#famantw")?.value||"").trim().replace(/\s+/g," ");if(!v){det.querySelector("#famantw")?.focus();return}
   m.famAntw=v;zetOntbreekt(m);if(m.erpEdit)delete m.erpEdit.naam;m.proef=null;render();bewaarDossier(m,{familienaam:v}).catch(()=>{m.histErr=true});logH(m,"naam",`Familienaam uit het antwoord overgenomen: ${v}`,{afgerond:1});return}
+ if(e.target.closest("[data-do=adrAntwWijzig]")){m.adrAntwEdit=true;detail();det.querySelector("#adrantw")?.focus();return}
+ if(e.target.closest("[data-do=adrAntwOk]")){const inp=det.querySelector("#adrantw"),a=ontleedAdres((inp?.value||"").trim().replace(/\s+/g," "),true);
+  if(!a){msg("De app herkent hier geen straat met huisnummer. Schrijf het adres als: straat huisnummer, postcode gemeente.",true);inp?.focus();return}
+  const t=adrTekst(a);m.adresAntw=t;m.adrAntwEdit=false;zetAdres(m,a);zetOntbreekt(m);if(m.erpEdit){delete m.erpEdit.straat;delete m.erpEdit.postcode;delete m.erpEdit.gemeente}m.proef=null;msg("");render();
+  bewaarDossier(m,{adresAntw:t}).catch(()=>{m.histErr=true});logH(m,"adres",`Adres uit het antwoord overgenomen: ${t}`,{afgerond:1});if(mcp)checkAdres(m,true);return}
  if(e.target.closest("[data-do=famWeg]")){m.famAntw="";zetOntbreekt(m);if(m.erpEdit)delete m.erpEdit.naam;m.proef=null;render();bewaarDossier(m,{familienaam:""}).catch(()=>{m.histErr=true});logH(m,"naam","Familienaam uit het antwoord gewist");return}
  if(e.target.closest("[data-do=kaart]")){m.kaartOpen=!m.kaartOpen;detail();det.querySelector("[data-do=kaart]")?.focus();return}
  const bk=e.target.closest("[data-do=bekijk]");if(bk){bekijk(m,bk.dataset.t);return}

@@ -2,6 +2,34 @@
 
 ## Beslissingen
 
+### 2026-12-19: De app stelt het adres uit het antwoord van de klant voor
+
+Na een test van Kristien (OF-26-0003: adres gevraagd, de klant antwoordde "Mijn adres is kerkstraat 50 vrasene") bleek dat de app enkel een familienaam uit een antwoord haalde; het adres bleef ontbreken. Beslist door de beheerder (Kristien):
+- Ontbreekt het adres, is het onvolledig of vond het adressenregister het niet, dan zoekt de app in het antwoord een adres (straat, huisnummer, eventueel bus, postcode, gemeente) en zet het als voorstel in het veld **Adres uit het antwoord**. Zie `mailboxes/offertes/regels.md` › Volledigheid.
+- Pas na de klik **Overnemen als werfadres** wordt het het werfadres. Het gaat dan naar het adressenregister, en Fie bevestigt het zoals een adres uit het formulier. Gemeente en regio worden opnieuw bepaald.
+- Het overgenomen adres wordt bewaard bij de aanvraag (ook na herladen en voor collega's) en komt in de historiek. Met **Ander adres overnemen** kan Fie het nog wijzigen.
+
+**Waarom:** minder overtypen; het adres komt toch niet zonder controle in Admin2Win (harde regel 4: het voorstel komt letterlijk uit het antwoord).
+**Nog niet:** een AI die vrije antwoorden begrijpt. Nu herkent de app vaste zinnen (adres/werfadres is …, ik woon in …) en een regel met een straatnaam of postcode en een huisnummer, ook verspreid over twee regels.
+
+### 2026-12-19: Lege bakjes niet tonen
+
+Beslist door de beheerder (Kristien): een bakje zonder mails (aantal 0) krijgt geen knop in de app; dat houdt de balk overzichtelijk. Ook het tabblad "Niet weerhouden" verdwijnt als het leeg is.
+- Het bakje dat open staat, blijft zichtbaar, ook als het net leeg werd.
+- Is het open bakje leeg na het laden, dan opent de app het eerste bakje met mails.
+
+Aangepast in de test-app.
+
+### 2026-12-19: Soort werk ook uit de omschrijving
+
+Beslist door de beheerder (Kristien), na een aanvraag via het contactformulier ("het plaatsen van een nieuwe achterdeur"): dat formulier heeft geen veld "Type", dus zag de app het niet als renovatie.
+- Eerst telt het veld "Type". Ontbreekt het of zegt het niets, dan kijkt de assistent naar wat de klant schrijft: nieuwbouw ("nieuwbouw", "nieuw te bouwen", "in aanbouw") of renovatie (werk aan een bestaande woning, vervangen, een nieuwe deur, raam of poort plaatsen).
+- Uit de omschrijving is het een **voorstel**: de app toont waarop het steunt en vraagt Fie het na te kijken. Niets herkend: Fie kiest.
+- Het soort werk bepaalt de ontvangstbevestiging en de voorstellen voor omschrijving, projecttype en projectstatus.
+
+Aangepast in `mailboxes/offertes/regels.md` › Soort werk uit de omschrijving en de test-app.
+**Waarom:** veel particuliere aanvragen komen via het contactformulier; een nieuwe deur in een bestaande woning is renovatie.
+
 ### 2026-12-19: Vraag om extra info: één tekst voor elk type
 
 Beslist door de beheerder (Kristien), op basis van een mail van Fie aan een klant die geen familienaam gaf. De app toonde bij een ander type dan renovatie een voorlopige tekst ("hebben we nog de volgende gegevens nodig:"), wat niet was afgesproken.
