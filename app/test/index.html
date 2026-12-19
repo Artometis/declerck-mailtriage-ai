@@ -373,7 +373,7 @@ async function checkKlant(m,klik){if(m.klSt==="bezig"||m.klSt==="klaar"||(erpUit
   if(/@/.test(em)){const r=await vraagErp(em),ex=r.c.filter(x=>nrm(x.mail).split(/[;,\s]+/).includes(em));
    if(ex.length)k={o:ex.length===1?"bestaand":"onzeker",c:ex,via:"e-mail",total:ex.length}}
   if(k.o==="nieuw"&&nm.length>=2){const r=await vraagErp(nm);if(r.c.length)k={o:"onzeker",c:r.c,via:"naam",total:r.total}}
-  m.kl=k;m.klSt="klaar";if(k.o==="bestaand")checkProjecten(m);
+  m.kl=k;m.klSt="klaar";if(k.o==="bestaand"){checkProjecten(m);if(m.garantie)checkLeveringen(m)}
   if(!erpOk){erpOk=true;if(erpUit==="toestemming"){erpUit=null;mails.forEach(x=>{if(x.klSt==="fout")x.klSt=null});render();klantAll()}}}
  catch(e){m.klSt="fout";m.klErr=e?.code||"onbekend";m.klDetail=[e?.code,e?.message].filter(Boolean).join(" · ").slice(0,400);try{console.warn("klant opzoeken",e)}catch{}
   if(["server_not_connected","blocked_by_policy","not_in_manifest"].includes(e?.code))erpUit=e.code;else if(!erpOk&&["upstream_error","approval_required","consent_required"].includes(e?.code))erpUit="toestemming"}
@@ -395,7 +395,36 @@ async function checkProjecten(m){const code=m.kl?.c?.[0]?.code;if(!code||m.proj)
   m.proj={st:"klaar",lijst}}
  catch(e){m.proj={st:"fout",lijst:[],err:e?.code||"onbekend"};try{console.warn("projecten",e)}catch{}}
  if(sel===m.key)detail();else render()}
-function garantieSec(m){if(!m.garantie)return "";return `<div class="sec"><h3>Service of offerte?</h3><p class="uitleg"><span class="b warn">Nog te bepalen</span> De klant meldt dat iets stuk is. Regel van Frederik: valt het nog onder garantie, dan gaat het naar <strong>service</strong>. Anders maken we een <strong>offerte</strong> om te vernieuwen.</p><p class="small">De app kent de plaatsingsdatum niet: kijk in Admin2Win na wanneer het geplaatst werd. Garantie op rolluiken, screens en beslag: 2 jaar vanaf de oplevering, enkel als De Clerck het plaatste. Beloof de klant nooit garantie: dat beslist de dienst-na-verkoop.</p></div>`}
+/* Leveringen van de klant (2026-12-19, koppelingen/admin2win-uitbreidingen.md): of en wanneer De Clerck iets leverde, voor de garantie.
+   Enkel lezen: leveringsbonnen_zoeken, leveringsbon_lezen, project_lezen. Geen bedragen. Welke datum als plaatsing telt (ingepland of leveringsbon): nog te bevestigen met Fie en Frederik. */
+const LEV_MAX=5,GARANTIE_JAAR=2;
+function dDat(d){const t=new Date(d);return isNaN(t)?"":t.getDate()+" "+MAANDEN[t.getMonth()]+" "+t.getFullYear()}
+function binnenJaren(d,j){const t=new Date(d);if(isNaN(t))return null;t.setFullYear(t.getFullYear()+j);return t>=new Date()}
+async function checkLeveringen(m){const code=m.kl?.c?.[0]?.code;if(!code||m.lev)return;m.lev={st:"bezig",lijst:[],total:0};
+ try{const p=await erpCall("leveringsbonnen_zoeken",{dossier:DOSSIER,klant:code,perPagina:LEV_MAX});
+  const docs=(Array.isArray(p.documents)?p.documents:[]).slice(0,LEV_MAX);const lijst=[],proj={};
+  for(const d of docs){const x={nr:String(d.id||""),datum:String(d.date||""),pid:String(d.projectId||""),regels:[]};
+   try{const r=await erpCall("leveringsbon_lezen",{dossier:DOSSIER,nummer:x.nr});const c=r.content||r;
+    x.regels=(Array.isArray(c.lines)?c.lines:[]).map(l=>String(l.description||"").trim()).filter(Boolean).slice(0,4);
+    if(!x.pid)x.pid=String(c.document?.projectCompact?.id||"");x.pOms=String(c.document?.projectCompact?.description||"")}catch(e){}
+   lijst.push(x)}
+  for(const x of lijst){if(!x.pid)continue;if(!(x.pid in proj)){proj[x.pid]=null;try{const d=await erpCall("project_lezen",{dossier:DOSSIER,nummer:x.pid});proj[x.pid]={oms:String(d.project?.description||""),gepland:String(d.project?.extra?.projectPlanningDate||""),pst:String(d.project?.projectStatus?.description||"")}}catch(e){}}
+   const q=proj[x.pid];if(q){x.pOms=q.oms||x.pOms;x.gepland=q.gepland;x.pst=q.pst}}
+  m.lev={st:"klaar",lijst,total:Number(p.total)||lijst.length}}
+ catch(e){m.lev={st:"fout",lijst:[],err:e?.code||"onbekend"};try{console.warn("leveringen",e)}catch{}}
+ if(sel===m.key)detail()}
+function leverSec(m){const k=m.kl;
+ if(!k||m.klSt!=="klaar")return `<p class="small">De klant wordt opgezocht in Admin2Win…</p>`;
+ if(k.o!=="bestaand")return `<p class="small">De klant is niet met zekerheid gevonden in Admin2Win, dus de leveringen zijn niet opgezocht. Kijk ze zelf na.</p>`;
+ if(!m.lev){checkLeveringen(m);return `<p class="small">Leveringen van deze klant worden opgezocht…</p>`}
+ if(m.lev.st==="bezig")return `<p class="small">Leveringen van deze klant worden opgezocht…</p>`;
+ if(m.lev.st==="fout")return `<p class="small">De leveringen konden niet opgezocht worden (${esc(m.lev.err)}). Kijk zelf na in Admin2Win.</p>`;
+ if(!m.lev.lijst.length)return `<p class="uitleg"><span class="b">Geen leveringen</span> Op deze klantfiche staat geen enkele leveringsbon: De Clerck leverde deze klant nog niets. Dan is er geen garantie van De Clerck. Kijk wel na of de klant geen tweede fiche heeft.</p>`;
+ const rij=x=>{const bin=binnenJaren(x.datum,GARANTIE_JAAR),bg=x.gepland?binnenJaren(x.gepland,GARANTIE_JAAR):bin;
+  const b=bin===null?"":bin&&bg?`<span class="b warn">minder dan ${GARANTIE_JAAR} jaar geleden</span>`:!bin&&!bg?`<span class="b">meer dan ${GARANTIE_JAAR} jaar geleden</span>`:`<span class="b warn">rond ${GARANTIE_JAAR} jaar: kijk na</span>`;
+  return `<li><strong>Leveringsbon ${esc(x.nr)} · ${esc(dDat(x.datum))}</strong> ${b}<span>${esc([x.pid&&("project "+x.pid+(x.pOms?" "+x.pOms:"")),x.gepland&&("ingepland op "+dDat(x.gepland)),x.pst].filter(Boolean).join(" · "))}</span>${x.regels.length?`<span>${x.regels.map(esc).join("<br>")}</span>`:""}</li>`};
+ return `<h4 style="margin:14px 0 6px">Leveringen van deze klant</h4><ul class="kl">${m.lev.lijst.map(rij).join("")}</ul>${m.lev.total>m.lev.lijst.length?`<p class="small">De ${m.lev.lijst.length} nieuwste van ${m.lev.total} leveringsbonnen.</p>`:""}<p class="small">Welke datum telt als plaatsing (ingepland of leveringsbon) is nog niet beslist.</p>`}
+function garantieSec(m){if(!m.garantie)return "";return `<div class="sec"><h3>Service of offerte?</h3><p class="uitleg"><span class="b warn">Nog te bepalen</span> De klant meldt dat iets stuk is. Valt het nog onder garantie, dan gaat het naar <strong>service</strong>. Anders maken we een <strong>offerte</strong> om te vernieuwen.</p>${leverSec(m)}<p class="small">Garantie op rolluiken, screens en beslag: ${GARANTIE_JAAR} jaar vanaf de oplevering, enkel als De Clerck het plaatste. De app beslist niet zelf: kijk na wat er geleverd werd. Beloof de klant nooit garantie: dat beslist de dienst-na-verkoop.</p></div>`}
 const zelfdeProj=m=>m.proj?.st==="klaar"?m.proj.lijst.filter(x=>zelfdeAdres(m,x)):[];
 function maandVan(d){const t=new Date(d);if(isNaN(t))return "";return MAANDEN[t.getMonth()]+(t.getFullYear()!==new Date().getFullYear()?" "+t.getFullYear():"")}
 function omsTekst(o){let t=String(o||"").trim();const lp=/^lev\.?\s*(en|\+|&)\s*pl(aatsen|\.)?\s*/i;if(!lp.test(t))return t?`"${t}"`:"een eerdere aanvraag";t=t.replace(lp,"").toLowerCase();
