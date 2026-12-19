@@ -24,9 +24,18 @@ Elke mail komt in één bakje. Twijfel je, zet hem in "onzeker" en leg uit waaro
 | aannemer / aanbesteding | Een bouwbedrijf of aannemer vraagt een prijs, vaak met bestek, meetstaat of plannen. Wie dit opvolgt: [te bevestigen] |
 | accessoires | De vraag gaat **enkel** over accessoires: rolluiken, screens, muggenramen. Fie maakt een dossier aan en deelt het met de accessoires-box (zie › Doorsturen). Gaat het over ramen of deuren **én** accessoires: offerte particulier, of ook accessoires? [te bevestigen met Fie] |
 | enkel poort | De vraag gaat **enkel** over een sectionaalpoort. Voorstel: doorsturen naar Maldex (zie › Doorsturen). Een poort samen met ramen of deuren: offerte particulier [te bevestigen met Fie] |
-| service | Nazorg, klachten, herstellingen, opvolging van een lopend dossier. Een onderdeel vervangen (bv. een rolluik) is service, tenzij de klant een prijs vraagt voor iets nieuws. Garantietermijnen en hoe je ze gebruikt: zie `garanties.md`. [Criteria te bevestigen met Fie] |
+| service | Nazorg, klachten, herstellingen, opvolging van een lopend dossier. Garantietermijnen en hoe je ze gebruikt: zie `garanties.md`. [Criteria te bevestigen met Fie] |
 | niet voor ons | Zie › Niet voor ons. **Enkel een voorstel: Fie beslist altijd.** |
 | onzeker | Geen van de bakjes is duidelijk. Altijd met uitleg waarom |
+
+**Iets is stuk en moet vervangen worden** (bv. "Rolluik is stuk en moet vervangen worden"). Regel van Frederik (2026-12-14): het hangt af van de **garantie**.
+
+- Valt het nog onder garantie: **service**.
+- Valt het niet (meer) onder garantie: **offerte** om te vernieuwen (offerte particulier).
+
+De assistent kent de plaatsingsdatum niet (zie `koppelingen/admin2win-uitbreidingen.md`). Ze zet zo'n mail daarom in **onzeker**, met de uitleg: "Onder garantie? Dan service. Anders een offerte om te vernieuwen." Fie kijkt in Admin2Win na wanneer het geplaatst werd, en beslist. Plaatste De Clerck het niet, dan geldt er geen garantie: offerte. Of het om één of meerdere stuks gaat, of om een voorzet- of ingebouwd rolluik, verandert niets aan deze regel.
+
+Wordt het een offerte voor enkel rolluiken: project als *Particuliere renovatie* of als *Particuliere accessoires*? [te bevestigen met Frederik; Fie koos renovatie, Erik accessoires]
 
 ## Velden
 
@@ -129,6 +138,14 @@ Het websiteformulier vraagt "Hoe heeft u De Clerck leren kennen?". De app toont 
 | nieuw | niet gevonden in het ERP, geen verwijzing |
 | onzeker | meerdere of twijfelachtige treffers in het ERP: toon de kandidaten |
 
+**Iets is stuk en moet vervangen worden** (bv. "Rolluik is stuk en moet vervangen worden"). Regel van Frederik (2026-12-14): het hangt af van de **garantie**.
+
+- Valt het nog onder garantie: **service**.
+- Valt het niet (meer) onder garantie: **offerte** om te vernieuwen (offerte particulier).
+
+De assistent kent de plaatsingsdatum niet (zie `koppelingen/admin2win-uitbreidingen.md`). Ze zet zo'n mail daarom in **onzeker**, met de uitleg: "Onder garantie? Dan service. Anders een offerte om te vernieuwen." Fie kijkt in Admin2Win na wanneer het geplaatst werd, en beslist. Plaatste De Clerck het niet, dan geldt er geen garantie: offerte. Of het om één of meerdere stuks gaat, of om een voorzet- of ingebouwd rolluik, verandert niets aan deze regel.
+
+Wordt het een offerte voor enkel rolluiken: project als *Particuliere renovatie* of als *Particuliere accessoires*? [te bevestigen met Frederik; Fie koos renovatie, Erik accessoires]
 Een hint uit de tekst ("jullie plaatsten 10 jaar geleden onze ramen") wordt vermeld, maar is geen bevestiging.
 
 **Hoe de klant opgezocht wordt in het ERP (Admin2Win)** (voorstel sinds 2026-12-07, [te bevestigen met Fie en Frederik]):

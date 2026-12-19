@@ -2,6 +2,15 @@
 
 ## Beslissingen
 
+### 2026-12-14: Iets is stuk en moet vervangen worden: service binnen garantie, anders offerte
+
+Antwoord van Frederik (mail "RE: Nieuwe offerteaanvraag van Quintelier Freddy", 2026-12-14) op de vraag van Kristien van 2026-12-13 over een rolluik dat vervangen moet worden (testmail 019): het hangt af van de **garantie**. Valt het nog onder garantie, dan gaat het naar **service**. Anders maken we een **offerte** om te vernieuwen. Eén of meerdere stuks, voorzet- of ingebouwd rolluik verandert daar niets aan.
+
+De app kent de plaatsingsdatum niet. Zo'n mail blijft in "onzeker", nu met de uitleg "Onder garantie? Dan service. Anders een offerte om te vernieuwen."; Fie kijkt de datum na in Admin2Win en beslist. De plaatsingsdatum opvragen via de koppeling staat als wens in `koppelingen/admin2win-uitbreidingen.md`.
+
+Aangepast in `mailboxes/offertes/regels.md` › Bakjes, `garanties.md` (regel 3), testmails 005 en 019 en de test-app (2026-12-19).
+**Waarom:** de oude regel ("service, tenzij de klant een prijs vraagt voor iets nieuws") paste niet bij wat Fie deed; Frederik koppelt het aan de garantie.
+
 ### 2026-12-14: Radius aangevuld met Bornem, Linkeroever, Hulst, Sint-Jansteen en Koewacht
 
 Antwoord van Frederik (mail "RE: Radius De Clerck", 2026-12-14) op de vragen uit de lijst van Fie:
@@ -389,7 +398,7 @@ Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmail
 
 ## Open punten
 
-- [ ] **Rolluik vervangen via het offerteformulier** (vraag aan Frederik, verstuurd op 2026-12-13): offerte (gewoon project, Particuliere renovatie), accessoires (Particuliere accessoires) of service? Hangt het af van één of meerdere rolluiken, voorzet- of ingebouwd rolluik? Nu komt zo'n mail in "onzeker (mogelijk service)" door het woord "stuk" (testmail 019).
+- [x] ~~**Rolluik vervangen via het offerteformulier**~~: binnen garantie service, anders offerte (Frederik, 2026-12-14). Nog open: project voor enkel rolluiken als *Particuliere renovatie* of *Particuliere accessoires*? (Frederik)
 - [ ] **Telefonisch antwoord van een klant** (vraag van Fie, 2026-12-04): hoe duidt Fie in de app aan dat de klant telefonisch antwoordde (bv. knop "Antwoord ontvangen (telefoon)" met een notitie)? Hoort bij de statussen, die nog gebouwd moeten worden. Een nieuwe telefonische aanvraag loopt via het mailsjabloon van Tine (zie hieronder).
 - [ ] **Zelfde aanvraag:** antwoordt de klant dat het om dezelfde aanvraag gaat, wat gebeurt er dan met de bestaande offerte? (Fie)
 
@@ -420,7 +429,7 @@ Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmail
 - [x] ~~Is het adres in het offerteformulier het klantadres of het werfadres?~~ Het werfadres telt voor de regio en de projectfiche; ontbreekt het, dan is het werfadres het klantadres (2026-12-09).
 - [x] ~~Is een voornaam vereist voor een volledige aanvraag? En vraagt Fie ook iets op als de enige naam duidelijk een familienaam is (testmail 004, "Wouters")?~~ Nee en nee: een duidelijke familienaam volstaat (Fie, 2026-12-14).
 - [ ] **Inleiding van Fie** ("komen wij graag ter plaatse om een opmeting uit te voeren …"): staat ook in de ontvangstbevestiging bij renovatie (2026-12-13). Nog open: welke tekst bij nieuwbouw, verbouwing met plannen en toonzaal?
-- [ ] **Admin2Win-koppeling: zoeken op adres** in projecten en klanten, zoals Fie doet (lopend project op hetzelfde adres, bv. op naam van een aannemer). Kan dat nu? Anders aan ETS vragen.
+- [ ] **Admin2Win-koppeling: zoeken op adres** in projecten en klanten, zoals Fie doet (lopend project op hetzelfde adres, bv. op naam van een aannemer). Kan dat nu? Anders aan ETS vragen. Staat als wens in `koppelingen/admin2win-uitbreidingen.md`.
 - [ ] **Manuele stappen later automatiseren** (lijst in `regels.md` › Wat Fie nog zelf doet): kan de koppeling een voorcalculatieregel schrijven, een document opladen in Bestandsbeheer › prijsaanvraag, het opmetingsdocument maken? Kan een koppeling een OneNote aanmaken in SharePoint? Volgorde met Fie bepalen.
 - [ ] **Fie, ERP-velden:** btw als de woning niet ouder is dan 10 jaar (21 %?); taalcode voor Franstalige en Engelstalige klanten; projecttype, omschrijving en status bij nieuwbouw en toonzaal.
 - [ ] **Fie, verwijzing door een aannemer** ("contactgegevens gekregen van aannemer …"): noteert ze dat ergens in het project? Telt het als "via klant"?
@@ -458,7 +467,7 @@ Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmail
 - [x] ~~Garantietermijnen voor particulieren in de regels zetten~~: staan in `mailboxes/offertes/garanties.md`, overgenomen uit https://www.de-clerck.be/wp-content/uploads/DeClerck_Afspraken_versie2.pdf (2026-12-09). Verandert het document op de website, dan `garanties.md` mee aanpassen.
 - [ ] **Garanties voor zakelijke klanten** (aannemers, professionelen): gelden dezelfde termijnen, en waar staan ze? (Frederik)
 - [ ] **Kapot glas:** doorverwijzen naar een andere firma? (Frederik)
-- [ ] **Plaatsingsdatum opzoeken in het ERP** om te zien of iets nog onder garantie kan vallen: kan dat in Admin2Win, en waar staat ze? (na 1 januari, samen met service)
+- [ ] **Plaatsingsdatum opzoeken in het ERP** om te zien of iets nog onder garantie kan vallen: kan dat in Admin2Win, en waar staat ze? (na 1 januari, samen met service) Staat als wens in `koppelingen/admin2win-uitbreidingen.md`.
 - [ ] **Companyweb:** nagaan of er een koppeling of API is en wat die kost, voor het opzoeken van zakelijke klanten (voorstel van Frederik, 2026-12-09). Na 1 januari.
 - [ ] **Bewaartermijn** van gearchiveerde mails (GDPR). Met Frederik te bepalen.
 - [ ] **Groepsadres voor het Cloudflare-account** (bv. ai@ of aiadmin@): met Bart te bespreken. Voorlopig blijft het adres van Kristien actief; overdracht bij de oplevering, met documentatie.

@@ -39,7 +39,7 @@ Verandert het document op de website, pas dan ook dit bestand aan (en de datum h
 
 1. Gaat de mail over een probleem met iets dat De Clerck leverde of plaatste (iets kapot, lekt, sluit niet, condens tussen het glas …), dan is het **service**, niet een offerte.
 2. Noemt de klant wanneer het geplaatst werd, vergelijk dan met de termijnen hierboven en meld aan Fie: "mogelijk nog onder garantie (… jaar op …)" of "vermoedelijk buiten garantie". Zonder datum: "plaatsingsdatum onbekend". Later kan de plaatsingsdatum in het ERP opgezocht worden [te bevestigen].
-3. Een onderdeel vervangen (bv. een rolluik) is service, tenzij de klant een prijs vraagt voor iets nieuws: dan is het een offerte.
+3. Iets is stuk en moet vervangen worden (bv. een rolluik): valt het nog onder garantie, dan is het **service**; anders een **offerte** om te vernieuwen (Frederik, 2026-12-14). De assistent kent de plaatsingsdatum niet en zet zo'n mail in "onzeker"; Fie kijkt de datum na in Admin2Win en beslist (zie `regels.md` › Bakjes).
 4. Komen de ramen of deuren niet van De Clerck, dan geldt deze garantie niet (zie `regels.md` › Niet voor ons).
 5. Kapot glas: doorverwijzen naar een andere firma? [te bevestigen met Frederik]
 6. Schrijf in een mail aan de klant **nooit** dat iets onder garantie valt of gratis hersteld wordt. Dat beslist de dienst-na-verkoop.
