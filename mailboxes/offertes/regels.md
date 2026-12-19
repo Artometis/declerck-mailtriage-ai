@@ -126,6 +126,7 @@ Uitkomst: Waasland | buiten regio | onbekend (geen adres).
 
 1. Bij een particuliere aanvraag buiten de regio stelt de assistent de conceptmail **Buiten radius** voor (`sjablonen.md`): wij vragen hoe de klant bij ons terechtkwam. Status daarna: "extra info gevraagd".
 2. Antwoordt de klant, dan beslist Fie: toch weerhouden, of niet weerhouden met de reden "buiten regio" (› Niet weerhouden).
+3. Weerhoudt Fie een project buiten de regio toch, dan noteert ze in het **memo van het project** dat het buiten de radius ligt en waarom (bv. via via), zodat we dat achteraf nog weten (Fie, 2026-12-14; › Projectfiche).
 
 Het websiteformulier vraagt "Hoe heeft u De Clerck leren kennen?". De app toont dat antwoord bij het concept. Is de vraag nog nodig als de klant dat al invulde? [te bevestigen met Fie]
 
@@ -134,11 +135,13 @@ Het websiteformulier vraagt "Hoe heeft u De Clerck leren kennen?". De app toont 
 | Uitkomst | Wanneer |
 |---|---|
 | bestaande klant | bevestigd in het ERP op adres, naam of e-mail |
-| via klant | de klant schrijft dat hij De Clerck kent via een bestaande klant, familie, vrienden, buren … Noteer van wie, als dat er staat. [wat hier precies telt: te bevestigen] |
+| doorverwezen | niet gevonden in het ERP, maar de klant schrijft dat hij De Clerck kent via iemand: een bestaande klant, familie, vrienden, buren, een aannemer, een architect … Noteer van wie, als dat er staat: "doorverwezen: aannemer Renovatiebedrijf X", "doorverwezen: buren" (beslist 2026-12-19) |
 | nieuw | niet gevonden in het ERP, geen verwijzing |
 | onzeker | meerdere of twijfelachtige treffers in het ERP: toon de kandidaten |
 
 Een hint uit de tekst ("jullie plaatsten 10 jaar geleden onze ramen") wordt vermeld, maar is geen bevestiging.
+
+**Verwijzing** (hoe de klant bij ons kwam: via een aannemer, architect, bestaande klant, familie …, uit de vrije tekst of uit "Hoe heeft u De Clerck leren kennen?"). De assistent vermeldt ze bij de klant, met de naam als die er staat. Fie noteert ze in het **memo van het project** (Fie, 2026-12-14; › Projectfiche). Staat de klant niet in het ERP, dan is de uitkomst **doorverwezen** (zie de tabel), ook bij een aannemer of architect. Staat de klant al in het ERP, dan blijft het "bestaande klant", met de verwijzing erbij.
 
 **Hoe de klant opgezocht wordt in het ERP (Admin2Win)** (voorstel sinds 2026-12-07, [te bevestigen met Fie en Frederik]):
 
@@ -168,7 +171,7 @@ Uitkomst:
 - **één fiche** gevonden op e-mail of op adres (straat, huisnummer en gemeente kloppen): bestaande klant, met klantcode en naam;
 - **enkel op naam** gevonden: onzeker. Een naam alleen is geen bevestiging;
 - **meerdere fiches** (bv. twee fiches met hetzelfde e-mailadres): onzeker. Toon alle kandidaten (code, naam, gemeente, status) en laat Fie kiezen. Kies nooit zelf;
-- **niets** gevonden: nieuw (of "via klant", als er een verwijzing in de tekst staat).
+- **niets** gevonden: nieuw (of "doorverwezen", als er een verwijzing in de tekst staat).
 
 Toon bij elke gevonden fiche ook de **status** uit het ERP (bv. klant, prospect). Telt een prospect (iemand die al eens offerte vroeg, maar nooit klant werd) als bestaande klant, als nieuw, of krijgt het een eigen uitkomst "gekend als prospect"? [te bevestigen met Fie en Frederik]. Tot dan: uitkomst volgens de tabel, met de status erbij vermeld.
 
@@ -214,7 +217,7 @@ Mag de collega die op woensdag triëert ook "niet weerhouden" kiezen, of laat di
 
 Binnen het bakje "offerte particulier" sorteren op:
 
-1. bestaande klant of via klant;
+1. bestaande klant of doorverwezen (ook via een aannemer of architect);
 2. in het Waasland;
 3. degelijk project;
 4. daarna op ontvangstdatum, oudste eerst.
@@ -251,7 +254,7 @@ Elke aanvraag heeft altijd precies **één** status. Die staat in de database va
 | wacht op Fie | de assistent twijfelt of Fie moet beslissen | te behandelen | |
 | klaar voor ERP | volledig, wacht op aanmaak project | te behandelen | |
 | extra info gevraagd | vraag om extra info verstuurd, wacht op de klant | wacht, ingeklapt | Wachten op feedback/ opvolgen! |
-| herinnering gestuurd | geen antwoord na [aantal dagen te bevestigen met Fie; voorlopig 5 dagen in de test-app], herinnering verstuurd | wacht, ingeklapt | |
+| herinnering gestuurd | geen antwoord na 5 dagen, herinnering verstuurd of gebeld zonder antwoord (zie › Herinnering) | wacht, ingeklapt | |
 | uitgenodigd in toonzaal | klant uitgenodigd in de toonzaal, nog geen datum afgesproken | wacht, ingeklapt | TZ |
 | navraag bij Frederik | vraag aan Frederik gesteld, nog geen antwoord | wacht, ingeklapt | Doorgestuurd FDC |
 | geparkeerd na navraag | Frederik antwoordde: voorlopig geen actie. Blijft staan, zodat Fie het opnieuw bekijkt als de klant terugkomt | wacht, ingeklapt | AFWACHTEN! |
@@ -273,6 +276,20 @@ Wat Fie's andere Outlook-categorieën worden:
 Wie een mail behandelt, krijgt automatisch het label **"In behandeling door …"**, zichtbaar voor iedereen.
 
 Een antwoord telt als verstuurd als het via de app vertrok, of als er in dezelfde conversatie een mail vanuit offerteaanvragen@ vertrok (ook rechtstreeks vanuit Outlook).
+
+## Herinnering
+
+Zo werkt Fie (mail van 2026-12-15): elke vrijdag stuurt ze een korte herinnering voor alle aanvragen die op "wachten op feedback" staan; een vraag die pas donderdag vertrok, laat ze nog een week liggen. De app werkt niet met een vaste dag maar met een vast aantal wachtdagen, dus dat uitstel valt weg. Soms belt ze in plaats van te mailen, afhankelijk van haar tijd en waarover het gaat.
+
+Wat de app doet (beslist door Kristien, 2026-12-19; nog te tonen aan Frederik):
+
+- **Vast aantal dagen**, geen vaste dag in de week: een aanvraag die **5 dagen** op "wacht op klant" staat zonder antwoord, krijgt de stand **Herinnering sturen**. Het aantal dagen is een instelling in de app (`HERINNERING_DAGEN`).
+- Dit geldt voor elke vraag aan de klant die de aanvraag op "wacht op klant" zet: vraag om extra info, buiten radius en zelfde aanvraag? (beslist door Kristien, 2026-12-19).
+- **Bij het openen van de app** staat bovenaan een balk met het aantal herinneringen dat klaarstaat. Fie overloopt ze in één lijst, vinkt aan welke vertrekken, past een tekst aan waar nodig en verstuurt ze samen: eerst één proef voor alle aangevinkte, dan één klik "Bevestigen en versturen". Niets vertrekt zonder die klik (harde regel 1).
+- Per aanvraag kan Fie ook **Gebeld** kiezen (geen antwoord of gesproken) in plaats van te mailen. Er vertrekt dan niets; het komt in het logboek.
+- Na een herinnering of "gebeld, geen antwoord" begint de teller opnieuw: na nog eens 5 dagen zonder antwoord staat er een nieuwe herinnering klaar. "Gebeld, gesproken" haalt de aanvraag van "wacht op klant"; Fie verwerkt wat de klant zei.
+- Tekst: `sjablonen.md` › Herinnering.
+- [te bevestigen met Fie] Stuurt ze ook een tweede herinnering als er na een week nog niets is? Na hoeveel herinneringen zonder antwoord stopt ze, en wat gebeurt er dan met de aanvraag (bv. niet weerhouden)? Gevraagd aan Fie op 2026-12-19. Tot haar antwoord telt de app na elke herinnering opnieuw 5 dagen, zonder maximum.
 
 ## Logboek
 
@@ -363,6 +380,7 @@ De overige velden (betaalmiddel, betalingsvoorwaarde, …) laat de app zoals Adm
 | Projectstatus | volgens de flow (`beslissingen.md`, 2026-12-09); renovatie: gevalideerd, want er wordt een opmeting ingepland | GEVALIDEERD |
 | Btw % | 6 % als de woning ouder is dan 10 jaar, anders [te bevestigen met Fie]. De app weet de ouderdom niet: ze stelt niets voor als de aanvraag het niet zegt, en Fie kiest (zij kijkt bij twijfel op Google Maps) | 6,00 |
 | URL | link naar de OneNote van het project; Fie vult die zelf in (› Wat Fie nog zelf doet) | |
+| Memo | hoe de klant bij ons kwam, als dat bekend is (› Klant › Verwijzing), en bij een project buiten de regio dat het buiten de radius ligt en waarom (› Regio). Niets bekend: leeg. De assistent stelt de tekst voor; de koppeling kan het memo (nog) niet invullen, dus Fie tikt het zelf in (› Wat Fie nog zelf doet) | Via aannemer Renovatiebedrijf X |
 
 Status (OFFERTE) en aanvangsdatum (vandaag) vult Admin2Win zelf in.
 
@@ -372,9 +390,12 @@ Na het aanmaken toont de app bij de aanvraag een **lijst met de stappen die nog 
 
 | Stap | Wat Fie doet | Later automatiseren? |
 |---|---|---|
+| Belastingscode | op de klantfiche **Particulier** kiezen. De koppeling kan de belastingscode niet invullen: een nieuwe klant krijgt "B Belastingsplichtige" | ja, zodra de koppeling het kan (`koppelingen/admin2win-uitbreidingen.md` › 4) |
+| Btw % | in het project, › Projectfiche | te bekijken: de koppeling kan het nu niet invullen |
 | Voorcalculatie | in Admin2Win een regel "voorlopige opmeting" (uurcode 0008) met het aantal, bv. "VOORLOPIGE OPMETING: 4R/ 2SCHR". Zo weet Jessica hoeveel tijd ze moet voorzien | te bekijken: de app kent het aantal al. Kan de koppeling een voorcalculatie schrijven? |
 | Opmetingsdocument | via Bestandsbeheer het Word-sjabloon invullen voor de projectleider, met het aantal in fluo (bv. "Renovatie 4R/ 2SCHR"), en omzetten naar pdf | te bekijken: alle gegevens staan op de klant- en projectfiche |
 | OneNote aanmaken | in SharePoint een notitieblok "projectnummer ACHTERNAAM WOONPLAATS" (bv. "2600001 PEETERS LOKEREN"); sectie met het projectnummer; pagina's VOORLOPIGE OPMETING (met de pdf), FOTO'S, DEFINITIEVE OPMETING | te bekijken: kan een koppeling een OneNote aanmaken in SharePoint? |
+| Memo in het project | enkel als de app een memo voorstelt (verwijzing of buiten radius, › Projectfiche): de tekst in het memo van het project zetten | ja, zodra de koppeling het memo kan invullen (`koppelingen/admin2win-uitbreidingen.md`) |
 | Link OneNote in het project | de link van de OneNote in het veld URL (wereldbol) van het project | samen met de OneNote |
 | Aanvraagmail bij het dossier | de mail in Bestandsbeheer slepen, mapje "prijsaanvraag" | te bekijken: kan de koppeling een document opladen in dat mapje? |
 | Klant antwoorden | de ontvangstbevestiging (`sjablonen.md` › Ontvangstbevestiging) | via de app, zodra verzenden vrijgegeven is |

@@ -124,12 +124,27 @@ textarea.concept{width:100%;box-sizing:border-box;margin-top:10px;font:inherit;f
 .card .l{font-size:13px;color:var(--mut);margin:6px 0 0;overflow-wrap:anywhere}
 .stand{border:1px solid var(--line);border-left:6px solid var(--mut);padding:10px 12px;font-size:15px;margin:0 0 10px}
 .stand.wacht{border-left-color:var(--mut);background:var(--panel)}.stand.antw{border-left-color:var(--warn);background:var(--warnBg,#fff7e6)}
+/* Herinneringen: balk bij het openen en lijst om samen te versturen (regels.md › Herinnering) */
+.herbalk{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;background:var(--warnBg,#fff7e6);border-left:8px solid var(--warn);padding:12px max(3vw,16px);font-size:16px}
+.herbalk strong{font-size:18px;color:var(--warn)}
+.herpaneel{background:var(--panel);border-left:8px solid var(--warn);padding:14px max(3vw,16px)}
+.herpaneel h2{margin:0;font-size:20px}
+.herlijst{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}
+.herrij{background:var(--bg);border:1px solid var(--line);border-left:6px solid var(--warn);padding:10px 12px}
+.herrij.klaar{border-left-color:var(--ok)}
+.herrij label{display:flex;gap:8px;align-items:center;font-size:16px;cursor:pointer}
+.herrij input[type=checkbox]{width:20px;height:20px}
+.herrij details{margin-top:6px}.herrij summary{cursor:pointer;font-size:14px;color:var(--blue)}
+.herpaneel .dc-btn{--dc-btn-h:2.25rem;font-size:.8125rem;padding:0 calc(var(--dc-btn-h) + .75rem) 0 .875rem}
 .adr{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
 .adr .cmp2{margin-top:6px}
 .mailhost{max-height:420px;overflow:auto;contain:paint;border:1px solid var(--line);margin-top:10px;background:#fff}
-@media(min-width:861px){#list{position:sticky;top:0;max-height:100vh;overflow-y:auto;padding-right:4px;scrollbar-gutter:stable}}
+/* Breed scherm: bovenkant (titel, zoeken, bakjes) blijft staan; enkel de lijst en het detailpaneel scrollen, elk apart */
+@media(min-width:861px){body{height:100vh;display:flex;flex-direction:column;overflow:hidden}body>*{flex:none}.wrap{flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch;padding-bottom:16px}#list,#det{min-height:0;overflow-y:auto;scrollbar-gutter:stable}#list{padding-right:4px}}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.live{margin-left:0}}
 @media(max-width:520px){.cmp2{grid-template-columns:minmax(0,1fr)}.cmp2>div+div{border-left:0;border-top:1px solid var(--line)}td:first-child{width:7em}.dc-btn{width:100%}}
+.belbox{display:block;grid-column:1/-1;margin:6px 0 2px;padding:10px 12px;border-left:4px solid var(--warn);background:var(--warnBg);color:var(--warn);font-size:15px}.belbox strong{color:inherit}
+.frm [aria-invalid=true]{border-color:var(--bad);outline:1px solid var(--bad)}
 </style>
 </head>
 <body>
@@ -137,12 +152,13 @@ textarea.concept{width:100%;box-sizing:border-box;margin-top:10px;font:inherit;f
   <div class="logo">DE CLERCK<i></i></div>
   <h1>Offerteaanvragen, test</h1>
   <div class="live"><span id="fresh">Mailbox laden…</span><button class="dc-btn dc-btn--outline" id="reload">Vernieuwen</button></div>
-  <p class="note">Testversie voor de beheerders, op de testmailbox offertes-test@ (kopie van offerteaanvragen@). Versturen en "niet weerhouden" gaan via de verzendkoppeling in de stand test: eerst een proef, pas na jouw klik echt, en mails gaan naar jou. Admin2Win: testdossier ts2; klant en project enkel als proef, er wordt niets aangemaakt. De labels zijn een eenvoudige herkenning (nog geen AI) en altijd een voorstel.</p>
+  <p class="note">Testversie voor de beheerders, op de testmailbox offertes-test@ (kopie van offerteaanvragen@). Versturen en "niet weerhouden" gaan via de verzendkoppeling in de stand test: eerst een proef, pas na jouw klik echt, en mails gaan naar jou. Admin2Win: testdossier ts2; klant en project aanmaken na jouw klik (enkel in ts2). De labels zijn een eenvoudige herkenning (nog geen AI) en altijd een voorstel.</p>
 </header>
 <div class="testbar">TESTMODUS: mails gaan naar jou, niet naar de klant. Testmailbox offertes-test@ en Admin2Win-dossier ts2. Niet de app van Fie.</div>
+<section id="her" aria-label="Herinneringen" aria-live="polite"></section>
 <nav class="tabs" id="tabs" role="tablist" aria-label="Bakjes"></nav>
 <div class="zoek" role="search"><label for="zoek">Zoeken</label><input id="zoek" type="search" placeholder="Naam, e-mail of referentie (bv. OF-26-0042)" autocomplete="off"></div>
-<div id="msg"></div>
+<div id="msg"></div><div id="wacht" aria-live="polite"></div>
 <main class="wrap">
   <section id="list" aria-label="Mails"><p class="empty">Mails worden geladen uit offertes-test@…</p></section>
   <aside class="det" id="det" aria-live="polite"><div class="sec"><p class="empty">Kies een mail in de lijst.</p></div></aside>
@@ -152,9 +168,9 @@ textarea.concept{width:100%;box-sizing:border-box;margin-top:10px;font:inherit;f
 /* ===== INSTELLINGEN (enkel een beheerder past dit aan; zie app/README.md › Testfase) ===== */
 const BOX="offertes-test@de-clerck.be";      // mailbox die gelezen wordt
 const DOSSIER="ts2";                          // Admin2Win-dossier: ts2 = testomgeving
-const FUNCTIES={erpProef:true,erpAanmaken:false,  // erpAanmaken pas aan na akkoord (harde regel 3)
+const FUNCTIES={erpAanmaken:true,   // echt aanmaken, enkel in ts2 (akkoord Kristien 2026-12-19); in de app van Fie pas na vrijgave (harde regel 3)
  versturen:true,nietWeerhouden:true};             // via de verzendkoppeling; in de app van Fie pas na vrijgave (harde regel 2)
-const HERINNERING_DAGEN=5;                       // voorlopig, om te testen; termijn nog te bevestigen met Fie (regels.md › Opvolging)
+const HERINNERING_DAGEN=5;                       // vast aantal dagen zonder antwoord (beslist 2026-12-19, regels.md › Herinnering)
 const MAP_NW="Inbox/Niet weerhouden";             // toegelaten map in de verzendkoppeling
 /* ========================================================================================= */
 const SRV="Microsoft 365",PAGE=25,MAX=500; // MAX: veiligheidsgrens; meer mails in Postvak IN = melding
@@ -175,7 +191,22 @@ let zoekQ="";const zNorm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u03
  past=m=>{const h=zNorm([m.naam,m.senderName,m.email,m.subject,m.ref].join(" "));return zNorm(zoekQ).split(/\s+/).filter(Boolean).every(w=>h.includes(w))},
  bakNaam=k=>(BAK.find(x=>x[0]===k)||[])[1]||"";
 const msg=(t,err)=>{document.getElementById("msg").innerHTML=t?`<p class="msg${err?" err":""}">${esc(t)}</p>`:""};
-function errText(e){switch(e?.code){
+/* Microsoft Graph laat maar een beperkt aantal aanvragen per minuut toe ("RATE_LIMITED", 429) en zegt hoe lang te wachten.
+   Dan wacht de app die tijd (max. 2 keer) en probeert opnieuw, in plaats van een technische fout te tonen. */
+const isTeVeel=e=>e?.code==="rate_limited"||/RATE_LIMITED|TooManyRequests|\b429\b/i.test(String(e?.message||""));
+const wachtSec=e=>{const t=String(e?.message||"")+" "+JSON.stringify(e?.details||"");const n=+((t.match(/graphRetryAfterSeconds\D{0,4}(\d+)/)||t.match(/wait of (\d+) seconds/i)||[])[1]);return Math.min(Math.max(n||30,5),120)};
+let m365Pauze=0; // tijdstip tot wanneer alle oproepen naar Microsoft 365 wachten
+/* De wachtmelding staat los van andere meldingen, telt af en verdwijnt vanzelf als de wachttijd om is of als Microsoft 365 weer antwoordt (2026-12-19: ze bleef soms staan). */
+let wachtTimer=null;
+function toonWacht(){const el=document.getElementById("wacht");clearInterval(wachtTimer);
+ const tik=()=>{const s=Math.ceil((m365Pauze-Date.now())/1000);if(s<=0){verbergWacht();return}el.innerHTML=`<p class="msg">Microsoft 365 vraagt even te wachten (te veel aanvragen). De app probeert over ${s} seconden opnieuw.</p>`};
+ wachtTimer=setInterval(tik,1000);tik()}
+function verbergWacht(){clearInterval(wachtTimer);wachtTimer=null;const el=document.getElementById("wacht");if(el)el.innerHTML=""}
+async function m365(tool,args,opt,keer=0){const w=m365Pauze-Date.now();if(w>0)await wacht(w);
+ try{const r=await mcp.callTool(SRV,tool,args,opt);if(wachtTimer&&Date.now()>=m365Pauze)verbergWacht();return r}
+ catch(e){if(!isTeVeel(e)||keer>=2)throw e;const s=wachtSec(e);m365Pauze=Math.max(m365Pauze,Date.now()+s*1000);
+  toonWacht();await wacht(m365Pauze-Date.now());return m365(tool,args,opt,keer+1)}}
+function errText(e){if(isTeVeel(e))return `Microsoft 365 krijgt even te veel aanvragen en vraagt ${wachtSec(e)} seconden te wachten. De app laadt daarna zelf opnieuw.`;switch(e?.code){
  case"needs_reauth":return"De verbinding met Microsoft 365 is verlopen. Verbind opnieuw in claude.ai, Instellingen, Connectors.";
  case"server_not_connected":return"Microsoft 365 is niet gekoppeld aan jouw Claude-account. Voeg het toe in claude.ai, Instellingen, Connectors.";
  case"selection_required":return"Je hebt meer dan één Microsoft 365-koppeling. Kies er één wanneer Claude het vraagt.";
@@ -202,6 +233,7 @@ function analyse(m){const subj=m.subject||"",t=m.text||"",low=(subj+" "+t).toLow
  m.adres=[[m.straat,m.huisnr].filter(Boolean).join(" "),[m.postcode,m.plaats].filter(Boolean).join(" ")].filter(Boolean).join(", ");
  m.tekst=f["Beschrijf je probleem"]||f["Uw bericht"]||"";
  m.kennen=(f["Hoe heeft u De Clerck leren kennen?"]||"").trim();
+ m.verw=verwijzing(m,m.bron==="Vrije mail"?t:m.tekst);
  const n=k=>parseInt(f[k],10)||0;m.telling={ramen:n("Ramen"),schuiframen:n("Schuiframen"),deuren:n("Deuren"),poorten:n("Poorten")};
  m.stuks=m.bron==="Offerteformulier"&&(f["Ramen"]||f["Schuiframen"]||f["Deuren"])?n("Ramen")+n("Schuiframen")+n("Deuren"):null;
  /* Naam (regels.md › Volledigheid): familienaam verplicht, voornaam niet. Maar één naam: Fie kiest (familienaam of achternaam vragen). */
@@ -219,6 +251,16 @@ function analyse(m){const subj=m.subject||"",t=m.text||"",low=(subj+" "+t).toLow
  m.garantie=m.bak==="onz"&&service&&m.bron==="Offerteformulier";
  m.reden=m.bak==="onz"?(m.garantie?"Onder garantie? Service, anders offerte":service?"Mogelijk herstelling of service":"Geen duidelijke offertevraag herkend"):m.bak==="niet"?"Lijkt enkel glas vervangen":m.bak==="poort"?"Enkel een poort: doorsturen naar Maldex":"";
  pasDossierToe(m);zetOntbreekt(m);}
+/* Verwijzing (regels.md › Klant, beslist 2026-12-19): kent de klant De Clerck via iemand (bestaande klant, familie, buren, aannemer, architect …)?
+   Eerst het formulierveld "Hoe heeft u De Clerck leren kennen?", anders een zin in de tekst. Eenvoudige herkenning, enkel een voorstel: Fie kijkt na.
+   Niet in Admin2Win + verwijzing = "doorverwezen" (telt mee voor de volgorde). De verwijzing komt in het memo van het project. */
+const VERW_W=/aannemer|architect|bouwfirma|buur|familie|vriend|kennis|collega|klant|aangeraden|aanbevolen|via via|mond.?aan.?mond|zus|broer|ouders|schoon|nonkel|tante/i;
+const VERW_T=/(?:kregen|gekregen|kreeg|aangeraden|aanbevolen|doorverwezen|verwezen|getipt|kennen|kenden|terechtgekomen|gekomen)\b[^.\n]{0,40}?\b(?:(?:onze|mijn|ons|de|een)\s+)?((?:aannemer|architect|bouwfirma|buren|buurman|buurvrouw|vrienden|vriend|familie|kennis|kennissen|collega|schoonouders|ouders)\b[^.\n]{0,60})/i;
+function verwijzing(m,tekst){const k=m.kennen||"";if(k&&VERW_W.test(k))return {t:k,memo:/^(via|door)\b/i.test(k)?capW(k):"Via "+k};
+ const x=String(tekst||"").match(VERW_T);if(x){const w=x[1].replace(/[,;:()]+/g," ").replace(/\s+/g," ").trim();return {t:w,memo:"Via "+w}}return null}
+const doorverwezen=m=>!!m.verw&&m.klSt==="klaar"&&m.kl?.o==="nieuw";
+/* Memo op projectniveau (regels.md › Projectfiche): verwijzing en/of buiten radius. De koppeling kan het memo niet invullen: Fie tikt het zelf in. */
+const memoTekst=m=>[m.verw?.memo,regioVan(m)==="nee"&&"Buiten radius, toch weerhouden omdat …"].filter(Boolean).join(". ");
 /* Zolang Fie bij één naam niet kiest, telt de familienaam als ontbrekend (vraag om extra info blijft klaarstaan). */
 function zetOntbreekt(m){const o=[];if(!m.naam)o.push("naam");else if(m.eenNaam&&!m.famAntw&&m.naamKeuze!=="fam"&&m.naamKeuze!=="hint")o.push("familienaam");if(!m.gsm)o.push("gsm");if(!m.email)o.push("e-mail");if(!m.straat||!m.plaats)o.push("adres");m.ontbreekt=o}
 /* Hint uit het e-mailadres (regels.md › Volledigheid): enkel tonen, Fie bevestigt. Nooit zelf invullen. */
@@ -242,7 +284,7 @@ function badges(m){const r=[];
  if(m.bak==="part")r.push(m.ontbreekt.length?`<span class="b warn">Ontbreekt: ${esc(m.ontbreekt.join(", "))}</span>`:`<span class="b ok">Gegevens compleet</span>`);
  r.push(regioVan(m)==="ja"?`<span class="b ok">Waasland</span>`:regioVan(m)==="nee"?`<span class="b bad">Buiten regio</span>`:`<span class="b">Regio onbekend</span>`);
  if(m.stuks!=null)r.push(m.stuks>=8?`<span class="b ok">${m.stuks} stuks</span>`:`<span class="b">${m.stuks} ${m.stuks===1?"stuk":"stuks"}: klein</span>`);
- r.push(klBadge(m));
+ r.push(klBadge(m));if(m.verw&&!doorverwezen(m))r.push(`<span class="b">Verwijzing: ${esc(m.verw.t)}</span>`);
  if(m.reden)r.push(`<span class="b warn">${esc(m.reden)}</span>`);
  if(m.hasAttachments)r.push(`<span class="b blue">Bijlagen</span>`);
  return r.join("")}
@@ -250,7 +292,7 @@ const kleur=m=>stand(m)?.s==="wacht"?(stand(m).her?"todo":"na"):m.bak==="part"?(
 /* Regio: de officiële gemeente uit het adressenregister, vergeleken met de lijst W (regels.md > Regio). Zonder register: de plaatsnaam uit de mail. */
 const W_OFF=W.concat(["beveren-kruibeke-zwijndrecht"]);
 function regioVan(m){const k=m.adrSt==="klaar"&&kand(m);if(k){if(PC_OK.includes(((k.v.split(", ")[1]||"").match(/\b\d{4}\b/)||[])[0]))return"ja";const g=normGem(k.g||(k.v.split(", ")[1]||""));if(g)return W_OFF.includes(g)?"ja":"nee"}return m.regioNaam}
-const score=m=>(stand(m)?.s==="antw"?8:stand(m)?.s==="wacht"?(stand(m).her?6:-8):0)+(m.kl?.o==="bestaand"&&/^k/i.test(m.kl.c[0]?.sid||"")?4:0)+(regioVan(m)==="ja"?2:0)+(m.stuks>=8?1:0);
+const score=m=>(stand(m)?.s==="antw"?8:stand(m)?.s==="wacht"?(stand(m).her?6:-8):0)+(m.kl?.o==="bestaand"&&/^k/i.test(m.kl.c[0]?.sid||"")||doorverwezen(m)?4:0)+(regioVan(m)==="ja"?2:0)+(m.stuks>=8?1:0);
 function tabs(){document.getElementById("tabs").innerHTML=BAK.map(([k,l])=>`<button class="tab" role="tab" id="t-${k}" data-k="${k}" aria-selected="${k===cur}">${l}<b>${mails.filter(m=>m.bak===k&&!m.antwoordOp).length}</b></button>`).join("")+(FUNCTIES.nietWeerhouden?`<button class="tab" role="tab" id="t-nw" data-k="nw" aria-selected="${cur==="nw"}">Niet weerhouden<b>${nwLijst?nwOpen().length:"…"}</b></button>`:"")}
 function list(){const el=document.getElementById("list");if(cur==="nw"&&!zoekt()){nwList();return []}const ms=(zoekt()?mails.filter(m=>!m.antwoordOp&&past(m)):mails.filter(m=>m.bak===cur&&!m.antwoordOp)).sort((a,b)=>score(b)-score(a)||String(b.receivedDateTime).localeCompare(String(a.receivedDateTime)));
  if(!mails.length){el.innerHTML=`<p class="empty">${loading?"Mails worden geladen…":"Geen mails gevonden."}</p>`;return ms}
@@ -314,17 +356,29 @@ let adrOk=false;
 const is429=e=>e?.code==="rate_limited"||/\b429\b|te veel|too many/i.test(String(e?.message||""));
 async function vraagRegister(inp){const pauze=[2500,7000,15000];for(let n=0;;n++){try{return await mcp.callTool(ADR,"adres_controleren",inp)}catch(e){if(n>=pauze.length||!(e?.retryable||is429(e)))throw e;await wacht((e.retryAfterMs||pauze[n])+Math.random()*1000)}}}
 let adrHervat=null;
-async function checkAdres(m,klik){const inp=adrInput(m);if(!inp||m.adrSt==="bezig"||m.adrSt==="klaar"||(adrUit&&!(klik&&adrUit==="toestemming")))return;m.adrSt="bezig";m.adrErr=null;m.adrDetail=null;render();
+async function checkAdres(m,klik){const inp=adrInput(m);if(!inp||m.adrSt==="bezig"||m.adrSt==="klaar"||(m.adrBev&&!klik)||(adrUit&&!(klik&&adrUit==="toestemming")))return;m.adrSt="bezig";m.adrErr=null;m.adrDetail=null;render();
  try{const r=await vraagRegister(inp);const p=r.payload&&typeof r.payload==="object"&&r.payload.oordeel?r.payload:items(r)[0]||{};
   m.adr={o:String(p.oordeel||"niet_gevonden"),u:String(p.uitleg||""),a:(Array.isArray(p.adressen)?p.adressen:[]).filter(x=>x&&x.volledigAdres).map(x=>({v:String(x.volledigAdres),g:String(x.gemeente||""),la:+x.lat,lo:+x.lng,maps:https(x.googleMaps),sv:https(x.streetView)}))};m.adrSt="klaar";
   if(!adrOk){adrOk=true;if(adrUit==="toestemming"){adrUit=null;mails.forEach(x=>{if(x.adrSt==="fout"&&x.adrErr==="upstream_error")x.adrSt=null});render();checkAll()}}}
  catch(e){m.adrSt="fout";m.adrErr=is429(e)?"druk":(e?.code||"onbekend");m.adrDetail=[e?.code,e?.message].filter(Boolean).join(" · ").replace(/\/mcp\/[^\s"']+/g,"/mcp/…").slice(0,400);try{console.warn("adrescontrole",e)}catch{}
   if(["server_not_connected","blocked_by_policy","not_in_manifest"].includes(e?.code))adrUit=e.code;else if(!adrOk&&["upstream_error","approval_required"].includes(e?.code))adrUit="toestemming"}
  render()}
-/* Eén adres tegelijk, met een korte pauze ertussen. Blijft het register "te druk", dan stopt de app en probeert ze het over een minuut opnieuw. */
-async function checkAll(){if(adrHervat)return;const q=mails.filter(m=>!m.adrSt&&adrInput(m));let i=0;
- while(i<q.length&&!adrUit){const m=q[i++];await checkAdres(m);if(m.adrErr==="druk"){adrHervat=setTimeout(()=>{adrHervat=null;mails.forEach(x=>{if(x.adrSt==="fout"&&x.adrErr==="druk")x.adrSt=null});render();checkAll()},60000);break}await wacht(700)}
- if(adrUit)render()}
+/* Controles (plan-snelheid.md, stap 1 tot 3): starten zodra een mail gelezen is; de geopende mail eerst;
+   automatisch enkel voor de bakjes in AUTO, de andere pas als je de mail opent. Eén adres tegelijk, met een korte pauze.
+   Blijft het register "te druk", dan stopt de app en probeert ze het over een minuut opnieuw. */
+const AUTO=["part","onz"];
+const teDoen=m=>m.gelezen&&(AUTO.includes(m.bak)||m.key===sel);
+const nodigAdr=m=>teDoen(m)&&!m.adrSt&&!!adrInput(m);
+const nodigKl=m=>teDoen(m)&&!m.klSt;
+const nodigProj=m=>teDoen(m)&&m.klSt==="klaar"&&m.kl?.o==="bestaand"&&!m.proj;
+const volgende=f=>mails.find(x=>x.key===sel&&f(x))||mails.find(f);
+let adrLoopt=false,klLoopt=false,dosKlaar=false;
+const klaarVoorControle=()=>dbKlaar&&(!db||dosKlaar); // eerst weten wat al in de dossiers staat (stap 4 en 5)
+function controle(){if(!mcp||!klaarVoorControle())return;checkAll();klantAll()}
+async function checkAll(){if(adrLoopt||adrHervat)return;adrLoopt=true;
+ try{for(;;){if(adrUit)break;const m=volgende(nodigAdr);if(!m)break;await checkAdres(m);
+  if(m.adrErr==="druk"){adrHervat=setTimeout(()=>{adrHervat=null;mails.forEach(x=>{if(x.adrSt==="fout"&&x.adrErr==="druk")x.adrSt=null});render();checkAll()},60000);break}await wacht(700)}}
+ finally{adrLoopt=false}if(adrUit)render()}
 function adrErrText(c){switch(c){
  case"toestemming":return`claude.ai moet eerst jouw toestemming vragen om adressen op te zoeken via de connector "${ADR}". Klik op Adrescontrole toestaan en kies daarna Toestaan in het venster van claude.ai.`;
  case"server_not_connected":return`De adrescontrole werkt pas als de connector "${ADR}" gekoppeld is aan jouw Claude-account (claude.ai, Instellingen, Connectors).`;
@@ -343,7 +397,7 @@ function adresSec(m){if(!m.adres)return "";const gq=encodeURIComponent(m.adres);
  if(!adrInput(m))return head("",`<p class="uitleg">${esc(m.adres)}</p><p class="small">Geen straat herkend in de mail. <a href="https://www.google.com/maps/search/?api=1&query=${gq}">Zoek in Google Maps ↗</a></p>`);
  if(m.adrSt==="fout"||(!m.adrSt&&adrUit))return head(`<span class="b">Niet opgezocht</span>`,`<p class="uitleg">${esc(m.adres)}</p><p class="msg err" style="margin:0">${esc(adrErrText(m.adrErr||adrUit))}</p>${m.adrDetail?`<p class="small">Technische details: ${esc(m.adrDetail)}</p>`:""}${adrUit==="toestemming"?`<div class="row" style="margin-top:10px"><button class="dc-btn" data-do="adrretry">Adrescontrole toestaan</button></div>`:adrUit?"":`<div class="row" style="margin-top:10px"><button class="dc-btn dc-btn--outline" data-do="adrretry">Opnieuw opzoeken</button></div>`}<div class="links"><a href="https://www.google.com/maps/search/?api=1&query=${gq}">Zoek in Google Maps ↗</a></div>`);
  if(m.adrSt!=="klaar")return head(`<span class="b">Bezig…</span>`,`<p class="uitleg">${esc(m.adres)}</p><p class="small">Het adres wordt opgezocht in het Vlaamse adressenregister.</p>`);
- const a=m.adr,k=kand(m),s=OO[a.o]||["warn",a.o],off=k&&k.v.split(", ")[1]?.slice(5),fus=off&&m.gemeente&&!off.toLowerCase().includes(m.gemeente.toLowerCase());
+ const a=m.adr,k=kand(m),bev=m.adrBev&&k&&m.adrBev.a.v===k.v,s=bev?["ok","Adres bevestigd"]:OO[a.o]||["warn",a.o],off=k&&k.v.split(", ")[1]?.slice(5),fus=off&&m.gemeente&&!off.toLowerCase().includes(m.gemeente.toLowerCase());
  const lbl=`Schets van het werkgebied. ${k?"Het adres":"De gemeente "+cap(m.gemeente)} ligt ${regioVan(m)==="ja"?"binnen":"buiten"} het werkgebied.`;
  const kaart=k||T[m.gemeente]||REF[m.gemeente];
  return head(`<span class="b ${s[0]}">${esc(s[1])}</span>`,`${a.o==="gevonden"?"":`<p class="uitleg">${esc(a.u)}</p>`}
@@ -353,7 +407,9 @@ function adresSec(m){if(!m.adres)return "";const gq=encodeURIComponent(m.adres);
  ${kaart&&m.kaartOpen?`<div class="fig map" id="kaart" role="img" aria-label="${esc(lbl)}"></div>
  <div class="legend"><span>${k?`<i style="background:var(--dc-blue)"></i>adres uit het register`:`<i style="border:2px dashed var(--dc-blue);border-radius:50%"></i>enkel de gemeente is gekend`}</span>${a.a.length>1?`<span><i style="outline:2px solid var(--dc-blue);outline-offset:-2px"></i>ander passend adres</span>`:""}<span><i style="background:var(--zone);outline:1px solid var(--line)"></i>Waasland (schets)</span><span>${DLEG}De Clerck</span></div>${k&&isFinite(k.la)?`<p class="small" style="margin-top:4px">± ${afst(k)} van De Clerck, in vogelvlucht.</p>`:""}`:""}
  <div class="links">${kaart?`<button class="lnk" data-do="kaart" type="button" aria-expanded="${!!m.kaartOpen}">${m.kaartOpen?"Schets verbergen":"Schets werkgebied tonen"}</button>`:""}<a href="${k&&k.maps?esc(k.maps):"https://www.google.com/maps/search/?api=1&query="+gq}">Google Maps ↗</a>${k&&k.sv?`<a href="${esc(k.sv)}">Street View ↗</a>`:""}</div>
- <p class="small" style="margin-top:4px">Bron: Vlaams adressenregister (enkel Vlaanderen).</p>`)}
+ ${bev?`<p class="small" style="margin-top:6px">Bevestigd door ${esc(namen[m.adrBev.wie]||(m.adrBev.wie&&m.adrBev.wie===mijnId?"jou":"een collega"))}, ${esc(wanneerTekst(m.adrBev.wanneer))}. Het register wordt voor deze aanvraag niet meer opgevraagd.</p><div class="row" style="margin-top:6px"><button class="dc-btn dc-btn--outline" data-do="adrOpnieuw" type="button">Opnieuw controleren</button></div>`
+  :k?`<div class="row" style="margin-top:8px"><button class="dc-btn" data-do="adrBev" type="button">Adres bevestigen</button></div><p class="small" style="margin-top:4px">Klopt het adres uit het register? Na bevestigen wordt het bewaard voor deze aanvraag (ook voor collega's) en gebruikt in het voorstel voor Admin2Win.${m.adrBev?" Er was eerder een ander adres bevestigd: "+esc(m.adrBev.a.v)+".":""}</p>`:""}
+ <p class="small" style="margin-top:4px">Bron: Vlaams adressenregister (enkel Vlaanderen)${m.adrVanBev?", bevestigd adres uit het dossier":""}.</p>`)}
 /* Klant opzoeken in Admin2Win, enkel lezen. Regels: mailboxes/offertes/regels.md › Klant.
    Eerst op e-mail (enkel exacte treffers tellen), dan op naam. Admin2Win zoekt niet op straat. */
 const ERP="Admin2Win (ETS Informatics)"; // DOSSIER staat bij de instellingen bovenaan
@@ -373,7 +429,7 @@ async function checkKlant(m,klik){if(m.klSt==="bezig"||m.klSt==="klaar"||(erpUit
   if(/@/.test(em)){const r=await vraagErp(em),ex=r.c.filter(x=>nrm(x.mail).split(/[;,\s]+/).includes(em));
    if(ex.length)k={o:ex.length===1?"bestaand":"onzeker",c:ex,via:"e-mail",total:ex.length}}
   if(k.o==="nieuw"&&nm.length>=2){const r=await vraagErp(nm);if(r.c.length)k={o:"onzeker",c:r.c,via:"naam",total:r.total}}
-  m.kl=k;m.klSt="klaar";if(k.o==="bestaand"){checkProjecten(m);if(m.garantie)checkLeveringen(m)}
+  m.kl=k;m.klSt="klaar";m.klWanneer=new Date().toISOString();if(k.o!=="geen")bewaarDossier(m,{klant:{...k,wanneer:m.klWanneer}}).catch(()=>{});
   if(!erpOk){erpOk=true;if(erpUit==="toestemming"){erpUit=null;mails.forEach(x=>{if(x.klSt==="fout")x.klSt=null});render();klantAll()}}}
  catch(e){m.klSt="fout";m.klErr=e?.code||"onbekend";m.klDetail=[e?.code,e?.message].filter(Boolean).join(" · ").slice(0,400);try{console.warn("klant opzoeken",e)}catch{}
   if(["server_not_connected","blocked_by_policy","not_in_manifest"].includes(e?.code))erpUit=e.code;else if(!erpOk&&["upstream_error","approval_required","consent_required"].includes(e?.code))erpUit="toestemming"}
@@ -429,13 +485,15 @@ const zelfdeProj=m=>m.proj?.st==="klaar"?m.proj.lijst.filter(x=>zelfdeAdres(m,x)
 function maandVan(d){const t=new Date(d);if(isNaN(t))return "";return MAANDEN[t.getMonth()]+(t.getFullYear()!==new Date().getFullYear()?" "+t.getFullYear():"")}
 function omsTekst(o){let t=String(o||"").trim();const lp=/^lev\.?\s*(en|\+|&)\s*pl(aatsen|\.)?\s*/i;if(!lp.test(t))return t?`"${t}"`:"een eerdere aanvraag";t=t.replace(lp,"").toLowerCase();
  return "het leveren en plaatsen van "+(/^\S+$/.test(t)&&!/(en|s)$/.test(t)?"een ":"")+t}
-function projSec(m){if(m.kl?.o!=="bestaand"||!m.proj)return "";
+function projSec(m){if(m.kl?.o!=="bestaand")return "";if(!m.proj){checkProjecten(m);return `<p class="small">Projecten van deze klant worden opgezocht…</p>`}
  if(m.proj.st==="bezig")return `<p class="small">Projecten van deze klant worden opgezocht…</p>`;
  if(m.proj.st==="fout")return `<p class="small">De projecten van deze klant konden niet opgezocht worden (${esc(m.proj.err)}). Kijk zelf na in Admin2Win of er al een project op dit adres is.</p>`;
  const z=zelfdeProj(m),rest=m.proj.lijst.filter(x=>!z.includes(x));
  const rij=x=>`<li class="${z.includes(x)?"warn":""}"><strong>${esc(x.id)} · ${esc(x.oms||"(geen omschrijving)")}</strong><span>${esc([[x.stOms,x.pst].filter(Boolean).join(", "),x.type,maandVan(x.start)+(x.start?" "+new Date(x.start).getFullYear():""),x.vt,[x.adres,x.plaats].filter(Boolean).join(", ")].filter(Boolean).join(" · "))}</span></li>`;
  return `<h4 style="margin:14px 0 6px">Projecten van deze klant</h4>${z.length?`<p class="uitleg"><span class="b warn">Al ${z.length===1?"een project":z.length+" projecten"} op dit werfadres</span> Kijk na of het om dezelfde aanvraag gaat.${z.some(x=>x.st==="O")?" Fie vraagt het eerst aan de klant: zie de conceptmail.":""}</p>`:`<p class="small">Geen project van deze klant op dit werfadres.</p>`}${m.proj.lijst.length?`<ul class="kl">${[...z,...rest].slice(0,6).map(rij).join("")}</ul>`:""}${m.proj.lijst.length>6?`<p class="small">En nog ${m.proj.lijst.length-6} andere.</p>`:""}`}
-async function klantAll(){const q=mails.filter(m=>!m.klSt);let i=0;while(i<q.length&&!erpUit)await checkKlant(q[i++]);if(erpUit)render()}
+async function klantAll(){if(klLoopt)return;klLoopt=true;
+ try{for(;;){if(erpUit)break;const m=volgende(x=>nodigKl(x)||nodigProj(x));if(!m)break;if(!m.klSt)await checkKlant(m);else await checkProjecten(m)}}
+ finally{klLoopt=false}if(erpUit)render()}
 function erpErrText(c){switch(c){
  case"toestemming":return`claude.ai moet eerst jouw toestemming vragen om klanten op te zoeken via de connector "${ERP}". Klik op Opzoeken in Admin2Win toestaan en kies daarna Toestaan in het venster van claude.ai.`;
  case"server_not_connected":return`Het opzoeken van klanten werkt pas als de connector "${ERP}" gekoppeld is aan jouw Claude-account (claude.ai, Instellingen, Connectors).`;
@@ -451,7 +509,7 @@ function klBadge(m){if(m.klSt==="bezig")return `<span class="b">Klant wordt opge
  if(k.o==="bestaand"){const x=k.c[0];return `<span class="b ok">Gekend in ERP: ${esc(x.code)}${x.status?" ("+esc(x.status)+")":""}</span>`+(zelfdeProj(m).length?`<span class="b warn">Al een project op dit adres</span>`:"")}
  if(k.o==="onzeker")return `<span class="b warn">Klant onzeker: ${k.total} ${k.total===1?"kandidaat":"kandidaten"}${k.via==="naam"?" op naam":""}</span>`;
  if(k.o==="geen")return `<span class="b">Klant: nagaan in ERP</span>`;
- return `<span class="b">Niet in ERP: nieuw?</span>`}
+ return m.verw?`<span class="b blue">Doorverwezen: ${esc(m.verw.t)}</span>`:`<span class="b">Niet in ERP: nieuw?</span>`}
 function klantSec(m){const head=(b,body)=>`<div class="sec"><div class="vh"><h3>Klant in Admin2Win</h3>${b}</div>${body}</div>`;
  const bron=`<p class="small">Bron: Admin2Win, dossier ${DOSSIER} (testomgeving). Enkel gelezen: er wordt niets aangemaakt of gewijzigd. Admin2Win zoekt op e-mail, naam en gemeente, niet op straat.</p>`;
  if(m.klSt==="fout"||(!m.klSt&&erpUit))return head(`<span class="b">Niet opgezocht</span>`,`<p class="msg err" style="margin:0">${esc(erpErrText(m.klErr||erpUit))}</p>${m.klDetail?`<p class="small">Technische details: ${esc(m.klDetail)}</p>`:""}${erpUit==="toestemming"?`<div class="row" style="margin-top:10px"><button class="dc-btn" data-do="klretry">Opzoeken in Admin2Win toestaan</button></div>`:erpUit?"":`<div class="row" style="margin-top:10px"><button class="dc-btn dc-btn--outline" data-do="klretry">Opnieuw opzoeken</button></div>`}`);
@@ -463,8 +521,10 @@ function klantSec(m){const head=(b,body)=>`<div class="sec"><div class="vh"><h3>
  else if(k.o==="geen")u=`Geen naam of e-mail van de klant gevonden om op te zoeken (bv. een doorgestuurde mail). Zoek zelf op in Admin2Win.`;
  else u=`Geen fiche gevonden op e-mail of naam. Waarschijnlijk een nieuwe klant.`;
  const li=k.c.map(x=>`<li class="${k.o==="bestaand"?"ok":""}"><strong>${esc(x.naam||"(geen naam)")}</strong> · klantcode ${esc(x.code)}<span>${esc([[x.pc,x.gem].filter(Boolean).join(" "),x.status,x.mail].filter(Boolean).join(" · "))}</span></li>`).join("");
- const b={bestaand:["ok","Gekend in ERP"],onzeker:["warn","Onzeker"],nieuw:["","Niet gevonden"],geen:["","Niet opgezocht"]}[k.o];
- return head(`<span class="b ${b[0]}">${b[1]}</span>`,`<p class="uitleg">${u}</p>${li?`<ul class="kl">${li}</ul>`:""}${projSec(m)}${bron}`)}
+ const b={bestaand:["ok","Gekend in ERP"],onzeker:["warn","Onzeker"],nieuw:m.verw?["blue","Doorverwezen"]:["","Niet gevonden"],geen:["","Niet opgezocht"]}[k.o];
+ const vw=m.verw?`<p class="uitleg">Verwijzing: <strong>${esc(m.verw.t)}</strong>${m.kennen&&m.verw.t===m.kennen?" (uit \"Hoe heeft u De Clerck leren kennen?\")":" (uit de tekst van de mail; kijk na)"}. ${k.o==="nieuw"?"Niet in Admin2Win en doorverwezen: telt mee voor de volgorde, zoals een bestaande klant. ":k.o==="bestaand"?"Blijft een bestaande klant. ":""}Komt in het memo van het project.</p>`:"";
+ const laatst=k.o!=="geen"?`<p class="small" style="margin-top:8px">Laatst gecontroleerd in Admin2Win: <strong>${esc(m.klWanneer?wanneerTekst(m.klWanneer):"onbekend")}</strong>. Vóór het aanmaken controleert de app altijd opnieuw.</p><div class="row" style="margin-top:6px"><button class="dc-btn dc-btn--outline" data-do="klOpnieuw" type="button">Opnieuw controleren</button></div>`:"";
+ return head(`<span class="b ${b[0]}">${b[1]}</span>`,`<p class="uitleg">${u}</p>${vw}${li?`<ul class="kl">${li}</ul>`:""}${projSec(m)}${laatst}${bron}`)}
 /* ===== Klant en project aanmaken in Admin2Win. Regels: mailboxes/offertes/regels.md › ERP-project aanmaken =====
    Codes uit ts2 (keuzelijst_lezen, 2026-12-13): projecttype PR = particuliere renovatie, PVER = particuliere verbouwing,
    PN = particuliere nieuwbouw; projectstatus 15 = gevalideerd, 5 = offerte opmaken. */
@@ -507,52 +567,96 @@ function wpVeld(m,v){const w=v._wp,lab='<label for="e-gemeente">Woonplaats</labe
  const msg=!/^\d{4}$/.test(v.postcode)?"Vul eerst een Belgische postcode van vier cijfers in.":w?.st==="bezig"||!w?"Woonplaatsen uit Admin2Win laden…":w.st==="fout"?`Woonplaatsen konden niet gelezen worden (${esc(w.err)}). Typ de woonplaats zoals ze in Admin2Win staat.`:`Admin2Win kent geen woonplaats met postcode ${esc(v.postcode)}. Kijk de postcode na.`;
  return `${lab}<div><input id="e-gemeente" data-e="gemeente" value="${esc(v.gemeente)}" autocomplete="off"><p class="small" style="margin:4px 0 0">${msg}</p></div>`}
 function wpHerteken(pc){const m=huidig();if(!m)return;const v=erpVal(m);if(v.postcode!==pc)return;const el=det.querySelector("[data-wp]");if(el)el.innerHTML=wpVeld(m,v)}
-const bestaand=m=>m.klSt==="klaar"&&m.kl.o==="bestaand"?m.kl.c[0]:null;
+const bestaand=m=>m.erp?.klant?{code:m.erp.klant,naam:m.erp.klantNaam||"",nieuw:!!m.erp.klantNieuw}:m.klSt==="klaar"&&m.kl.o==="bestaand"?m.kl.c[0]:null;
 function erpSec(m){if(m.bak!=="part")return "";
  const head=(b,body)=>`<div class="sec"><div class="vh"><h3>Klant en project in Admin2Win</h3>${b}</div>${body}</div>`;
  if(m.ontbreekt.length)return head(`<span class="b warn">Nog niet</span>`,`<p class="uitleg">Eerst ontbrekende gegevens vragen: ${esc(m.ontbreekt.join(", "))}. Daarna stelt de app de klant- en projectfiche voor.</p>`);
  const v=erpVal(m),b=bestaand(m),inp=(id,lab,val,extra="")=>`<label for="e-${id}">${lab}</label><input id="e-${id}" data-e="${id}" value="${esc(val)}" autocomplete="off"${extra}>`;
  const selx=(id,lab,opts,val)=>`<label for="e-${id}">${lab}</label><select id="e-${id}" data-e="${id}">${opts.map(([c,t])=>`<option value="${esc(c)}"${String(c)===String(val)?" selected":""}>${esc(t)}</option>`).join("")}</select>`;
- const bezig=m.adrSt==="bezig"||m.klSt==="bezig"||!m.klSt;if(!b&&!v._wp)laadWp(v.postcode);
- const klant=b?`<h4>Klant</h4><p style="grid-column:1/-1;margin:0;font-size:15px">Bestaande klant <strong>${esc(b.code)}</strong> ${esc(b.naam)}: er wordt geen nieuwe klant aangemaakt.</p>`:
+ /* Pas een voorstel als het opzoeken klaar is: anders lijkt een bestaande klant nieuw, of ontbreekt het adres uit het register. */
+ if(!m.erp?.klant){const klW=m.klSt==="bezig"||(!m.klSt&&!erpUit),adrW=m.adrSt==="bezig"||(!m.adrSt&&!adrUit&&!!adrInput(m));
+  if(klW||adrW)return head(`<span class="b">Wacht op opzoeken…</span>`,`<p class="uitleg" style="margin:0">Het voorstel verschijnt zodra ${klW&&adrW?"de klant en het adres":klW?"de klant":"het adres"} opgezocht ${klW&&adrW?"zijn":"is"}. Zo maak je geen nieuwe klant aan voor iemand die al in Admin2Win staat.</p>`);
+  if(m.klSt==="fout"||erpUit)return head(`<span class="b warn">Nog niet</span>`,`<p class="uitleg" style="margin:0">De klant kon niet opgezocht worden in Admin2Win. Zoek eerst opnieuw (blok Klant in Admin2Win hierboven); zonder dat kan de app niet zeggen of het om een nieuwe klant gaat.</p>`)}
+ const bezig=false;if(!b&&!v._wp)laadWp(v.postcode);
+ if(m.erp?.project)return head(`<span class="b ok">Aangemaakt in ${esc(DOSSIER)}</span>`,`<div class="res ok"><p style="margin:0">${m.erp.klantNieuw?"Nieuwe klant":"Klant"} <strong>${esc(m.erp.klant)}</strong> ${esc(m.erp.klantNaam||"")}, project <strong>${esc(m.erp.project)}</strong> "${esc(m.erp.oms||"")}".</p><p class="small" style="margin-top:6px">Aangemaakt in Admin2Win, dossier ${esc(DOSSIER)} (testomgeving)${m.erp.wanneer?", "+esc(uur(m.erp.wanneer)):""}. Doe nu de stappen hieronder.</p></div>${m.erp.klantNieuw&&!(m.stDone||{}).belasting?belTekst(m.erp.klant):""}`);
+ const klant=b?`<h4>Klant</h4><p style="grid-column:1/-1;margin:0;font-size:15px">${b.nieuw?`Klant <strong>${esc(b.code)}</strong> ${esc(b.naam)} is aangemaakt in ${esc(DOSSIER)}. Nu nog het project.${b.nieuw?belTekst(b.code):""}`:`Bestaande klant <strong>${esc(b.code)}</strong> ${esc(b.naam)}: er wordt geen nieuwe klant aangemaakt.`}</p>`:
   `<h4>Nieuwe klant</h4>${inp("naam","Naam",v.naam)}<span></span><div class="wide"><button class="dc-btn dc-btn--outline" data-do="swap" type="button">Voor- en achternaam wisselen</button></div>
   ${inp("straat","Straat en nr",v.straat)}${inp("postcode","Postcode",v.postcode,' inputmode="numeric"')}<span data-wp style="display:contents">${wpVeld(m,v)}</span>${inp("gsm","Gsm",v.gsm,' inputmode="tel"')}${inp("email","E-mail",v.email,' inputmode="email"')}
-  ${selx("taal","Taal",[["Nederlands","N (Nederlands)"],["Frans","F (Frans)"],["Engels","E (Engels)"]],v.taal)}<label>Status</label><span>KLANT</span>`;
+  ${selx("taal","Taal",[["Nederlands","N (Nederlands)"],["Frans","F (Frans)"],["Engels","E (Engels)"]],v.taal)}<label>Status</label><span>KLANT</span><label>Belastingscode</label><span>Particulier (zelf in te stellen)</span>${belTekst()}`;
  const tips=[!b&&"Naam: ACHTERNAAM in hoofdletters, dan voornaam. De volgorde in het formulier is niet zeker: kijk na.",!b&&!v._gsmOk&&"Gsm niet herkend als Belgisch nummer: schrijf het als +32 475 92 37 30.",!b&&!v._adrReg&&"Adres nog niet bevestigd door het adressenregister: kijk de schrijfwijze na.",m.klSt==="klaar"&&m.kl.o==="onzeker"&&"Klant onzeker in Admin2Win: kijk de kandidaten hierboven na vóór je een nieuwe klant aanmaakt."].filter(Boolean);
  const res=m.proef?`<div class="res ${m.proef.err?"err":"ok"}">${m.proef.html}</div>`:"";
  return head(`<span class="b ${bezig?"":"ok"}">${bezig?"Bezig met opzoeken…":"Voorstel"}</span>`,`<p class="uitleg">Voorstel volgens de werkwijze van Fie. Pas aan waar nodig; ${FUNCTIES.erpAanmaken?"aanmaken gebeurt pas na je klik.":"in deze test wordt enkel een proef gedaan: er wordt niets aangemaakt."}</p>
- <div class="frm">${klant}<h4>Project${b?"":" (vanuit de nieuwe klant)"}</h4>${inp("oms","Omschrijving",v.oms)}${selx("type","Projecttype",PTYPES,v.type)}${selx("pst","Projectstatus",PSTAT,v.pst)}<label>Adres</label><span>werfadres = adres van de klant</span></div>
+ <div class="frm">${klant}<h4>Project${b?"":" (vanuit de nieuwe klant)"}</h4>${inp("oms","Omschrijving",v.oms)}${selx("type","Projecttype",PTYPES,v.type)}${selx("pst","Projectstatus",PSTAT,v.pst)}<label>Adres</label><span>werfadres = adres van de klant</span>${memoTekst(m)?`<label>Memo</label><span>${esc(memoTekst(m))}<br><small>De koppeling kan het memo niet invullen: zelf intikken (staat in de lijst na het aanmaken).</small></span>`:""}</div>
  ${tips.length?`<ul class="kl">${tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}
- <div class="row" style="margin-top:14px">${FUNCTIES.erpProef?`<button class="dc-btn" data-do="proef" type="button"${m.proefBezig?" disabled":""}>${m.proefBezig?"Proef loopt…":"Proef in Admin2Win ("+DOSSIER+")"}</button>`:""}<button class="dc-btn dc-btn--outline" type="button" disabled title="Nog niet vrijgegeven">Aanmaken: nog niet vrijgegeven</button></div>
- ${res}<p class="small">Btw-% en belastingscode kan de koppeling niet invullen: die staan bij de stappen hieronder. Bron: Admin2Win, dossier ${DOSSIER} (testomgeving).</p>`)}
+ <div class="row" style="margin-top:14px">${FUNCTIES.erpAanmaken?`<button class="dc-btn" data-do="maak" type="button"${m.maakBezig?" disabled":""}>${m.maakBezig?esc(m.maakStap||"Bezig…"):(b?"Project":"Klant en project")+" aanmaken in "+DOSSIER}</button>`:`<button class="dc-btn dc-btn--outline" type="button" disabled title="Nog niet vrijgegeven">Aanmaken: nog niet vrijgegeven</button>`}</div>
+ ${FUNCTIES.erpAanmaken?`<p class="hint">Kijk het formulier na en klik. De app zoekt de klant eerst nog eens op en laat Admin2Win alles nakijken; bij een melding stopt ze, zonder iets aan te maken.</p>`:""}
+ ${res}<p class="small">Btw-% en belastingscode kan de koppeling niet invullen: die staan in de lijst die na het aanmaken verschijnt. Bron: Admin2Win, dossier ${DOSSIER} (testomgeving).</p>`)}
 function lees(r){return r&&r.payload&&typeof r.payload==="object"?r.payload:items(r)[0]||{}}
-async function doeProef(m){if(m.proefBezig)return;if(!bestaand(m)){const v0=erpVal(m);if(!v0.gemeente){m.proef={err:true,html:"<p style=\"margin:0\">Kies eerst een woonplaats uit de lijst van Admin2Win.</p>"};detail();det.querySelector("#e-gemeente")?.focus();return}}m.proefBezig=true;m.proef=null;detail();const v=erpVal(m),b=bestaand(m);let html="",err=false;
- try{let code=b?b.code:"";
-  if(!b){const p=lees(await mcp.callTool(ERP,"klant_aanmaken",{dossier:DOSSIER,naam:v.naam,straat:v.straat,postcode:v.postcode,gemeente:v.gemeente,gsm:v.gsm,email:v.email,taal:v.taal,status:v.status,proef:true}));
-   const c=p.customer||{},ci=p.city||{};code=String(p.expectedCustomerId||"");
-   html+=`<p style="margin:0 0 6px"><strong>Klant</strong>: Admin2Win zou klant <strong>${esc(code||"?")}</strong> aanmaken: ${esc(c.name||v.naam)}, ${esc(c.address1||"")}, ${esc([ci.zipCode,ci.place].filter(Boolean).join(" "))}${ci.country?.name?", "+esc(ci.country.name):""}; gsm ${esc(c.mobile||"")}; ${esc(c.email||"")}; status ${esc(p.status?.description||"")}; taal ${esc(c.language||"")}.</p>`;
-   if(p.newCity)html+=`<p style="margin:0 0 6px;color:var(--warn)">Deze woonplaats bestaat nog niet in Admin2Win. Kijk postcode en woonplaats na.</p>`;
-   const w=[p.warning,p.warnings,p.message,p.duplicates&&"Mogelijke dubbele klant"].flat().filter(x=>typeof x==="string"&&x);if(w.length)html+=`<p style="margin:0 0 6px;color:var(--warn)">${w.map(esc).join("<br>")}</p>`}
-  const q=lees(await mcp.callTool(ERP,"project_schrijven",{actie:"aanmaken",dossier:DOSSIER,klant:code,omschrijving:v.oms,type:v.type,projectstatus:+v.pst,proef:true}));const pr=q.project||{};
-  html+=`<p style="margin:0"><strong>Project</strong>: voor klant ${esc(pr.customerId||code)}, omschrijving "${esc(pr.description||v.oms)}", type ${esc(pr.projectTypeId||v.type)}, projectstatus ${esc(String(pr.projectStatusId??v.pst))}.</p><p class="small" style="margin-top:6px">Proef: er is niets aangemaakt in Admin2Win.</p>`}
- catch(e){err=true;html=`<p style="margin:0">De proef lukte niet: ${esc(e?.code==="tool_error"?(e.message||"fout van Admin2Win"):erpErrText(e?.code||"onbekend"))}</p>`;try{console.warn("proef",e)}catch{}}
- m.proefBezig=false;m.proef={html,err};detail();logH(m,"erp",err?"Proef in Admin2Win mislukt":"Proef in Admin2Win gedaan (klant en project, niets aangemaakt)")}
+/* Controle in het formulier vóór er iets naar Admin2Win gaat (regels.md › Klantfiche en › Projectfiche). Geeft [veld, uitleg]. */
+function erpFouten(m){const v=erpVal(m),b=bestaand(m),f=[],leeg=s=>!String(s||"").trim();
+ if(!b){if(leeg(v.naam))f.push(["naam","Naam ontbreekt."]);else if(!/\p{Lu}{2,}/u.test(v.naam)||String(v.naam).trim().split(/\s+/).length<2)f.push(["naam","Naam: ACHTERNAAM in hoofdletters en voornaam, bv. PEETERS An."]);
+  if(leeg(v.straat))f.push(["straat","Straat en huisnummer ontbreken."]);else if(!/\d/.test(v.straat))f.push(["straat","Het huisnummer ontbreekt bij de straat."]);
+  if(!/^\d{4}$/.test(String(v.postcode||"").trim()))f.push(["postcode","Postcode ontbreekt of is geen Belgische postcode van vier cijfers."]);
+  else{const w=v._wp;if(leeg(v.gemeente))f.push(["gemeente","Kies een woonplaats uit de lijst van Admin2Win."]);
+   else if(w?.st==="klaar"&&w.l.length&&!w.l.includes(v.gemeente))f.push(["gemeente","Kies een woonplaats uit de lijst van Admin2Win."]);
+   else if(w?.st==="klaar"&&!w.l.length)f.push(["postcode",`Admin2Win kent geen woonplaats met postcode ${v.postcode}. Kijk de postcode na.`]);
+   else if(!w||w.st==="bezig")f.push(["gemeente","De woonplaatsen worden nog geladen. Probeer zo dadelijk opnieuw."])}
+  if(leeg(v.gsm)&&leeg(v.email))f.push(["gsm","Geef een gsm of een e-mailadres."]);
+  if(!leeg(v.gsm)&&!gsmFmt(v.gsm).ok)f.push(["gsm","Gsm niet herkend als Belgisch nummer: schrijf het als +32 475 92 37 30."]);
+  if(!leeg(v.email)&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email))f.push(["email","E-mailadres is niet geldig."])}
+ if(leeg(v.oms))f.push(["oms","Omschrijving van het project ontbreekt, bv. Renovatie."]);
+ if(!PTYPES.some(([c])=>c===v.type))f.push(["type","Kies een projecttype."]);
+ if(!PSTAT.some(([c])=>String(c)===String(v.pst)))f.push(["pst","Kies een projectstatus."]);
+ return f}
+/* Belastingscode: de koppeling kan ze niet invullen (koppelingen/admin2win-uitbreidingen.md › 4). Tot dan zet Fie ze zelf. */
+const belTekst=code=>`<span class="belbox" role="note"><strong>Let op: belastingscode zelf aanpassen.</strong> De app kan de belastingscode niet invullen: Admin2Win zet "B Belastingsplichtige". ${code?`Zoek klant <strong>${esc(code)}</strong> op in Admin2Win en zet de belastingscode op <strong>Particulier</strong>.`:`Zoek na het aanmaken de klant op in Admin2Win en zet de belastingscode op <strong>Particulier</strong>.`}</span>`;
+/* Eén knop "aanmaken" (beslist 2026-12-19): Fie kijkt het formulier na en klikt. De app kijkt dan het formulier na, zoekt de klant
+   opnieuw op, laat Admin2Win eerst een proef doen (proef=true) en maakt pas aan als die proef zonder meldingen is. Geeft de proef
+   een melding (bv. mogelijke dubbele klant), dan stopt de app en toont ze de melding; aanmaken gebeurt dan pas na een tweede klik.
+   Nieuwe klant: klant en project na elkaar. Bewaard in dossier/<id> › erp. */
+const idUit=(p,...k)=>{for(const x of k){const v=x.split(".").reduce((o,s)=>o?.[s],p);if(v!=null&&v!=="")return String(v)}return ""};
+const stopMet=(m,html)=>{m.proef={err:true,html};detail()};
+const fout2txt=e=>esc(e?.code==="tool_error"?(e.message||"fout van Admin2Win"):erpErrText(e?.code||"onbekend"));
+async function maak(m){if(m.maakBezig||!FUNCTIES.erpAanmaken)return;
+ const fout=erpFouten(m);if(fout.length){stopMet(m,`<p style="margin:0 0 4px"><strong>Eerst nakijken</strong> (er is nog niets naar Admin2Win gestuurd):</p><ul style="margin:0;padding-left:20px">${fout.map(x=>`<li>${esc(x[1])}</li>`).join("")}</ul>`);
+  fout.forEach(([k])=>det.querySelector("#e-"+k)?.setAttribute("aria-invalid","true"));det.querySelector("#e-"+fout[0][0])?.focus();return}
+ const v=erpVal(m);let b=bestaand(m);const stap=t=>{m.maakStap=t;detail()};m.maakBezig=true;m.proef=null;
+ try{if(!b){stap("Klant opnieuw opzoeken…");const o=await opnieuwKlant(m);
+   if(o!=="nieuw"){stopMet(m,o==="fout"?`<p style="margin:0">De klant kon net niet opnieuw opgezocht worden in Admin2Win. Probeer opnieuw.</p>`:`<p style="margin:0"><strong>Deze klant staat toch al in Admin2Win${o==="onzeker"?" (of er zijn kandidaten)":""}.</strong> Kijk het blok Klant in Admin2Win na. Er is niets aangemaakt.</p>`);return}
+   const inp={dossier:DOSSIER,naam:v.naam,straat:v.straat,postcode:v.postcode,gemeente:v.gemeente,gsm:v.gsm,email:v.email,taal:v.taal,status:v.status};if(m.ookAlsDubbel)inp.ookAlsDubbel=true;
+   stap("Klant nakijken in Admin2Win…");const p=lees(await mcp.callTool(ERP,"klant_aanmaken",{...inp,proef:true}));
+   const w=[p.warning,p.warnings,p.message].flat().filter(x=>typeof x==="string"&&x),dub=!!(p.duplicates&&(!Array.isArray(p.duplicates)||p.duplicates.length));
+   if(p.newCity){stopMet(m,`<p style="margin:0">Deze woonplaats bestaat nog niet in Admin2Win. Kijk postcode en woonplaats na. Er is niets aangemaakt.</p>`);return}
+   if(dub&&!m.ookAlsDubbel){m.dubbel=true;stopMet(m,`<p style="margin:0 0 6px"><strong>Admin2Win meldt een mogelijke dubbele klant.</strong> Er is niets aangemaakt.${w.length?"<br>"+w.map(esc).join("<br>"):""}</p><p class="small" style="margin:0">Zoek de klant op in Admin2Win. Is het echt een andere persoon, klik dan op "Toch aanmaken".</p><div class="row" style="margin-top:8px"><button class="dc-btn dc-btn--outline" data-do="dubbelToch" type="button">Toch aanmaken</button></div>`);return}
+   stap("Klant aanmaken…");const q=lees(await mcp.callTool(ERP,"klant_aanmaken",{...inp,proef:false}));
+   const code=idUit(q,"customer.id","customerId","id","expectedCustomerId")||String(p.expectedCustomerId||"");if(q.created===false||!code)throw {code:"tool_error",message:q.nextStep||q.message||"Admin2Win gaf geen klantnummer terug"};
+   m.erp={klant:code,klantNaam:v.naam,klantNieuw:true,wie:mijnId};m.ookAlsDubbel=false;m.dubbel=false;await bewaarDossier(m,{erp:m.erp}).catch(()=>{m.histErr=true});logH(m,"erp",`Klant ${code} aangemaakt in Admin2Win (${DOSSIER})`);b=bestaand(m)}
+  const pin={actie:"aanmaken",dossier:DOSSIER,klant:b.code,omschrijving:v.oms,type:v.type,projectstatus:+v.pst};
+  stap("Project nakijken in Admin2Win…");await mcp.callTool(ERP,"project_schrijven",{...pin,proef:true});
+  stap("Project aanmaken…");const r=lees(await mcp.callTool(ERP,"project_schrijven",{...pin,proef:false}));
+  const nr=idUit(r,"project.id","project.number","projectId","id","nummer");if(r.created===false)throw {code:"tool_error",message:r.nextStep||r.message||"het project werd niet aangemaakt"};
+  m.erp={...(m.erp||{}),klant:b.code,klantNaam:m.erp?.klantNaam||b.naam,project:nr||"(nummer onbekend)",oms:v.oms,wanneer:new Date().toISOString(),wie:mijnId};
+  await bewaarDossier(m,{erp:m.erp}).catch(()=>{m.histErr=true});logH(m,"erp",`Project ${nr||""} aangemaakt in Admin2Win (${DOSSIER}) voor klant ${b.code}`)}
+ catch(e){stopMet(m,`<p style="margin:0">${m.erp?.klant&&!m.erp.project?`Klant <strong>${esc(m.erp.klant)}</strong> is aangemaakt, maar het project niet`:"Aanmaken lukte niet"}: ${fout2txt(e)}</p><p class="small" style="margin-top:6px">Kijk in Admin2Win (${esc(DOSSIER)}) na wat er al bestaat vóór je opnieuw probeert.</p>`);logH(m,"erp","Aanmaken in Admin2Win mislukt");try{console.warn("maak",e)}catch{}}
+ finally{m.maakBezig=false;m.maakStap="";detail()}}
 /* ===== Wat Fie nog zelf doet (regels.md › Wat Fie nog zelf doet). Bewaard in de database van deze pagina. ===== */
 function stappen(m){const v=erpVal(m),an=v.naam.split(" ").filter(w=>w===w.toUpperCase()).join(" ")||v.naam,a=aantalTekst(m);return [
  ["btw","Btw-% in het project","6 % als de woning ouder is dan 10 jaar (bij twijfel Google Maps). De koppeling kan dit niet invullen.",""],
- ["belasting","Belastingscode Particulier op de klantfiche","Nakijken: de koppeling zet de standaardcode.",""],
+ ["belasting","Belastingscode Particulier op de klantfiche","Zoek de klant op in Admin2Win: de koppeling zet \"B Belastingsplichtige\" en kan dat niet aanpassen.","later automatiseren (wens 4 voor Admin2Win)"],
+ memoTekst(m)&&["memo","Memo in het project",`Voorstel: "${memoTekst(m)}". De koppeling kan het memo (nog) niet invullen.`,"later automatiseren?"],
  ["voorcalc","Voorcalculatie: voorlopige opmeting",`Uurcode 0008, "VOORLOPIGE OPMETING: ${a||"aantal"}". Zo weet Jessica hoeveel tijd ze moet voorzien.`,"later automatiseren?"],
  ["opmeting","Opmetingsdocument (Bestandsbeheer, Word naar pdf)",`Aantal in fluo: "${a||"aantal"}".`,"later automatiseren?"],
  ["onenote","OneNote in SharePoint",`"projectnummer ${an} ${v.gemeente}". Sectie met het projectnummer; pagina's VOORLOPIGE OPMETING (pdf), FOTO'S, DEFINITIEVE OPMETING.`,"later automatiseren?"],
  ["url","Link van de OneNote in het project (URL)","",""],
  ["mail","Aanvraagmail in Bestandsbeheer › prijsaanvraag","","later automatiseren?"],
  ["antwoord","Klant antwoorden: ontvangstbevestiging","De conceptmail staat hieronder.","via de app, na vrijgave"],
- ["archief","Mail archiveren","","via de app, na vrijgave"]]}
+ ["archief","Mail archiveren","","via de app, na vrijgave"]].filter(Boolean)}
 let db=null,dbKlaar=false;
 const hid=s=>{let h=0xcbf29ce484222325n;for(const c of String(s))h=BigInt.asUintN(64,(h^BigInt(c.codePointAt(0)))*0x100000001b3n);return h.toString(16)};
 async function laadStappen(m){if(!db||m.stDone!==undefined)return;m.stDone=null;try{const s=await db.doc("stappen/"+hid(m.imid||m.key)).get();m.stDone=s.exists?{...(s.data().done||{})}:{}}catch(e){m.stDone={};m.stErr=true}if(sel===m.key)detail()}
 async function bewaarStap(m,k,v){m.stDone=m.stDone||{};m.stDone[k]=v;logH(m,"stap",(v?"Afgevinkt: ":"Niet meer afgevinkt: ")+((stappen(m).find(x=>x[0]===k)||[])[1]||k));try{await db.doc("stappen/"+hid(m.imid||m.key)).set({done:m.stDone,onderwerp:String(m.subject||"").slice(0,120),gewijzigd:new Date().toISOString()})}catch(e){m.stErr=true;detail()}}
-function stappenSec(m){if(m.bak!=="part"||m.ontbreekt.length)return "";const d=m.stDone||{};
+/* Pas na het aanmaken van het project: vóór die tijd is nog niet beslist of er een project komt (klant opzoeken, zelfde aanvraag, niet weerhouden …). */
+function stappenSec(m){if(m.bak!=="part"||m.ontbreekt.length)return "";if(FUNCTIES.erpAanmaken&&!m.erp?.project)return "";const d=m.stDone||{};
  const info=!db?(dbKlaar?"Afvinken wordt in deze weergave niet bewaard.":"Bezig met laden…"):m.stErr?"Afvinken kon niet bewaard worden.":m.stDone===null||m.stDone===undefined?"Bezig met laden…":"Wordt bewaard voor deze aanvraag.";
  return `<div class="sec"><h3>Na het aanmaken: wat je nog zelf doet</h3><ul class="steps">${stappen(m).map(([k,t,s,l])=>`<li><label><input type="checkbox" data-stap="${k}"${d[k]?" checked":""}${db&&m.stDone?"":" disabled"}><span>${esc(t)}${s?`<small>${esc(s)}</small>`:""}${l?` <em>${esc(l)}</em>`:""}</span></label></li>`).join("")}</ul><p class="hint">${esc(info)} Wordt een stap geautomatiseerd, dan verdwijnt hij uit deze lijst.</p></div>`}
 /* ===== Conceptmail (sjablonen.md). Vraag om extra info als er iets ontbreekt, anders de ontvangstbevestiging. =====
@@ -560,8 +664,12 @@ function stappenSec(m){if(m.bak!=="part"||m.ontbreekt.length)return "";const d=m
 /* Geen groet of handtekening in de tekst: de verzendkoppeling zet "Met vriendelijke groeten," en de handtekening van wie verstuurt eronder (sjablonen.md › Handtekening). */
 const ONDERWERP="Uw offerteaanvraag bij De Clerck Ramen en Deuren";
 const DANK="Wij danken u voor de interesse in ons bedrijf.";
-const OPMETING="Naar aanleiding van uw offerteaanvraag, komen wij graag ter plaatse om een opmeting uit te voeren.\nOp basis daarvan maken wij een zo correct mogelijke, vrijblijvende offerte op.";
-const VRAGEN={familienaam:"Is het mogelijk om mij uw achternaam door te sturen zodat ik het klantenbestand correct kan aanmaken?",gsm:"Op welk gsm-nummer kunnen we u bereiken?",adres:"Wat is uw adres?"};
+const OPMETING="Naar aanleiding van uw offerteaanvraag, komen wij graag ter plaatse om een opmeting uit te voeren.\nOp basis daarvan zal u een vrijblijvende offerte ontvangen.";
+/* Vraag om extra info (sjablonen.md, 2026-12-19): voor elk type dezelfde tekst; wat ontbreekt komt in één zin. */
+const OPMETING_INFO="Naar aanleiding van uw offerteaanvraag, komen wij graag ter plaatse om een opmeting uit te voeren.\nOp basis daarvan zal u een vrijblijvende offerte ontvangen.";
+const JESSICA_INFO="Mijn collega Jessica neemt daarna zo spoedig mogelijk contact op met een voorstel van opmetingsdatum.";
+const VRAGEN={familienaam:"uw achternaam",gsm:"uw gsm-nummer",adres:"uw adresgegevens"};
+const opsom=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" en "+a[a.length-1];
 const isRenovatie=m=>/renovatie|verbouw/i.test(m.f?.["Type"]||"");
 function conceptVan(m){
  /* Buiten regio: eerst vragen hoe de klant bij ons kwam (regels.md › Regio, sjablonen.md › Buiten radius). Fie beslist daarna. */
@@ -574,9 +682,8 @@ function conceptVan(m){
   return{soort:"Buiten radius",k:"radius",nota:`Het werfadres ligt buiten de regio. Fie vraagt eerst hoe de klant bij ons terechtkwam, en beslist daarna.${m.kennen?` In het formulier schreef de klant bij "Hoe heeft u De Clerck leren kennen?": "${m.kennen}".`:""}`,
    tekst:`Beste,\n\n${DANK} Normaliter valt ${g} voor ons buiten radius.\nOp welke manier bent u bij ons terechtgekomen?${refRegel(m)}`}}
  if(m.ontbreekt.length){const vr=m.ontbreekt.map(k=>VRAGEN[k]).filter(Boolean);if(!vr.length)return null;
-  const inl=isRenovatie(m)?OPMETING:"Om u een correcte offerte te kunnen bezorgen, hebben we nog de volgende gegevens nodig:";
-  return{soort:"Vraag om extra info",nota:`Ontbreekt: ${m.ontbreekt.join(", ")}.${m.ontbreekt.some(k=>!VRAGEN[k])?" Voor "+m.ontbreekt.filter(k=>!VRAGEN[k]).join(", ")+" is er nog geen vaste vraag: vul zelf aan.":""}${isRenovatie(m)?"":" Inleiding voor dit type nog te bevestigen met Fie."}`,
-   tekst:`Beste,\n\n${DANK}\n\n${inl}\n\n${vr.join("\n")}\n\nAlvast bedankt.${refRegel(m)}`}}
+  return{soort:"Vraag om extra info",nota:`Ontbreekt: ${m.ontbreekt.join(", ")}.${m.ontbreekt.some(k=>!VRAGEN[k])?" Voor "+m.ontbreekt.filter(k=>!VRAGEN[k]).join(", ")+" is er nog geen vaste vraag: vul zelf aan.":""}`,
+   tekst:`Beste,\n\n${DANK}\n\n${OPMETING_INFO}\n\nIs het mogelijk om mij ${opsom(vr)} door te sturen zodat ik de klantenfiche correct kan aanmaken?\n\n${JESSICA_INFO}${refRegel(m)}`}}
  if(!isRenovatie(m))return{soort:"Ontvangstbevestiging",nota:`De tekst voor het type "${m.f?.["Type"]||"onbekend"}" is nog niet beslist met Fie. Enkel renovatie en verbouwing hebben een tekst.`,tekst:""};
  return{soort:"Ontvangstbevestiging",nota:"Verstuur ze als laatste stap, nadat klant en project in Admin2Win staan.",tekst:`Beste,\n\n${DANK}\n\n${OPMETING}\n\nMijn collega Jessica neemt zo spoedig mogelijk contact op met een voorstel van opmetingsdatum.${refRegel(m)}`}}
 function conceptSec(m){if(m.bak!=="part"&&!(m.bron==="Offerteformulier"&&zelfdeProj(m).some(x=>x.st==="O")))return "";const c=conceptVan(m);if(!c)return "";const k=c.k||(c.soort==="Vraag om extra info"?"info":"bevestiging");
@@ -587,11 +694,14 @@ function conceptSec(m){if(m.bak!=="part"&&!(m.bron==="Offerteformulier"&&zelfdeP
  ${m.conceptEdit?.[k]!=null?`<div class="row" style="margin-top:8px"><button class="dc-btn dc-btn--outline" data-do="conceptReset" data-k="${k}">Oorspronkelijke tekst</button></div>`:""}
  ${vzBlok(m,k,ONDERWERP)}`:""}`;
  /* Al verstuurd en nog geen nieuw antwoord: ingeklapt, zodat duidelijk is dat de vraag weg is. */
- return wacht?`<div class="sec"><h3>Conceptmail: ${esc(c.soort.toLowerCase())}</h3><p style="margin:0;font-size:15px">Al verstuurd op ${esc(uur(m.wacht.tijd))}.</p><details style="margin-top:8px"${m.conceptOpen?.[k]??stand(m)?.her?" open":""} data-copen="${k}"><summary style="cursor:pointer;font-size:14px;color:var(--blue)">${stand(m)?.her?"Herinnering: dezelfde mail opnieuw versturen":"Opnieuw versturen (bv. als herinnering)"}</summary>${inhoud}</details></div>`:`<div class="sec"><h3>Conceptmail: ${esc(c.soort.toLowerCase())}</h3>${inhoud}</div>`}
+ return wacht?`<div class="sec"><h3>Conceptmail: ${esc(c.soort.toLowerCase())}</h3><p style="margin:0;font-size:15px">Al verstuurd op ${esc(uur(m.wacht.eerst||m.wacht.tijd))}.</p><details style="margin-top:8px"${m.conceptOpen?.[k]?" open":""} data-copen="${k}"><summary style="cursor:pointer;font-size:14px;color:var(--blue)">Dezelfde mail opnieuw versturen (voor een herinnering: zie Herinnering)</summary>${inhoud}</details></div>`:`<div class="sec"><h3>Conceptmail: ${esc(c.soort.toLowerCase())}</h3>${inhoud}</div>`}
 /* ===== Verzendkoppeling (app/verzendkoppeling.md). Elke actie eerst als proef; pas na de klik dezelfde oproep met proef=false en de bevestigingscode uit de proef. =====
    De stand (test of live) zit in de koppeling, niet in de app: in de stand test gaat elke mail naar wie klikt. */
 const VZ="De-clerck MCP Gedeelde mailbox";
 const zonderGroet=t=>String(t||"").replace(/\s*\n\s*met vriendelijke groet(en)?,?\s*(\n[\s\S]*)?$/i,"").trim();
+/* "vandaag om 10:12", "gisteren om …", "19/12 om … (3 dagen geleden)" */
+const wanneerTekst=iso=>{const d=new Date(iso);if(isNaN(d))return "onbekend";const t=d.toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"}),dag=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()),n=Math.round((dag(new Date())-dag(d))/864e5);
+ return n<=0?"vandaag om "+t:n===1?"gisteren om "+t:uur(iso)+" ("+n+" dagen geleden)"};
 const uur=iso=>{const d=new Date(iso);return isNaN(d)?"":d.toLocaleDateString("nl-BE",{day:"numeric",month:"numeric"})+" om "+d.toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"})};
 function vzErrText(e){switch(e?.code){
  case"server_not_connected":return`Versturen en verplaatsen werken pas als de connector "${VZ}" gekoppeld is aan jouw Claude-account (claude.ai, Instellingen, Connectors).`;
@@ -644,7 +754,7 @@ async function vzOk(m,k){const v=m.vz?.[k];if(!v||v.st!=="proef")return;v.st="ve
  catch(e){m.vz[k]={st:"fout",err:vzErrText(e)+` Kijk in Verzonden items van ${BOX} of de mail toch vertrok, en doe anders een nieuwe proef.`};try{console.warn("verzenden",e)}catch{}}
  if(sel===m.key)vzHerteken(m,k)}
 /* Wat verstuurd werd, per aanvraag in de database van de pagina (geen klantgegevens: soort, tijd, stand, afzender). */
-async function laadLog(m){if(!db||m.log!==undefined)return;m.log=null;try{const s=await db.doc("verzonden/"+hid(m.imid||m.key)).get();m.log=s.exists?[...(s.data().lijst||[])]:[]}catch(e){m.log=[]}if(sel===m.key){vzHerteken(m,"info");vzHerteken(m,"bevestiging");vzHerteken(m,"radius");vzHerteken(m,"zelfde");vzHerteken(m,"nw");histHerteken(m)}}
+async function laadLog(m){if(!db||m.log!==undefined)return;m.log=null;try{const s=await db.doc("verzonden/"+hid(m.imid||m.key)).get();m.log=s.exists?[...(s.data().lijst||[])]:[]}catch(e){m.log=[]}if(sel===m.key){vzHerteken(m,"info");vzHerteken(m,"bevestiging");vzHerteken(m,"radius");vzHerteken(m,"zelfde");vzHerteken(m,"nw");vzHerteken(m,"her");histHerteken(m)}}
 async function bewaarLog(m){if(!db)return;try{await db.doc("verzonden/"+hid(m.imid||m.key)).set({lijst:(m.log||[]).slice(-20),gewijzigd:new Date().toISOString()})}catch(e){try{console.warn("logboek",e)}catch{}}}
 
 /* ===== Dossier, historiek en referentienummer (regels.md › Referentienummer; beslissingen.md, 2026-12-14) =====
@@ -652,15 +762,18 @@ async function bewaarLog(m){if(!db)return;try{await db.doc("verzonden/"+hid(m.im
    historiek/<id>/regels/<rid>: wie deed wat en wanneer. Van personen enkel hun id; de naam komt bij het tonen uit claude.ai.
    Geen mailteksten in de database: een verstuurde mail wordt opgezocht in Verzonden items van de mailbox. */
 const REFPF="OF",REF_PH="(volgt bij de proef)",REFRE=/\b(OF-\d{2}-\d{4})\b/i;
-const SOORT={info:"Vraag om extra info",bevestiging:"Ontvangstbevestiging",radius:"Buiten radius",zelfde:"Zelfde aanvraag?",nw:"Antwoord niet weerhouden"};
+const SOORT={info:"Vraag om extra info",bevestiging:"Ontvangstbevestiging",radius:"Buiten radius",zelfde:"Zelfde aanvraag?",nw:"Antwoord niet weerhouden",her:"Herinnering"};
 let user=null,mijnId="",dossiers=null;const namen={};
 const did=m=>hid(m.imid||m.key);
 const metRef=(ond,m)=>ond+(m.ref?` [${m.ref}]`:"");
 const refRegel=m=>`\n\nUw referentie: ${m.ref||REF_PH}`;
-function pasDossierToe(m){const d=dossiers?.[did(m)];if(!d)return;m.laatste=d.laatste||null;m.wacht=d.wacht||null;if(d.ref)m.ref=d.ref;if(m.naamKeuze===undefined)m.naamKeuze=d.naamKeuze||"";if(m.famAntw===undefined)m.famAntw=d.familienaam||"";if(d.adresKeuze&&m.kand===undefined)m.adresKeuze=d.adresKeuze}
+function pasDossierToe(m){const d=dossiers?.[did(m)];if(!d)return;m.laatste=d.laatste||null;m.wacht=d.wacht||null;if(d.ref)m.ref=d.ref;if(m.naamKeuze===undefined)m.naamKeuze=d.naamKeuze||"";if(m.famAntw===undefined)m.famAntw=d.familienaam||"";if(d.adresKeuze&&m.kand===undefined)m.adresKeuze=d.adresKeuze;if(d.erp&&!m.erp)m.erp=d.erp;
+ /* Stap 4 en 5 (plan-snelheid.md): bevestigd adres en uitkomst van het opzoeken in Admin2Win, zodat die niet opnieuw opgevraagd worden. */
+ if(d.adres?.a){m.adrBev=d.adres;if(m.adrSt!=="klaar"&&m.adrSt!=="bezig"){m.adr={o:"gevonden",u:"",a:[d.adres.a]};m.kand=0;m.adrSt="klaar";m.adrVanBev=true}}
+ if(d.klant&&!m.klSt){const {wanneer,...k}=d.klant;m.kl=k;m.klSt="klaar";m.klWanneer=wanneer}}
 async function laadDossiers(){if(!db)return;try{const s=await db.collection("dossier").get();dossiers={};s.docs.forEach(x=>{const d={...x.data()};dossiers[d.id||x.id]=d})}catch(e){dossiers=dossiers||{}}
- await laadNamen(Object.values(dossiers).map(d=>d.laatste?.wie||""));
- mails.forEach(m=>{pasDossierToe(m);zetOntbreekt(m)});render()}
+ await laadNamen(Object.values(dossiers).flatMap(d=>[d.laatste?.wie||"",d.adres?.wie||""]));
+ mails.forEach(m=>{pasDossierToe(m);zetOntbreekt(m)});dosKlaar=true;render();controle()}
 /* Lezen, samenvoegen, schrijven: set vervangt het hele document. */
 /* Eén schrijfopdracht tegelijk per aanvraag, anders kan de ene de andere overschrijven. */
 const dq={};
@@ -682,7 +795,10 @@ function logId(id,r){if(!db)return Promise.resolve(false);return db.doc("histori
 /* Een vraag aan de klant (extra info, buiten radius, zelfde aanvraag?) zet de aanvraag op "wacht op klant"; een ontvangstbevestiging of niet weerhouden haalt ze daar af. */
 const VRAAGK=["info","radius","zelfde"];
 async function logH(m,soort,tekst,extra){const r={tijd:new Date().toISOString(),wie:mijnId,soort,tekst:String(tekst).slice(0,200),...(extra||{})};
- const veld={laatste:{tijd:r.tijd,wie:r.wie,tekst:r.tekst}};if(soort==="verstuurd"&&VRAAGK.includes(r.k))veld.wacht={k:r.k,tijd:r.tijd};else if(soort==="verstuurd"||soort==="nw"||r.afgerond)veld.wacht=null;
+ const veld={laatste:{tijd:r.tijd,wie:r.wie,tekst:r.tekst}};
+ /* Herinnering verstuurd of gebeld zonder antwoord: blijft wachten op dezelfde vraag, de teller begint opnieuw (regels.md › Herinnering). */
+ if((soort==="verstuurd"&&r.k==="her")||r.her){if(m.wacht)veld.wacht={k:m.wacht.k,tijd:r.tijd,n:(m.wacht.n||0)+1,eerst:m.wacht.eerst||m.wacht.tijd}}
+ else if(soort==="verstuurd"&&VRAAGK.includes(r.k))veld.wacht={k:r.k,tijd:r.tijd};else if(soort==="verstuurd"||soort==="nw"||r.afgerond)veld.wacht=null;
  m.laatste=veld.laatste;if("wacht"in veld)m.wacht=veld.wacht;herteken(m);bewaarDossier(m,veld).catch(()=>{m.histErr=true});
  if(m.hist)m.hist=[...m.hist,r];if(sel===m.key)histHerteken(m);if(!await logId(did(m),r)){m.histErr=true;if(sel===m.key)histHerteken(m)}}
 /* Antwoorden koppelen (regels.md › Referentienummer): een mail met het referentienummer van een andere aanvraag hoort bij die aanvraag.
@@ -698,9 +814,9 @@ function stand(m){const sinds=m.wacht?.tijd||m.laatste?.tijd||"",na=(m.antwoorde
  if(!m.wacht)return na.length?{s:"antw"}:null;const d=dagenSinds(m.wacht.tijd);return na.length?{s:"antw",w:m.wacht}:{s:"wacht",w:m.wacht,d,her:d>=HERINNERING_DAGEN}}
 const dagTekst=d=>d===0?"vandaag":d===1?"1 dag":d+" dagen";
 /* Lijst en statusbalk bijwerken zonder het detail opnieuw op te bouwen (geen verlies van focus of ingetypte tekst). */
-function herteken(m){koppel();tabs();list();document.querySelectorAll(".card").forEach(c=>c.setAttribute("aria-current",c.dataset.k===sel));const el=sel===m.key&&det.querySelector("[data-stand]");if(el)el.innerHTML=standHtml(m)}
+function herteken(m){koppel();tabs();list();if(!herOpen)herPaneel();document.querySelectorAll(".card").forEach(c=>c.setAttribute("aria-current",c.dataset.k===sel));const el=sel===m.key&&det.querySelector("[data-stand]");if(el)el.innerHTML=standHtml(m)}
 function standHtml(m){const st=stand(m);if(!st)return "";if(!st.w)return `<div class="stand antw"><strong>Nieuw antwoord van de klant</strong> sinds de laatste actie in de app. Je vindt het hieronder.</div>`;const wat=SOORT[st.w.k]||"Vraag";
- return st.s==="wacht"?(st.her?`<div class="stand antw"><strong>Herinnering sturen?</strong> Al ${dagTekst(st.d)} geen antwoord op de ${esc(wat.toLowerCase())} van ${esc(uur(st.w.tijd))}. Je kan dezelfde mail opnieuw versturen bij de conceptmail hieronder.</div>`:`<div class="stand wacht"><strong>Wacht op antwoord van de klant</strong> (${dagTekst(st.d)}). ${esc(wat)} verstuurd op ${esc(uur(st.w.tijd))}.<br><span class="small" style="margin:0">Na ${HERINNERING_DAGEN} dagen zonder antwoord stelt de app een herinnering voor.</span></div>`)
+ return st.s==="wacht"?(st.her?`<div class="stand antw"><strong>Herinnering sturen?</strong> Al ${dagTekst(st.d)} geen antwoord op de ${esc(wat.toLowerCase())} van ${esc(uur(st.w.eerst||st.w.tijd))}${st.w.n?` (al ${st.w.n} keer herinnerd)`:""}. Stuur een herinnering of meld dat je belde, hieronder bij Herinnering, of samen met de andere via de balk bovenaan.</div>`:`<div class="stand wacht"><strong>Wacht op antwoord van de klant</strong> (${dagTekst(st.d)}). ${esc(wat)} verstuurd op ${esc(uur(st.w.eerst||st.w.tijd))}${st.w.n?`, herinnering of telefoon op ${esc(uur(st.w.tijd))}`:""}.<br><span class="small" style="margin:0">Na ${HERINNERING_DAGEN} dagen zonder antwoord stelt de app een herinnering voor.</span></div>`)
  :`<div class="stand antw"><strong>De klant antwoordde</strong> op de vraag van ${esc(uur(st.w.tijd))}. Verwerk het antwoord hieronder.</div>`}
 const laatsteTekst=m=>m.laatste?`Laatst: ${m.laatste.tekst} · ${uur(m.laatste.tijd)}${m.laatste.wie&&namen[m.laatste.wie]?" · "+namen[m.laatste.wie]:""}`:"";
 const zonderCitaat=t=>String(t||"").split(/\n\s*(?:From|Van|Sent|Verzonden|Envoyé|De)\s*:|\n\s*-{2,}\s*(?:Original|Oorspronkelijk)|\n\s*Op .{5,80} schreef/i)[0].trim();
@@ -718,7 +834,7 @@ function antwSec(m){if(!m.antwoorden?.length)return "";
 function histRijen(m){const r=(m.hist||[]).map(x=>({...x}));
  (m.log||[]).filter(x=>!x.h).forEach(x=>r.push({tijd:x.tijd,wie:"",oud:true,soort:"verstuurd",k:x.soort,onderwerp:x.onderwerp,tekst:`${SOORT[x.soort]||x.soort} verstuurd${x.stand?" (stand "+x.stand+")":""}`}));
  (m.antwoorden||[]).forEach(a=>r.push({tijd:a.receivedDateTime,afz:a.senderName||a.sender||"",soort:"antwoord",tekst:"Antwoord ontvangen"}));
- return r.sort((a,b)=>String(a.tijd).localeCompare(String(b.tijd)))}
+ return r.sort((a,b)=>String(b.tijd).localeCompare(String(a.tijd)))}
 const wieTekst=r=>r.soort==="antwoord"?(r.afz||"klant"):r.oud?"onbekend (vóór de historiek)":r.wie?(namen[r.wie]||"een collega"):"onbekend";
 function histInner(m){if(!db)return `<p class="hint" style="margin:0">${dbKlaar?"De historiek is niet beschikbaar in deze weergave.":"Bezig met laden…"}</p>`;
  if(m.hist==null)return `<p class="hint" style="margin:0">Bezig met laden…</p>`;
@@ -739,13 +855,100 @@ const histSec=m=>db&&m.hist&&!histRijen(m).length?`<div data-hist hidden></div>`
 function histHerteken(m){const el=det.querySelector("[data-hist]");if(el?.hidden){if(histRijen(m).length)detail();return}if(el){el.innerHTML=histInner(m);toonMailHtml(m)}}
 function resItems(r){let it=items(r);if(!it.some(x=>x.uri)){const p=r?.payload;it=Array.isArray(p)?p:Array.isArray(p?.value)?p.value:Array.isArray(p?.results)?p.results:it}return it.filter(x=>x&&x.uri)}
 /* Een verstuurde mail opzoeken in Verzonden items: zelfde onderwerp, enkele minuten rond het tijdstip. */
+async function zoekVerzonden(ond,t){const d=new Date(t),res=await m365("outlook_email_search",{mailboxOwnerEmail:BOX,folderName:"Sent Items",afterDateTime:new Date(+d-180000).toISOString(),beforeDateTime:new Date(+d+600000).toISOString(),limit:25});
+ const kand=resItems(res).filter(x=>String(x.subject||"").includes(ond)).sort((a,b)=>Math.abs(new Date(a.sentDateTime||a.receivedDateTime)-d)-Math.abs(new Date(b.sentDateTime||b.receivedDateTime)-d));
+ if(!kand.length)throw {code:"niet_gevonden"};const x=kand[0],p=lees(await m365("read_resource",{uri:x.uri}));return {x,bd:p.body||{}}}
 async function bekijk(m,t){if(m.bk?.t===t&&m.bk.st==="klaar"){m.bk=null;histHerteken(m);return}const r=histRijen(m).find(x=>x.tijd===t);if(!r||!mcp)return;m.bk={t,st:"bezig",k:r.k};histHerteken(m);
- try{const d=new Date(t),res=await mcp.callTool(SRV,"outlook_email_search",{mailboxOwnerEmail:BOX,folderName:"Sent Items",afterDateTime:new Date(+d-180000).toISOString(),beforeDateTime:new Date(+d+600000).toISOString(),limit:25});
-  const kand=resItems(res).filter(x=>String(x.subject||"").includes(r.onderwerp)).sort((a,b)=>Math.abs(new Date(a.sentDateTime||a.receivedDateTime)-d)-Math.abs(new Date(b.sentDateTime||b.receivedDateTime)-d));
-  if(!kand.length)throw {code:"niet_gevonden"};const x=kand[0],p=lees(await mcp.callTool(SRV,"read_resource",{uri:x.uri})),bd=p.body||{};
+ try{const {x,bd}=await zoekVerzonden(r.onderwerp,t);
   m.bk={t,k:r.k,st:"klaar",ond:x.subject,aan:(x.recipients||[]).join(", "),datum:x.sentDateTime||x.receivedDateTime,html:bd.contentType==="html"?knipCitaat(bd.content):"",tekst:bd.contentType==="html"?htmlAlinea(knipCitaat(bd.content)):zonderCitaat(String(bd.content||x.summary||""))}}
  catch(e){m.bk={t,st:"fout",err:e?.code==="niet_gevonden"?`Deze mail staat niet (meer) in Verzonden items van ${BOX}.`:errText(e)}}
  if(sel===m.key)histHerteken(m)}
+
+/* ===== Herinneringen (regels.md › Herinnering, sjablonen.md › Herinnering; beslissingen.md, 2026-12-19) =====
+   Na HERINNERING_DAGEN zonder antwoord staat de aanvraag op "Herinnering sturen". Bovenaan staat dan een balk; Fie overloopt de lijst,
+   vinkt aan en verstuurt samen: eerst een proef voor elke aangevinkte, pas na één klik vertrekken ze (harde regel 1). Of ze kiest "Gebeld".
+   Een antwoord op onze eigen verstuurde mail zou naar de mailbox zelf gaan; daarom vertrekt de herinnering zoals de eerste vraag
+   (vzProef) en zet de app de eerste vraag onder de tekst. */
+const kortDat=iso=>{const t=new Date(iso);return isNaN(t)?"":t.getDate()+" "+MAANDEN[t.getMonth()]+(t.getFullYear()!==new Date().getFullYear()?" "+t.getFullYear():"")};
+const teHerinneren=()=>mails.filter(m=>!m.antwoordOp&&stand(m)?.her).sort((a,b)=>String(a.wacht.tijd).localeCompare(String(b.wacht.tijd)));
+let herOpen=false,herLijst=[],herBezig=false;const herKeuze=new Set();
+/* De eerste vraag opzoeken in Verzonden items (zelfde werkwijze als "Bekijk mail"); geen tekst in de database. */
+async function haalVraag(m){if(m.herVraag)return m.herVraag;const v=m.herVraag={st:"bezig"};
+ try{if(m.log===undefined)laadLog(m);while(m.log==null)await wacht(150);
+  const r=(m.log||[]).filter(x=>x.soort===m.wacht?.k).pop();if(!r){v.st="niet";return v}v.tijd=r.tijd;if(!mcp||!r.onderwerp){v.st="niet";return v}
+  const {x,bd}=await zoekVerzonden(r.onderwerp,r.tijd),t=bd.contentType==="html"?htmlAlinea(knipCitaat(bd.content)):zonderCitaat(String(bd.content||x.summary||""));
+  v.tekst=zonderGroet(t);v.st=v.tekst?"klaar":"niet"}
+ catch(e){v.st="niet"}
+ herVraagKlaar(m);return v}
+function herTekst(m){const v=m.herVraag||{},dat=kortDat(v.tijd||m.wacht?.eerst||m.wacht?.tijd);
+ return v.st==="klaar"?`Beste,\n\nBehoudens vergissing heb ik op onderstaande nog geen reactie ontvangen.\nGeef me gerust een seintje.${refRegel(m)}\n\n----- Mijn mail van ${dat} -----\n${v.tekst}`
+  :`Beste,\n\nBehoudens vergissing heb ik op mijn mail van ${dat} nog geen reactie ontvangen.\nGeef me gerust een seintje.${refRegel(m)}`}
+const herTekstNu=m=>m.conceptEdit?.her??herTekst(m);
+const herNota=m=>m.herVraag?.st==="bezig"?"De eerste mail wordt opgezocht in Verzonden items…":m.herVraag?.st==="niet"?"De eerste mail staat niet (meer) in Verzonden items: de herinnering verwijst naar de datum.":"";
+/* Na het opzoeken enkel de tekstvakken bijwerken die niemand aanpaste: geen verlies van focus. */
+function herVraagKlaar(m){if(m.conceptEdit?.her!=null)return;
+ document.querySelectorAll(`textarea[data-herta="${CSS.escape(m.key)}"]`).forEach(ta=>{ta.value=herTekst(m);ta.rows=Math.min(22,ta.value.split("\n").length+2)});
+ document.querySelectorAll(`[data-hernota="${CSS.escape(m.key)}"]`).forEach(el=>{el.textContent=herNota(m)});
+ if(sel===m.key){const ta=det.querySelector('textarea[data-concept="her"]');if(ta){ta.value=herTekst(m);ta.rows=Math.min(22,ta.value.split("\n").length+2)}const n=det.querySelector("[data-hernota-det]");if(n)n.textContent=herNota(m)}}
+function gebeld(m,r){m.bel=false;m.belGedaan=r==="ok"?"Gebeld: gesproken":"Gebeld: geen antwoord";herKeuze.delete(m.key);
+ logH(m,"gebeld",r==="ok"?"Klant gebeld: gesproken":"Klant gebeld: geen antwoord",r==="ok"?{afgerond:1}:{her:1})}
+const belKnoppen=m=>m.bel?`<span style="font-size:14px">Gebeld:</span><button class="dc-btn dc-btn--outline" data-do="bel" data-r="geen" data-key="${esc(m.key)}" type="button">Geen antwoord</button><button class="dc-btn dc-btn--outline" data-do="bel" data-r="ok" data-key="${esc(m.key)}" type="button">Gesproken</button><button class="lnk" data-do="belStop" data-key="${esc(m.key)}" type="button">Annuleren</button>`
+ :`<button class="dc-btn dc-btn--outline" data-do="belOpen" data-key="${esc(m.key)}" type="button">Gebeld</button>`;
+/* In het detail van een aanvraag die wacht op de klant. */
+function herSec(m){const st=stand(m);if(st?.s!=="wacht")return "";if(!m.herVraag)haalVraag(m);
+ const tekst=herTekstNu(m),n=m.wacht?.n||0;
+ const inhoud=`<p class="hint" style="margin:0 0 10px" data-hernota-det>${esc(herNota(m))}</p>
+ <table><tr><td>Aan</td><td>${esc(m.email||"-")}</td></tr><tr><td>Onderwerp</td><td>${esc(metRef(ONDERWERP,m))}</td></tr></table>
+ <textarea class="concept" data-concept="her" rows="${Math.min(22,tekst.split("\n").length+2)}" aria-label="Tekst van de herinnering">${esc(tekst)}</textarea>
+ ${m.conceptEdit?.her!=null?`<div class="row" style="margin-top:8px"><button class="dc-btn dc-btn--outline" data-do="conceptReset" data-k="her">Oorspronkelijke tekst</button></div>`:""}
+ ${vzBlok(m,"her",ONDERWERP)}
+ <div class="row" style="margin-top:12px;align-items:center">${belKnoppen(m)}</div><p class="hint">Belde je de klant in plaats van te mailen? Kies Gebeld: er vertrekt niets, het komt in de historiek. Bij "geen antwoord" begint de teller opnieuw.</p>`;
+ return `<div class="sec"><div class="vh"><h3>Herinnering</h3>${n?`<span class="b">al ${n===1?"1 keer":n+" keer"} herinnerd</span>`:""}</div>${st.her?inhoud:`<details data-copen="her"${m.conceptOpen?.her?" open":""}><summary style="cursor:pointer;font-size:14px;color:var(--blue)">Nu al een herinnering sturen of melden dat je belde (normaal na ${HERINNERING_DAGEN} dagen)</summary><div style="margin-top:10px">${inhoud}</div></details>`}</div>`}
+/* Balk bovenaan en de lijst om samen te versturen. */
+function herPaneel(){const el=document.getElementById("her");if(!el)return;
+ if(!herOpen){const l=teHerinneren();el.innerHTML=l.length?`<div class="herbalk"><strong>${l.length===1?"1 herinnering":l.length+" herinneringen"} te sturen</strong><span>De klant antwoordde al ${HERINNERING_DAGEN} dagen of langer niet.</span><button class="dc-btn" data-her="open" type="button">Overlopen en versturen</button></div>`:"";return}
+ const ms=herLijst.map(k=>mails.find(m=>m.key===k)).filter(Boolean);
+ el.innerHTML=`<div class="herpaneel"><div class="vh" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><h2>Herinneringen</h2><button class="dc-btn dc-btn--outline" data-her="sluit" type="button"${herBezig?" disabled":""}>Sluiten</button></div>
+ <p style="margin:6px 0 0;font-size:15px">Vink aan wie een herinnering krijgt. Belde je iemand, kies dan Gebeld. Je krijgt eerst een proef van elke mail; pas na je klik vertrekken ze, namens ${esc(BOX)}. Groet en handtekening zet de koppeling eronder.</p>
+ ${ms.length?`<ul class="herlijst">${ms.map(herRij).join("")}</ul>`:`<p class="empty">Er staan geen herinneringen klaar.</p>`}
+ <div data-herfoot>${herFoot()}</div></div>`}
+function herRij(m){const v=m.vz?.her,w=m.wacht||{},klaar=v?.st==="verstuurd"||!!m.belGedaan,tekst=herTekstNu(m),k=esc(m.key);
+ const status=m.belGedaan?`<span class="b ok">${esc(m.belGedaan)}</span>`:v?.st==="verstuurd"?`<span class="b ok">Verstuurd${v.test?" (stand test: naar jou)":""}</span>`:v?.st==="bezig"?`<span class="b">Proef loopt…</span>`:v?.st==="verzenden"?`<span class="b">Bezig met versturen…</span>`:v?.st==="fout"?`<span class="b bad">${esc(v.err)}</span>`:v?.st==="proef"?`<span class="b blue">Proef klaar: naar ${esc((v.p.aan||[]).join(", "))}${echteAan(v.p).length&&(v.p.testmodus||v.p.stand==="test")?" in plaats van "+esc(echteAan(v.p).join(", ")):""}</span>`:"";
+ return `<li class="herrij${klaar?" klaar":""}"><label><input type="checkbox" data-herchk="${k}"${herKeuze.has(m.key)&&!klaar?" checked":""}${klaar||herBezig?" disabled":""}> <strong>${esc(m.naam||m.senderName||"(onbekend)")}</strong>${m.ref?` <span class="b">${esc(m.ref)}</span>`:""}</label>
+ <p class="small" style="margin:4px 0 0">${esc(SOORT[w.k]||"Vraag")} van ${esc(uur(w.eerst||w.tijd))}${w.n?` · al ${w.n} keer herinnerd`:""} · ${esc(m.email||"geen e-mail")}</p>
+ <div data-herst="${k}" style="margin-top:6px">${status}</div>
+ ${klaar?"":`<details><summary>Tekst bekijken of aanpassen</summary><p class="hint" data-hernota="${k}" style="margin:6px 0">${esc(herNota(m))}</p><textarea class="concept" data-herta="${k}" rows="${Math.min(22,tekst.split("\n").length+2)}" aria-label="Tekst van de herinnering aan ${esc(m.naam||"")}">${esc(tekst)}</textarea></details>
+ ${v?.st==="proef"?`<details><summary>Proef bekijken</summary>${proefHtml(v.p,v.nota)}</details>`:""}`}
+ <div class="row" style="margin-top:8px;align-items:center">${klaar||herBezig?"":belKnoppen(m)}<button class="lnk" data-her="toon" data-key="${k}" type="button">Aanvraag openen</button></div></li>`}
+const herGekozen=()=>herLijst.map(k=>mails.find(m=>m.key===k)).filter(m=>m&&herKeuze.has(m.key)&&!m.belGedaan&&m.vz?.her?.st!=="verstuurd");
+function herFoot(){const g=herGekozen(),klaar=g.length&&g.every(m=>m.vz?.her?.st==="proef");
+ if(herBezig)return `<div class="row"><button class="dc-btn" disabled type="button">Bezig…</button></div>`;
+ if(!g.length)return `<p class="hint" style="margin:0">Niets aangevinkt.</p>`;
+ return klaar?`<div class="row"><button class="dc-btn" data-her="ok" type="button">Bevestigen en ${g.length===1?"1 herinnering":g.length+" herinneringen"} versturen</button><button class="dc-btn dc-btn--outline" data-her="stop" type="button">Annuleren</button></div><p class="hint">Kijk de proeven na (Proef bekijken). Pas na deze klik vertrekken de mails.</p>`
+  :`<div class="row"><button class="dc-btn" data-her="proef" type="button"${mcp&&FUNCTIES.versturen?"":" disabled"}>Proef voor ${g.length===1?"de aangevinkte":"de "+g.length+" aangevinkte"}</button></div>${FUNCTIES.versturen?"":`<p class="hint">Versturen is niet vrijgegeven.</p>`}`}
+const herFootHerteken=()=>{const f=document.querySelector("[data-herfoot]");if(f)f.innerHTML=herFoot()};
+async function herProefAlle(){if(herBezig)return;herBezig=true;herPaneel();
+ for(const m of herGekozen()){if(m.vz?.her?.st==="proef")continue;await haalVraag(m);await vzProef(m,"her",herTekstNu(m),ONDERWERP);herPaneel()}
+ herBezig=false;herPaneel()}
+async function herOkAlle(){if(herBezig)return;const g=herGekozen().filter(m=>m.vz?.her?.st==="proef");if(!g.length)return;herBezig=true;herPaneel();let ok=0;
+ for(const m of g){await vzOk(m,"her");if(m.vz?.her?.st==="verstuurd")ok++;herPaneel()}
+ herBezig=false;herPaneel();msg(ok===g.length?`${ok===1?"1 herinnering":ok+" herinneringen"} verstuurd.`:`${ok} van ${g.length} herinneringen verstuurd. Kijk bij de andere wat er misliep.`,ok!==g.length)}
+document.getElementById("her").addEventListener("click",e=>{const b=e.target.closest("[data-her],[data-do]");if(!b||b.disabled)return;const m=mails.find(x=>x.key===b.dataset.key);
+ switch(b.dataset.her||b.dataset.do){
+  case"open":herOpen=true;herLijst=teHerinneren().map(x=>x.key);herKeuze.clear();herLijst.forEach(k=>herKeuze.add(k));herPaneel();
+   (async()=>{for(const k of herLijst){const x=mails.find(y=>y.key===k);if(x&&!x.herVraag)await haalVraag(x)}})();break;
+  case"sluit":herOpen=false;herLijst.forEach(k=>{const x=mails.find(y=>y.key===k);if(x){x.belGedaan="";if(x.vz?.her?.st!=="bezig"&&x.vz?.her?.st!=="verzenden")delete x.vz?.her}});herPaneel();break;
+  case"proef":herProefAlle();break;
+  case"ok":herOkAlle();break;
+  case"stop":herGekozen().forEach(x=>{if(x.vz?.her?.st==="proef")delete x.vz.her});herPaneel();break;
+  case"toon":if(!m)return;herOpen=false;herPaneel();cur=m.bak;sel=m.key;if(zoekt()){zoekQ="";document.getElementById("zoek").value=""}render();document.getElementById("det").scrollIntoView({behavior:"smooth"});break;
+  case"belOpen":if(m){m.bel=true;herPaneel()}break;
+  case"belStop":if(m){m.bel=false;herPaneel()}break;
+  case"bel":if(m){gebeld(m,b.dataset.r);herPaneel()}break}});
+document.getElementById("her").addEventListener("change",e=>{const k=e.target.dataset?.herchk;if(k==null)return;if(e.target.checked)herKeuze.add(k);else herKeuze.delete(k);herFootHerteken()});
+/* Een proef hoort bij één tekst: wie de tekst wijzigt, moet een nieuwe proef doen. */
+document.getElementById("her").addEventListener("input",e=>{const k=e.target.dataset?.herta;if(k==null)return;const m=mails.find(x=>x.key===k);if(!m)return;
+ m.conceptEdit=m.conceptEdit||{};m.conceptEdit.her=e.target.value;if(m.vz?.her?.st==="proef"||m.vz?.her?.st==="fout"){delete m.vz.her;const s=document.querySelector(`[data-herst="${CSS.escape(k)}"]`);if(s)s.innerHTML="";e.target.closest(".herrij")?.querySelectorAll("details").forEach(d=>{if(d.querySelector(".mail")&&!d.querySelector("textarea"))d.remove()});herFootHerteken()}});
 
 /* ===== Niet weerhouden (regels.md › Niet weerhouden, sjablonen.md › Niet weerhouden). Nooit verwijderen: enkel verplaatsen naar MAP_NW. ===== */
 const REDENEN=[["regio","buiten regio","Uw project ligt helaas buiten de regio waarin wij werken, waardoor wij u geen offerte kunnen bezorgen."],
@@ -821,6 +1024,7 @@ function detail(){const d=document.getElementById("det"),m=mails.find(x=>x.key==
  d.innerHTML=`<div class="sec"><h2>${esc(m.naam||m.senderName||"(onbekend)")}</h2><div style="font-size:14px;color:var(--mut)">${esc(m.bron)} · ${fmt(m.receivedDateTime)} · ${m.isRead?"gelezen in Outlook":"ongelezen in Outlook"}</div><div class="bs" style="margin-top:10px">${(m.categories||[]).map(c=>`<span class="b st">Outlook: ${esc(c)}</span>`).join("")}${badges(m)}</div><div style="margin-top:12px">${link}</div><div data-stand style="margin-top:12px">${standHtml(m)}</div></div>
  ${m.bron!=="Vrije mail"?`<div class="sec"><h3>Gegevens uit het formulier</h3><table><tr><td>Naam</td><td>${esc(m.naam||"-")}${m.eenNaam?naamKeuzeHtml(m):""}</td><td class="st">${m.eenNaam?(m.ontbreekt.includes("familienaam")?`<span class="b warn">${m.naamKeuze?"onvolledig":"kies"}</span>`:`<span class="b ok">gevonden</span>`):st(m.naam)}</td></tr><tr><td>Gsm</td><td>${esc(m.gsm||"-")}</td><td class="st">${st(m.gsm)}</td></tr><tr><td>E-mail</td><td>${esc(m.email||"-")}</td><td class="st">${st(m.email)}</td></tr><tr><td>Werfadres</td><td>${esc(m.adres||"-")}</td><td class="st">${adrTd(m)}</td></tr>${m.f["Type"]?`<tr><td>Type</td><td>${esc(m.f["Type"])}</td><td></td></tr>`:""}${m.f["Gewenste uitvoeringsdatum"]?`<tr><td>Uitvoering</td><td>${esc(m.f["Gewenste uitvoeringsdatum"])}</td><td></td></tr>`:""}${m.stuks!=null||m.telling.poorten?`<tr><td>Aantal</td><td>${esc(["Ramen","Schuiframen","Deuren","Poorten"].filter(k=>m.f[k]).map(k=>m.f[k]+" "+k.toLowerCase()).join(", "))}</td><td></td></tr>`:""}${m.kennen?`<tr><td>Leerde ons kennen</td><td>${esc(m.kennen)}</td><td></td></tr>`:""}</table>${adresSec(m)}</div>`:""}
  ${m.bron==="Vrije mail"?adresSec(m):""}
+ ${herSec(m)}
  ${garantieSec(m)}
  ${histSec(m)}
  ${antwSec(m)}
@@ -832,21 +1036,43 @@ function detail(){const d=document.getElementById("det"),m=mails.find(x=>x.key==
  <div class="sec"><h3>${m.bron==="Vrije mail"?"Mail":"Bericht van de klant"}</h3><div class="mail">${esc(m.bron==="Vrije mail"?m.text:(m.tekst||m.text))}</div>${m.bron!=="Vrije mail"?`<details style="margin-top:10px"><summary style="cursor:pointer;font-size:14px;color:var(--blue)">Volledige mail</summary><div class="mail" style="margin-top:8px">${esc(m.text)}</div></details>`:""}<p class="hint">Bijlagen en downloadlinks open je via Outlook.</p></div>
  ${nwSec(m)}`;
  ro.disconnect();const kf=document.getElementById("kaart");if(kf)ro.observe(kf);laadStappen(m);laadLog(m);laadHist(m)}
-function render(){koppel();tabs();const ms=list();if(sel&&!mails.find(m=>m.key===sel&&(zoekt()?ms.includes(m):m.bak===cur)))sel=null;if(!sel&&ms[0])sel=ms[0].key;document.querySelectorAll(".card").forEach(c=>c.setAttribute("aria-current",c.dataset.k===sel));detail()}
-async function readBodies(batch){let i=0;const work=async()=>{while(i<batch.length){const m=batch[i++];try{const r=await mcp.callTool(SRV,"read_resource",{uri:m.uri});const p=r.payload&&typeof r.payload==="object"?r.payload:items(r)[0]||{};const b=p.body||{};m.html=b.contentType==="html"?String(b.content||""):"";m.text=m.html?htmlToText(m.html):String(b.content||p.bodyPreview||m.summary||"");m.imid=p.internetMessageId||"";/* het id van de aanvraag hangt af van de internetMessageId: wat eerder met het voorlopige id geladen werd, opnieuw laden */if(m.imid){m.log=undefined;m.hist=undefined;m.stDone=undefined}m.categories=p.categories||[];m.conversationId=p.conversationId}catch(e){m.text=m.summary||"";m.readErr=e?.code}analyse(m);render()}};await Promise.all([work(),work(),work()])}
+function render(){koppel();tabs();if(!herOpen)herPaneel();const ms=list();if(sel&&!mails.find(m=>m.key===sel&&(zoekt()?ms.includes(m):m.bak===cur)))sel=null;if(!sel&&ms[0])sel=ms[0].key;document.querySelectorAll(".card").forEach(c=>c.setAttribute("aria-current",c.dataset.k===sel));detail()}
+/* Mails inlezen: twee tegelijk, de geopende mail eerst. Na elke mail starten de controles (stap 2). */
+let leesRij=[],lezers=0;
+function readBodies(batch){leesRij.push(...batch);while(lezers<2){lezers++;lezer()}}
+async function lezer(){try{while(leesRij.length){let i=leesRij.findIndex(x=>x.key===sel);if(i<0)i=0;const m=leesRij.splice(i,1)[0];if(mails.includes(m))await leesMail(m);await wacht(150)}}finally{lezers--}}
+async function leesMail(m){{try{const r=await m365("read_resource",{uri:m.uri});const p=r.payload&&typeof r.payload==="object"?r.payload:items(r)[0]||{};const b=p.body||{};m.html=b.contentType==="html"?String(b.content||""):"";m.text=m.html?htmlToText(m.html):String(b.content||p.bodyPreview||m.summary||"");m.imid=p.internetMessageId||"";/* het id van de aanvraag hangt af van de internetMessageId: wat eerder met het voorlopige id geladen werd, opnieuw laden */if(m.imid){m.log=undefined;m.hist=undefined;m.stDone=undefined}m.categories=p.categories||[];m.conversationId=p.conversationId}catch(e){m.text=m.summary||"";m.readErr=e?.code}m.gelezen=true;analyse(m);render();controle()}}
+/* Vernieuwen (plan-snelheid.md, stap 6): de lijst opnieuw opvragen, enkel nieuwe mails inlezen; mails die niet meer
+   in de Postvak IN staan, gaan uit de lijst. Wat al gelezen en gecontroleerd is, blijft. */
+async function ververs(){if(!mcp||loading)return;if(!mails.length)return load(true);loading=true;msg("");laadNw();laadDossiers();
+ try{const ids=new Set();let off=0,verder=false,nieuw=[];
+  do{const r=await m365("outlook_email_search",{mailboxOwnerEmail:BOX,folderName:"Inbox",order:"newest",limit:PAGE,offset:off},{cache:{refresh:true}});
+   let it=items(r);if(!it.some(x=>x.uri)){const p=r.payload;it=Array.isArray(p)?p:Array.isArray(p?.value)?p.value:Array.isArray(p?.results)?p.results:it}
+   const tail=it.find(x=>"moreResults"in x||"nextOffset"in x),got=it.filter(x=>x.uri);
+   verder=!!tail?.moreResults&&got.length>0;off=tail?.nextOffset??off+got.length;
+   for(const g of got){ids.add(g.id);const oud=mails.find(m=>m.key===g.id);if(oud){oud.isRead=g.isRead;continue}
+    nieuw.push({key:g.id,uri:g.uri,subject:g.subject,sender:g.sender,senderName:g.senderName,receivedDateTime:g.receivedDateTime,isRead:g.isRead,hasAttachments:g.hasAttachments,webLink:g.webLink,summary:g.summary,text:g.summary||""})}}
+  while(verder&&ids.size<MAX);
+  if(!verder)mails=mails.filter(m=>ids.has(m.key)); // enkel als de hele lijst binnen is
+  nieuw.forEach(analyse);mails.push(...nieuw);mails.sort((a,b)=>String(b.receivedDateTime).localeCompare(String(a.receivedDateTime)));
+  more=verder;nextOffset=off;loading=false;
+  document.getElementById("fresh").textContent="Bijgewerkt om "+new Date().toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"})+" · "+mails.length+" mails in Postvak IN"+(nieuw.length?" · "+nieuw.length+" nieuw":"");
+  render();if(nieuw.length)readBodies(nieuw);controle()}
+ catch(e){loading=false;msg(errText(e),true);render();if(isTeVeel(e)){clearTimeout(load.opnieuw);load.opnieuw=setTimeout(ververs,(wachtSec(e)+2)*1000)}}}
 async function load(reset){if(!mcp||loading)return;loading=true;if(reset){mails=[];nextOffset=0;sel=null;if(adrUit!=="toestemming")adrUit=null;if(erpUit!=="toestemming")erpUit=null;laadNw();laadDossiers()}render();msg("");
  /* De hele Postvak IN is de werklijst: alle mails worden geladen, per 25, tot MAX. Afgehandelde mails worden uit de Postvak IN verplaatst. */
- try{const lezen=[];do{const r=await mcp.callTool(SRV,"outlook_email_search",{mailboxOwnerEmail:BOX,folderName:"Inbox",order:"newest",limit:PAGE,offset:nextOffset},{cache:{refresh:!!reset}});
+ try{do{const r=await m365("outlook_email_search",{mailboxOwnerEmail:BOX,folderName:"Inbox",order:"newest",limit:PAGE,offset:nextOffset},{cache:{refresh:!!reset}});
   let it=items(r);if(!it.some(x=>x.uri)){const p=r.payload;it=Array.isArray(p)?p:Array.isArray(p?.value)?p.value:Array.isArray(p?.results)?p.results:it}
   const tail=it.find(x=>"moreResults"in x||"nextOffset"in x),got=it.filter(x=>x.uri);
   more=!!tail?.moreResults&&got.length>0;nextOffset=tail?.nextOffset??nextOffset+got.length;
   const batch=got.filter(g=>!mails.some(m=>m.key===g.id)).map(g=>({key:g.id,uri:g.uri,subject:g.subject,sender:g.sender,senderName:g.senderName,receivedDateTime:g.receivedDateTime,isRead:g.isRead,hasAttachments:g.hasAttachments,webLink:g.webLink,summary:g.summary,text:g.summary||""}));
-  batch.forEach(analyse);mails.push(...batch);document.getElementById("fresh").textContent=(more?"Laden… ":"Bijgewerkt om "+new Date().toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"})+" · ")+mails.length+" mails in Postvak IN";render();lezen.push(readBodies(batch))}while(more&&mails.length<MAX);
-  loading=false;render();await Promise.all(lezen);checkAll();klantAll()}
- catch(e){loading=false;msg(errText(e),true);document.getElementById("fresh").textContent="Niet geladen";render()}}
+  batch.forEach(analyse);mails.push(...batch);document.getElementById("fresh").textContent=(more?"Laden… ":"Bijgewerkt om "+new Date().toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"})+" · ")+mails.length+" mails in Postvak IN";render();readBodies(batch)}while(more&&mails.length<MAX);
+  loading=false;render();controle()}
+ catch(e){loading=false;msg(errText(e),true);document.getElementById("fresh").textContent="Niet geladen";render();
+  if(isTeVeel(e)){clearTimeout(load.opnieuw);load.opnieuw=setTimeout(()=>load(true),(wachtSec(e)+2)*1000)}}}
 document.getElementById("tabs").addEventListener("click",e=>{const t=e.target.closest(".tab");if(!t)return;cur=t.dataset.k;sel=null;if(zoekt()){zoekQ="";document.getElementById("zoek").value=""}render()});
 {const z=document.getElementById("zoek");z.addEventListener("input",()=>{zoekQ=z.value;sel=null;render()});z.addEventListener("keydown",e=>{if(e.key==="Escape"&&z.value){z.value="";zoekQ="";sel=null;render()}})}
-document.getElementById("list").addEventListener("click",e=>{const c=e.target.closest(".card");if(!c)return;sel=c.dataset.k;render();if(innerWidth<860)document.getElementById("det").scrollIntoView({behavior:"smooth"});else{const t=document.getElementById("det").getBoundingClientRect().top;if(t<0)window.scrollBy({top:t-8})}});
+document.getElementById("list").addEventListener("click",e=>{const c=e.target.closest(".card");if(!c)return;sel=c.dataset.k;render();controle();if(innerWidth<860)document.getElementById("det").scrollIntoView({behavior:"smooth"});else document.getElementById("det").scrollTop=0});
 document.getElementById("det").addEventListener("change",e=>{if(e.target.name!=="kand")return;const m=mails.find(x=>x.key===sel);if(!m)return;m.kand=+e.target.value;const kv=kand(m);if(kv){m.adresKeuze=kv.v;bewaarDossier(m,{adresKeuze:kv.v}).catch(()=>{m.histErr=true});logH(m,"adres",`Adresvoorstel ${m.kand+1} uit het adressenregister gekozen`)}detail();document.querySelector(`#det input[name=kand][value="${m.kand}"]`)?.focus()});
 document.getElementById("det").addEventListener("click",e=>{if(e.target.closest("[data-do=klretry]")){const m=mails.find(x=>x.key===sel);if(!m)return;if(m.klSt==="fout")m.klSt=null;checkKlant(m,true);return}if(!e.target.closest("[data-do=adrretry]"))return;const m=mails.find(x=>x.key===sel);if(!m)return;if(m.adrSt==="fout")m.adrSt=null;checkAdres(m,true)});
 const det=document.getElementById("det"),huidig=()=>mails.find(x=>x.key===sel);
@@ -857,6 +1083,9 @@ det.addEventListener("click",e=>{const b=e.target.closest("[data-do]");if(!b)ret
  switch(b.dataset.do){
   case"vzProef":{const ta=det.querySelector(`textarea[data-concept="${k}"]`);vzProef(m,k,ta?ta.value:"",b.dataset.ond||ONDERWERP);break}
   case"vzOk":vzOk(m,k);break;
+  case"belOpen":m.bel=true;detail();break;
+  case"belStop":m.bel=false;detail();break;
+  case"bel":gebeld(m,b.dataset.r);detail();break;
   case"vzStop":if(m.vz)delete m.vz[k];vzHerteken(m,k);break;
   case"nwOpen":m.nw={reden:nwVoorstel(m),andere:""};detail();det.querySelector("[name=nwreden]:checked,[name=nwreden]")?.focus();break;
   case"nwSluit":m.nw=null;m.nwMv=null;if(m.conceptEdit)delete m.conceptEdit.nw;if(m.vz)delete m.vz.nw;detail();break;
@@ -866,7 +1095,7 @@ det.addEventListener("click",e=>{const b=e.target.closest("[data-do]");if(!b)ret
 det.addEventListener("change",e=>{if(e.target.name!=="nwreden")return;const m=huidig();if(!m?.nw)return;m.nw.reden=e.target.value;m.nwMv=null;if(m.vz?.nw?.st==="proef")delete m.vz.nw;detail();det.querySelector(`[name=nwreden][value="${m.nw.reden}"]`)?.focus()});
 det.addEventListener("input",e=>{if(!("nwandere"in(e.target.dataset||{})))return;const m=huidig();if(!m?.nw)return;const was=!!m.nw.andere.trim();m.nw.andere=e.target.value;if(was!==!!m.nw.andere.trim()){const b=det.querySelector("[data-do=nwProef]");if(b)b.disabled=!m.nw.andere.trim()||!db||!mcp}});
 document.getElementById("list").addEventListener("click",e=>{const b=e.target.closest("[data-tw]");if(b&&!b.disabled)twActie(b.dataset.id,b.dataset.tw)});
-det.addEventListener("input",e=>{const k=e.target.dataset?.e;if(!k)return;const m=huidig();if(!m)return;m.erpEdit=m.erpEdit||{};m.erpEdit[k]=e.target.value;m.proef=null;const r=det.querySelector(".res");if(r)r.remove();if(k==="postcode"){delete m.erpEdit.gemeente;const pc=e.target.value.trim();if(WP[pc]?.st==="klaar")wpHerteken(pc);else if(/^\d{4}$/.test(pc))laadWp(pc);else{const el=det.querySelector("[data-wp]");if(el)el.innerHTML=wpVeld(m,erpVal(m))}}});
+det.addEventListener("input",e=>{const k=e.target.dataset?.e;if(!k)return;const m=huidig();if(!m)return;e.target.removeAttribute("aria-invalid");m.erpEdit=m.erpEdit||{};m.erpEdit[k]=e.target.value;m.proef=null;m.ookAlsDubbel=false;const r=det.querySelector(".res");if(r)r.remove();if(k==="postcode"){delete m.erpEdit.gemeente;const pc=e.target.value.trim();if(WP[pc]?.st==="klaar")wpHerteken(pc);else if(/^\d{4}$/.test(pc))laadWp(pc);else{const el=det.querySelector("[data-wp]");if(el)el.innerHTML=wpVeld(m,erpVal(m))}}});
 det.addEventListener("toggle",e=>{const k=e.target.dataset?.copen;if(!k)return;const m=huidig();if(m)m.conceptOpen={...(m.conceptOpen||{}),[k]:e.target.open}},true);
 det.addEventListener("change",e=>{const s=e.target.dataset?.stap;if(!s)return;const m=huidig();if(m)bewaarStap(m,s,e.target.checked)});
 det.addEventListener("click",e=>{const m=huidig();if(!m)return;const nk=e.target.closest("[data-do=naamKz]");if(nk){const kz=nk.dataset.kz||"";m.naamKeuze=kz;zetOntbreekt(m);if(m.erpEdit)delete m.erpEdit.naam;m.proef=null;render();
@@ -879,9 +1108,17 @@ det.addEventListener("click",e=>{const m=huidig();if(!m)return;const nk=e.target
  const bk=e.target.closest("[data-do=bekijk]");if(bk){bekijk(m,bk.dataset.t);return}
  if(e.target.closest("[data-do=hergebruik]")&&m.bk?.st==="klaar"&&m.bk.k){const k=m.bk.k;m.conceptOpen={...(m.conceptOpen||{}),[k]:true};m.conceptEdit=m.conceptEdit||{};m.conceptEdit[k]=zonderGroet(m.bk.tekst);if(m.vz)delete m.vz[k];if(k==="nw"&&!m.nw)m.nw={reden:nwVoorstel(m),andere:""};detail();const ta=det.querySelector(`textarea[data-concept="${k}"]`);if(ta){ta.scrollIntoView({behavior:"smooth",block:"center"});ta.focus()}else msg("Deze conceptmail staat nu niet op het scherm; de tekst is klaargezet voor wanneer ze terugkomt.");return}
  if(e.target.closest("[data-do=swap]")){m.naamOm=!m.naamOm;if(m.erpEdit)delete m.erpEdit.naam;m.proef=null;detail();det.querySelector("[data-do=swap]")?.focus();return}
- if(e.target.closest("[data-do=proef]")){if(!mcp)return;doeProef(m)}});
-(window.claude?.use?window.claude.use("db"):Promise.resolve(null)).then(x=>{db=x;dbKlaar=true;laadNw();laadDossiers();if(sel)detail();else if(cur==="nw")render()}).catch(()=>{dbKlaar=true;if(sel)detail();else if(cur==="nw")render()});
-document.getElementById("reload").addEventListener("click",()=>{if(!mcp){msg("Deze pagina kan je mailbox niet lezen in deze weergave. Open ze in claude.ai, aangemeld met je De Clerck-account.",true);return}load(true)});
+ if(e.target.closest("[data-do=dubbelToch]")){if(!mcp)return;m.ookAlsDubbel=true;maak(m);return}
+ if(e.target.closest("[data-do=maak]")){if(!mcp)return;maak(m)}
+ if(e.target.closest("[data-do=adrBev]")){const k=kand(m);if(!k)return;const d={a:{v:k.v,g:k.g||"",la:isFinite(k.la)?k.la:null,lo:isFinite(k.lo)?k.lo:null,maps:k.maps||"",sv:k.sv||""},wie:mijnId,wanneer:new Date().toISOString()};
+  m.adrBev=d;m.adresKeuze=k.v;if(m.erpEdit){delete m.erpEdit.straat;delete m.erpEdit.postcode;delete m.erpEdit.gemeente}m.proef=null;detail();
+  bewaarDossier(m,{adres:d,adresKeuze:k.v}).catch(()=>{m.histErr=true;detail()});logH(m,"adres","Adres bevestigd");return}
+ if(e.target.closest("[data-do=adrOpnieuw]")){if(!mcp)return;m.adrSt=null;m.adr=undefined;m.kand=undefined;m.adrVanBev=false;checkAdres(m,true);return}
+ if(e.target.closest("[data-do=klOpnieuw]")){if(!mcp)return;opnieuwKlant(m);return}});
+/* Klant opnieuw opzoeken in Admin2Win (knop, en altijd vóór een nieuwe klant aangemaakt wordt). */
+async function opnieuwKlant(m){m.klSt=null;m.proj=undefined;m.lev=undefined;await checkKlant(m,true);logH(m,"erp","Klant opnieuw gecontroleerd in Admin2Win");if(sel===m.key)detail();return m.klSt==="klaar"?m.kl.o:"fout"}
+(window.claude?.use?window.claude.use("db"):Promise.resolve(null)).then(x=>{db=x;dbKlaar=true;laadNw();laadDossiers();if(sel)detail();else if(cur==="nw")render();controle()}).catch(()=>{dbKlaar=true;if(sel)detail();else if(cur==="nw")render();controle()});
+document.getElementById("reload").addEventListener("click",()=>{if(!mcp){msg("Deze pagina kan je mailbox niet lezen in deze weergave. Open ze in claude.ai, aangemeld met je De Clerck-account.",true);return}ververs()});
 (window.claude?.use?window.claude.use("user"):Promise.resolve(null)).then(async u=>{user=u;try{mijnId=(await u?.id?.())||""}catch(e){}await laadNamen([mijnId]);const m=mails.find(x=>x.key===sel);if(m)histHerteken(m)}).catch(()=>{});
 tabs();
 const boot=window.claude?.use?window.claude.use("mcp"):Promise.resolve(null);

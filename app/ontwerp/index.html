@@ -184,7 +184,7 @@ function badges(m){const r=[],o=ontbreekt(m);
  if(m.bak==="part")r.push(o.length?`<span class="b warn">Ontbreekt: ${esc(o.join(", "))}</span>`:`<span class="b ok">Compleet</span>`);
  const as=adrS(m);if(as&&(m.bak==="part"||m.bak==="niet"))r.push(`<span class="b ${as[0]}">${as[1]}</span>`);
  const g=regio(m);r.push(g==="ja"?`<span class="b ok">Waasland</span>`:g==="nee"?`<span class="b bad">Buiten regio</span>`:`<span class="b">Regio onbekend</span>`);
- r.push(m.klant==="ja"?`<span class="b blue">Bestaande klant</span>`:m.klant==="via"?`<span class="b blue">Via klant: ${esc(m.via)}</span>`:m.klant==="hint"?`<span class="b blue">Mogelijk klant: nagaan in ERP</span>`:`<span class="b">Klant: nagaan in ERP</span>`);
+ r.push(m.klant==="ja"?`<span class="b blue">Bestaande klant</span>`:m.klant==="via"?`<span class="b blue">Doorverwezen: ${esc(m.via)}</span>`:m.klant==="hint"?`<span class="b blue">Mogelijk klant: nagaan in ERP</span>`:`<span class="b">Klant: nagaan in ERP</span>`);
  if(m.stuks!=null)r.push(typeof m.stuks==="string"?`<span class="b ok">${esc(m.stuks)}</span>`:m.stuks>=8?`<span class="b ok">${m.stuks} stuks</span>`:`<span class="b">${m.stuks} ${m.stuks>1?"stuks":"stuk"}: klein</span>`);
  if(m.let)r.push(`<span class="b warn">${esc(m.let)}</span>`);return r.join("")}
 function meta(m){const r=[`<span class="b st">${ST[m.status]}</span>`];

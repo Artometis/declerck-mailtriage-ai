@@ -17,7 +17,7 @@ Compleet: ja | nee
 Ontbreekt: gsm, werfadres
 Adres: gevonden | voorstel | niet gevonden | geen adres
 Regio: Waasland | buiten regio | onbekend
-Bestaande klant: ja | via klant | nee | onzeker
+Bestaande klant: ja | doorverwezen | nee | onzeker
 Grootte: aantal stuks + degelijk | klein
 Let op: ...
 Reden prioriteit: ...

@@ -2,6 +2,78 @@
 
 ## Beslissingen
 
+### 2026-12-19: Vraag om extra info: één tekst voor elk type
+
+Beslist door de beheerder (Kristien), op basis van een mail van Fie aan een klant die geen familienaam gaf. De app toonde bij een ander type dan renovatie een voorlopige tekst ("hebben we nog de volgende gegevens nodig:"), wat niet was afgesproken.
+- Voor **elk type** dezelfde tekst: dank, "komen wij graag ter plaatse om een opmeting uit te voeren. Op basis daarvan zal u een vrijblijvende offerte ontvangen.", "Is het mogelijk om mij {wat ontbreekt} door te sturen zodat ik de klantenfiche correct kan aanmaken?", en "Mijn collega Jessica neemt daarna zo spoedig mogelijk contact op met een voorstel van opmetingsdatum." "Alvast bedankt." valt weg.
+- Wat ontbreekt staat in één zin ("uw achternaam en uw adresgegevens"; bij een ontbrekend adres "uw adresgegevens", zoals Fie schrijft), niet als lijstje.
+- De ontvangstbevestiging bij renovatie is gelijkgetrokken: ook daar "Op basis daarvan zal u een vrijblijvende offerte ontvangen."
+
+Aangepast in `mailboxes/offertes/sjablonen.md` › Vraag om extra info, de test-app en testmail 003.
+**Waarom:** zo schrijft Fie het zelf; de tijdelijke zin was niet met haar afgesproken.
+
+### 2026-12-19: Eén knop om klant en project aan te maken, geen aparte proefknop
+
+Beslist door de beheerder (Kristien): de knop "Proef in Admin2Win" was overhead. Fie wil een formulier dat ze nakijkt, en één knop om aan te maken.
+- De knop heet "Klant en project aanmaken" (bestaande klant: "Project aanmaken"). Na de klik kijkt de app het formulier na, zoekt de klant opnieuw op, laat Admin2Win een proef doen en maakt pas aan als die proef zonder meldingen is.
+- Geeft Admin2Win een melding (mogelijke dubbele klant, onbekende woonplaats), dan stopt de app zonder iets aan te maken en toont de melding. Bij een dubbele klant kan Fie daarna bewust "Toch aanmaken".
+- Harde regel 1 blijft: niets gebeurt zonder klik van Fie. Het nagekeken formulier geldt als wat ze bevestigt.
+
+### 2026-12-19: Sneller laden: adres en klant per aanvraag bewaren
+
+Beslist door de beheerder (Kristien), plan in `app/plan-snelheid.md`:
+- De app bewaart per aanvraag het **bevestigde adres** (iedereen die de app gebruikt mag bevestigen) en de **uitkomst van het opzoeken in Admin2Win** (gevonden of niet, klantcode, wanneer). Dan hoeft ze die niet bij elk bezoek opnieuw op te vragen.
+- Een controle in Admin2Win vervalt niet vanzelf: de app toont wanneer ze laatst gebeurde, met een knop om opnieuw te controleren. Vóór het aanmaken van een klant controleert de app altijd opnieuw.
+- Verder: de geopende mail eerst, controles starten zodra een mail gelezen is, automatisch enkel voor "Offerte particulier" en "Nog te bepalen", en Vernieuwen leest enkel nieuwe mails.
+**Waarom:** het laden werd traag bij een gevulde Postvak IN, en Microsoft 365 weigerde tijdelijk na te veel aanvragen.
+
+### 2026-12-19: In de test-app echt aanmaken in Admin2Win (ts2)
+
+Beslist door de beheerder (Kristien): de test-app werkt altijd op de testmailbox en het testdossier ts2, dus de knoppen staan er zoals ze later in de app van Fie moeten staan. Versturen en niet weerhouden stonden al aan; nu ook **klant en project aanmaken in ts2**.
+- Aanmaken kan enkel na een geslaagde proef met dezelfde gegevens; elke wijziging wist de proef (harde regel 1).
+- Nieuwe klant: eerst de klant aanmaken. Admin2Win kan een project pas nakijken als de klant bestaat, dus daarna volgt de proef voor het project en een tweede klik.
+- Wat aangemaakt werd (klantnummer, projectnummer) wordt bewaard bij de aanvraag en staat in de historiek, zodat niemand het twee keer aanmaakt.
+- De app van Fie (live) schrijft nog altijd niets in Admin2Win (harde regel 3).
+
+### 2026-12-19: "Via klant" heet voortaan "doorverwezen", ook via een aannemer of architect
+
+Beslist door de beheerder (Kristien), zonder het verder aan Fie te vragen: een klant die De Clerck kent via een **aannemer** telt mee zoals een klant die via een bestaande klant, familie of buren kwam. Omdat het dus niet meer enkel om klanten gaat, heet de uitkomst voortaan **doorverwezen**, met van wie erachter: "doorverwezen: aannemer Renovatiebedrijf X", "doorverwezen: buren". Ook een architect telt mee.
+
+Gevolgen:
+- De uitkomst geldt enkel als de klant niet in het ERP staat. Staat hij er al, dan blijft het "bestaande klant", met de verwijzing erbij.
+- **Prioriteit:** een doorverwezen aanvraag staat bovenaan, samen met de bestaande klanten (die volgorde is zelf nog een voorstel).
+- De verwijzing komt in het memo van het project (beslissing van 2026-12-14 hieronder).
+
+Aangepast in `mailboxes/offertes/regels.md` › Klant en › Prioriteit, `instructies.md` (uitkomst en woordenlijst), `testmails/README.md`, testmail 018 en het klikbare ontwerp (`app/ontwerp/`) en de test-app (label "Doorverwezen: …", voorrang in de lijst), 2026-12-19.
+**Waarom:** wie via een aannemer of architect komt, is net zo goed een aanbevolen klant; "via klant" dekte dat niet.
+
+### 2026-12-19: Herinnering na 5 dagen, samen te versturen bij het openen van de app; knop "Gebeld"
+
+Antwoord van Fie (mail van 2026-12-15, in een draad over een offerteaanvraag) op de vraag van Kristien van 2026-12-14: Fie stuurt elke vrijdag een korte herinnering voor alle mails op "wachten op feedback"; een vraag die pas donderdag vertrok, laat ze nog liggen. Soms belt ze in plaats van te mailen. Haar tekst: "Behoudens vergissing heb ik op onderstaande nog geen reactie ontvangen. Geef me gerust een seintje."
+
+Kristien besliste:
+- De app houdt een **vast aantal dagen** (5, instelling `HERINNERING_DAGEN`), geen vaste vrijdag.
+- Bij het openen van de app ziet Fie bovenaan hoeveel herinneringen klaarstaan. Ze overloopt ze in één lijst, vinkt aan en verstuurt ze **samen**: één proef voor alle aangevinkte, dan één klik.
+- Fie's tekst wordt het sjabloon **Herinnering** (`sjablonen.md`), met de eerste vraag eronder.
+- Een knop **Gebeld** (geen antwoord of gesproken), voor als Fie belt in plaats van mailt.
+- De herinnering geldt voor elke vraag aan de klant: vraag om extra info, buiten radius en zelfde aanvraag?. Fie's uitstel bij een vraag van donderdag valt weg: met een vast aantal wachtdagen doet de dag van verzenden er niet toe.
+
+Aangepast in `mailboxes/offertes/regels.md` › Herinnering en › Statussen, `sjablonen.md` › Herinnering en de test-app (2026-12-19).
+**Waarom:** Fie werkt alle herinneringen in één keer af; met een vast aantal dagen hangt dat niet af van de dag waarop ze de app opent. Samen versturen spaart klikken, en de proef vooraf houdt harde regel 1.
+**Te tonen aan Frederik** op de volgende meeting (zie Open punten).
+**Gevonden bij het bouwen:** een antwoord op onze eigen verstuurde mail gaat via de verzendkoppeling terug naar de mailbox, niet naar de klant. De herinnering vertrekt dus zoals de eerste vraag, en de app zet die vraag zelf onder de tekst; de handtekening staat daardoor onder het citaat, niet erboven zoals bij Fie.
+
+### 2026-12-14: Verwijzing en "buiten radius" komen in het memo van het project
+
+Antwoord van Fie (mail "RE: Nieuwe offerteaanvraag van Yani Borms", 2026-12-14) op de vraag van Kristien van 2026-12-13 over een klant die De Clerck kende via een aannemer (testmail 018): Fie noteert dat meestal in het **memo op projectniveau**. Maakt ze een project aan dat eigenlijk buiten de radius ligt, bv. omdat de klant via via kwam, dan noteert ze dat ook in het memo, zodat we het achteraf nog weten.
+
+De assistent stelt de memotekst voor bij het projectvoorstel. De koppeling kan het memo niet invullen (`project_schrijven` heeft geen memoveld), dus Fie tikt het zelf in; het staat in de afvinklijst. Een memoveld in de koppeling staat als wens in `koppelingen/admin2win-uitbreidingen.md`.
+
+Of een aannemer meetelt als "via klant", beantwoordde Fie niet; de beheerder besliste dat op 2026-12-19 (zie hierboven).
+
+Aangepast in `mailboxes/offertes/regels.md` › Regio, › Klant (Verwijzing), › Projectfiche en › Wat Fie nog zelf doet, en in testmail 018 (2026-12-19). In de test-app sinds 2026-12-19 (memovoorstel in het projectvoorstel en in de afvinklijst).
+**Waarom:** zo blijft bij het project bewaard hoe de klant bij ons kwam en waarom een project buiten de radius toch aangenomen werd.
+
 ### 2026-12-14: Iets is stuk en moet vervangen worden: service binnen garantie, anders offerte
 
 Antwoord van Frederik (mail "RE: Nieuwe offerteaanvraag van Quintelier Freddy", 2026-12-14) op de vraag van Kristien van 2026-12-13 over een rolluik dat vervangen moet worden (testmail 019): het hangt af van de **garantie**. Valt het nog onder garantie, dan gaat het naar **service**. Anders maken we een **offerte** om te vernieuwen. Eén of meerdere stuks, voorzet- of ingebouwd rolluik verandert daar niets aan.
@@ -398,6 +470,15 @@ Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmail
 
 ## Open punten
 
+### Voor de volgende meeting met Frederik
+
+- [ ] **Wensenlijst Admin2Win-MCP overlopen, alle punten** (`koppelingen/admin2win-uitbreidingen.md`, samenvatting onderaan): per punt kiezen wat we aan ETS vragen. Nieuw sinds 2026-12-19, uit de afvinklijst van de test-app: btw-% en URL van een project, voorcalculatie "voorlopige opmeting", aanvraagmail in Bestandsbeheer › prijsaanvraag, opmetingsdocument. Eerst vragen: **waar staat Bestandsbeheer?** Kristien vond het niet in de testapplicatie van Admin2Win (2026-12-19). Daarvan hangen punt 8 en 9 af.
+
+- [ ] **Herinneringen** (beslissing van 2026-12-19): tonen in de test-app hoe het werkt: de balk bij het openen, de lijst om te overlopen en aan te vinken, samen versturen (proef, dan één klik), de knop Gebeld en de tekst van Fie. Toelichten: vast aantal dagen (5) in plaats van Fie's vrijdag, en herinneren bij elke vraag aan de klant (ook "buiten radius" en "zelfde aanvraag?"). Bespreken: na hoeveel herinneringen stoppen, en wat dan?
+- [ ] **Beperking van Microsoft 365 (Microsoft Graph)** (vastgesteld 2026-12-19 in de test-app): Microsoft laat per gebruiker maar een beperkt aantal aanvragen per minuut toe. Na een paar keer herladen kreeg de app de melding "te veel aanvragen" en moest ze ongeveer een minuut wachten. Oorzaak: bij elk laden leest de app alle mails in de Postvak IN opnieuw, één aanvraag per mail. De app wacht nu zelf en probeert opnieuw, maar met een volle Postvak IN, meer gebruikers (Fie, vervangers) of later ook de service-mailbox kan dit vaker gebeuren. Bespreken: is een korte wachttijd af en toe aanvaardbaar? Moet de app minder vaak alles opnieuw lezen (bv. enkel nieuwe mails)? Kan IT bij Microsoft iets aan de limiet doen?
+
+### Algemeen
+
 - [x] ~~**Rolluik vervangen via het offerteformulier**~~: binnen garantie service, anders offerte (Frederik, 2026-12-14). Nog open: project voor enkel rolluiken als *Particuliere renovatie* of *Particuliere accessoires*? (Frederik)
 - [ ] **Telefonisch antwoord van een klant** (vraag van Fie, 2026-12-04): hoe duidt Fie in de app aan dat de klant telefonisch antwoordde (bv. knop "Antwoord ontvangen (telefoon)" met een notitie)? Hoort bij de statussen, die nog gebouwd moeten worden. Een nieuwe telefonische aanvraag loopt via het mailsjabloon van Tine (zie hieronder).
 - [ ] **Zelfde aanvraag:** antwoordt de klant dat het om dezelfde aanvraag gaat, wat gebeurt er dan met de bestaande offerte? (Fie)
@@ -428,11 +509,11 @@ Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmail
 - [ ] Wie volgt aannemers en aanbestedingen op? Op 2026-12-09: Frederik beslist zelf, van maand tot maand, en kan daarvoor de app openen. Hoe dat in de app verschijnt (aparte lijst?) is nog te bekijken; aannemers wachten tot na 1 januari.
 - [x] ~~Is het adres in het offerteformulier het klantadres of het werfadres?~~ Het werfadres telt voor de regio en de projectfiche; ontbreekt het, dan is het werfadres het klantadres (2026-12-09).
 - [x] ~~Is een voornaam vereist voor een volledige aanvraag? En vraagt Fie ook iets op als de enige naam duidelijk een familienaam is (testmail 004, "Wouters")?~~ Nee en nee: een duidelijke familienaam volstaat (Fie, 2026-12-14).
-- [ ] **Inleiding van Fie** ("komen wij graag ter plaatse om een opmeting uit te voeren …"): staat ook in de ontvangstbevestiging bij renovatie (2026-12-13). Nog open: welke tekst bij nieuwbouw, verbouwing met plannen en toonzaal?
+- [ ] **Inleiding van Fie** ("komen wij graag ter plaatse om een opmeting uit te voeren …"): staat ook in de ontvangstbevestiging bij renovatie (2026-12-13). Nog open: welke tekst bij nieuwbouw, verbouwing met plannen en toonzaal? (De vraag om extra info gebruikt sinds 2026-12-19 voor elk type dezelfde tekst; dit punt gaat enkel nog over de ontvangstbevestiging.)
 - [ ] **Admin2Win-koppeling: zoeken op adres** in projecten en klanten, zoals Fie doet (lopend project op hetzelfde adres, bv. op naam van een aannemer). Kan dat nu? Anders aan ETS vragen. Staat als wens in `koppelingen/admin2win-uitbreidingen.md`.
 - [ ] **Manuele stappen later automatiseren** (lijst in `regels.md` › Wat Fie nog zelf doet): kan de koppeling een voorcalculatieregel schrijven, een document opladen in Bestandsbeheer › prijsaanvraag, het opmetingsdocument maken? Kan een koppeling een OneNote aanmaken in SharePoint? Volgorde met Fie bepalen.
 - [ ] **Fie, ERP-velden:** btw als de woning niet ouder is dan 10 jaar (21 %?); taalcode voor Franstalige en Engelstalige klanten; projecttype, omschrijving en status bij nieuwbouw en toonzaal.
-- [ ] **Fie, verwijzing door een aannemer** ("contactgegevens gekregen van aannemer …"): noteert ze dat ergens in het project? Telt het als "via klant"?
+- [x] ~~**Fie, verwijzing door een aannemer**: noteert ze dat ergens in het project?~~ Ja, in het memo van het project (2026-12-14). Telt een aannemer als "via klant"? Ja, en de uitkomst heet nu "doorverwezen" (2026-12-19). Zie de beslissingen.
 - [x] ~~Google Cloud-sleutel voor adrescontrole~~: vervangen door eigen MCP op het adressenregister (2026-12-05).
 - [x] **Adres-MCP en deelgemeenten (2026-12-13):** Een adres in Sinaai gaf "niet gevonden" en soms een 429 (te veel vragen). Oorzaak: de postnaam heet in het register "Sinaai-Waas". Opgelost in de adres-MCP (repo `mcp-vlaams-adressenregister`): de korte naam van een postnaam wordt herkend, en bij een 429 wacht de MCP en probeert opnieuw. Opnieuw online gezet op 2026-12-13; "Sinaai" geeft nu "gevonden". De test-app wacht bij een 429 ook zelf en probeert het na een minuut opnieuw.
 - [ ] Cloudflare-account voor de adres-MCP (algemeen De Clerck-adres) en eerste keer online zetten.
@@ -452,7 +533,8 @@ Elke mailbox krijgt een eigen map met instructies, regels, sjablonen en testmail
 - [x] ~~**Handtekening (Fie):** voornaam of voor- en familienaam, functie, rechtstreeks nummer? U of je, ik- of wij-vorm?~~ Uit Fie's eigen mail: voor- en familienaam, "Afwezig op woensdag", adresblok; aanspreking u; wij voor De Clerck, ik voor Fie zelf (2026-12-13). Meer mails van Fie volgen als voorbeeld voor de toon.
 - [x] ~~Collega die op woensdag triëert: Claude-account en toegang tot de app voorzien~~: niet nodig, Tine werkt niet met de app (2026-12-09).
 - [ ] **Mailsjabloon voor telefonische aanvragen (Tine):** welke velden, en het onderwerp "Offerteaanvraag via telefoon". Met Fie en Tine af te spreken.
-- [ ] Na hoeveel dagen zonder antwoord stelt de app een herinnering voor? Gevraagd aan Fie (2026-12-14); voorlopig 5 dagen in de test-app.
+- [x] ~~Na hoeveel dagen zonder antwoord stelt de app een herinnering voor?~~ Fie stuurt ze elke vrijdag; de app houdt 5 dagen en laat alle herinneringen samen versturen (2026-12-19, zie beslissing). Ook bij buiten radius en zelfde aanvraag? (Kristien, 2026-12-19). Nog open (Fie): stuurt ze een tweede herinnering als er na een week nog niets is?; na hoeveel herinneringen stopt ze, en wat gebeurt er dan met de aanvraag? Gevraagd aan Fie op 2026-12-19; tot dan telt de app na elke herinnering opnieuw 5 dagen, zonder maximum.
+- [ ] **Verzendkoppeling, citaat bij een herinnering:** kan ze de eerste mail onder de handtekening citeren, zoals een antwoord in Outlook? Nu staat de handtekening onder het citaat. Te vragen in de repo declerck-mcp-gedeelde-mailbox.
 - [ ] Woonplaats in Admin2Win (aparte tabel, de klant verwijst naar een rij): bij een nieuwe klant de postnaam/deelgemeente (bv. BEVEREN-WAAS, 819 klanten) of de officiële fusiegemeente uit het adressenregister (BEVEREN-KRUIBEKE-ZWIJND, afgekapt, 6 klanten)? Te vragen aan Frederik (2026-12-14). Daarna: adres uit het register laten bevestigen en de woonplaats kiezen uit de lijst van Admin2Win voor die postcode.
 - [x] ~~Namen van de Outlook-categorieën afspreken met Fie~~: Fie legde ze uit op 2026-12-07; ze worden statussen, bakjes en logboek in de app (zie beslissing van 2026-12-07).
 - [ ] **Vragen aan Fie over haar categorieën:** verschil tussen "Doorgestuurd FDC" en "AFWACHTEN!"; Maldex: e-mailadres van Carlos, tekst van de doorsturing, afgehandeld of opvolgen (na hoeveel dagen?), krijgt de klant bericht?; wat is de accessoires-box en is de aanvraag daarna afgehandeld?; ramen én rolluiken samen: offerte of accessoires?; na hoeveel keer bellen zonder antwoord iets anders voorstellen?

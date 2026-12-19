@@ -48,7 +48,7 @@ Toon de mails per bakje. Binnen "offerte particulier" gesorteerd op prioriteit. 
 | Gegevens | compleet / ontbreekt: … (opsomming) |
 | Adres | gevonden / voorstel: … / niet gevonden / geen adres |
 | Regio | Waasland / buiten regio / onbekend |
-| Klant | bestaande klant / via klant: … / nieuw / onzeker |
+| Klant | bestaande klant / doorverwezen: … / nieuw / onzeker |
 | Grootte | aantal stuks + degelijk / klein / onbekend |
 | Let op | korte waarschuwing, bv. "mogelijk herstelling", "deadline 19 december", "anderstalig" |
 | Voorgestelde actie | conceptmail / klaar voor ERP / doorsturen naar Maldex / doorsturen naar accessoires / doorsturen naar service / wacht op Fie |
@@ -66,6 +66,6 @@ Mogelijke statussen: zie `regels.md` › Statussen.
 | service | de dienst voor nazorg en klachten; hun mails horen niet bij de offertes |
 | Waasland | regio, hoge prioriteit voor projecten |
 | degelijk project | project van voldoende omvang, zie `regels.md` › Grootte |
-| via klant | nieuwe klant die De Clerck leerde kennen via een bestaande klant |
+| doorverwezen | nieuwe klant die De Clerck leerde kennen via iemand: een bestaande klant, familie, buren, een aannemer, een architect … |
 | dagmaat / buitenmaat | maat van de wandopening / buitenmaat van het raam: vraag altijd welke bedoeld wordt |
 | draaikiep, HR++, RAL | veelvoorkomende termen in vrije mails: type opening, beglazing, kleurcode |
